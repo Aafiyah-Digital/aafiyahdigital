@@ -29,9 +29,10 @@
       <a href="/" class="text-lg font-extrabold tracking-wide"><span class="text-shock">Aafiyah</span> Digital</a>
       <nav class="hidden md:flex items-center gap-8 nav-text">
         <a href="/" class="hover:text-shock">Home</a>
-        <a href="/offers/" class="text-shock">Offers</a>
         <a href="/services/" class="hover:text-shock">Services</a>
+        <a href="/how-it-works/" class="hover:text-shock">How It Works</a>
         <a href="/work/" class="hover:text-shock">Work</a>
+        <a href="/offers/" class="text-shock">Offers</a>
         <a href="/consulting/" class="hover:text-shock">Consulting</a>
         <a href="/about/" class="hover:text-shock">About</a>
         <a href="/contact/" class="hover:text-shock">Contact</a>
@@ -42,9 +43,10 @@
     <div id="mobile-nav-offers" class="nav-panel md:hidden border-t border-white/10 bg-black/95" data-open="false">
       <nav class="px-4 py-4 flex flex-col gap-3 nav-text">
         <a href="/">Home</a>
-        <a href="/offers/" class="text-shock">Offers</a>
         <a href="/services/">Services</a>
+        <a href="/how-it-works/">How It Works</a>
         <a href="/work/">Work</a>
+        <a href="/offers/" class="text-shock">Offers</a>
         <a href="/consulting/">Consulting</a>
         <a href="/about/">About</a>
         <a href="/contact/">Contact</a>
@@ -53,32 +55,79 @@
     </div>
   </header>
 
+  <a href="https://wa.me/447581047296" class="block bg-shock px-4 py-2.5 text-center text-sm font-bold text-ink transition hover:brightness-105">
+    ⚡ Founding clients (first 5 slots): 20% off any tier below → Chat on WhatsApp
+  </a>
+
   <main class="max-w-6xl mx-auto px-4 py-20">
     <div class="max-w-4xl mb-12">
       <p class="uppercase tracking-[0.2em] text-white/60 text-xs mb-4">Offers</p>
-      <h1 class="text-4xl md:text-6xl font-extrabold leading-tight mb-6">Clear starting prices for <span class="text-shock">websites, booking systems and biolinks</span>.</h1>
-      <p class="text-white/80 md:text-lg">These offers can be booked separately or combined into a stronger system, depending on whether you need one focused build or a more connected journey across your website, social traffic and follow-up.</p>
+      <h1 class="text-4xl md:text-6xl font-extrabold leading-tight mb-6">Clear starting prices for <span class="text-shock">websites and booking systems</span>.</h1>
+      <p class="text-white/80 md:text-lg">Three build tiers, priced separately from hosting so you know exactly what you're paying for and when. A branded biolink is included in every tier — it's never sold as a separate line item.</p>
     </div>
 
-    <section class="grid md:grid-cols-3 gap-6">
+    <section id="tiers" class="grid md:grid-cols-3 gap-6">
       <div class="section-card h-full p-8 flex flex-col">
-        <h2 class="text-shock text-2xl font-bold mb-3">Websites</h2>
-        <p class="text-white/80 mb-4">High-converting websites for service businesses, offers, funnels, lead capture and sales journeys with ad-optimised pages, Meta Pixel, GA4, UTM tracking and branded CTAs built in from the start.</p>
-        <p class="text-white/60 text-sm mb-6">Best for brands that need a proper home base instead of scattered tools, weak templates, or social-only journeys.</p>
-        <a href="/contact/" class="mt-auto px-5 py-3 rounded-full border border-white/30 hover:border-shock hover:text-shock transition">Ask about a website</a>
+        <h2 class="text-shock text-2xl font-bold mb-1">Starter</h2>
+        <p class="text-white/50 text-xs uppercase tracking-[0.14em] mb-4">Site + biolink</p>
+        <p class="text-2xl font-extrabold mb-4">Starting at £499</p>
+        <p class="text-white/80 mb-4 text-sm">One focused, mobile-first page for businesses that need a strong front door and a WhatsApp booking route.</p>
+        <ul class="space-y-2 text-white/70 text-sm mb-6">
+          <li>1 conversion-focused page</li>
+          <li>Branded biolink included</li>
+          <li>WhatsApp booking button</li>
+        </ul>
+        <a href="/contact/?plan=starter" class="mt-auto px-5 py-3 rounded-full border border-white/30 hover:border-shock hover:text-shock transition text-center">Ask about Starter</a>
+      </div>
+      <div class="section-card h-full p-8 flex flex-col" style="border-color:#ff1493">
+        <span class="mb-3 inline-flex w-fit items-center rounded-full bg-shock px-3 py-1 text-xs font-semibold uppercase tracking-wide text-ink">Most popular</span>
+        <h2 class="text-shock text-2xl font-bold mb-1">Growth</h2>
+        <p class="text-white/50 text-xs uppercase tracking-[0.14em] mb-4">Site + booking system</p>
+        <p class="text-2xl font-extrabold mb-4">Starting at £999</p>
+        <p class="text-white/80 mb-4 text-sm">A multi-page site with real calendar booking — availability, confirmations and reminders, not just a WhatsApp button.</p>
+        <ul class="space-y-2 text-white/70 text-sm mb-6">
+          <li>Up to 6 pages</li>
+          <li>Branded biolink included</li>
+          <li>Calendar booking, confirmations, reminders</li>
+        </ul>
+        <a href="/contact/?plan=growth" class="mt-auto px-5 py-3 rounded-full bg-shock text-ink font-semibold hover:shadow-glow transition text-center">Ask about Growth</a>
       </div>
       <div class="section-card h-full p-8 flex flex-col">
-        <h2 class="text-shock text-2xl font-bold mb-3">Booking Logic</h2>
-        <p class="text-white/80 mb-4">Booking logic covers more than a simple button. It can include calendar availability, appointment booking, confirmations, reminders, AWS SES email notifications, admin workflows, rescheduling rules and internal dashboards.</p>
-        <p class="text-white/60 text-sm mb-6">Best for clinics, practitioners, salons, hijama businesses, and service brands that need proper appointment handling rather than just sending people to WhatsApp.</p>
-        <a href="/contact/" class="mt-auto px-5 py-3 rounded-full border border-white/30 hover:border-shock hover:text-shock transition">Ask about booking logic</a>
+        <h2 class="text-shock text-2xl font-bold mb-1">Full System</h2>
+        <p class="text-white/50 text-xs uppercase tracking-[0.14em] mb-4">Site + booking + automation + dashboard</p>
+        <p class="text-2xl font-extrabold mb-4">Starting at £1,500</p>
+        <p class="text-white/80 mb-4 text-sm">Everything in Growth, plus WhatsApp automation and dashboard access to manage bookings yourself.</p>
+        <ul class="space-y-2 text-white/70 text-sm mb-6">
+          <li>Everything in Growth</li>
+          <li>WhatsApp booking &amp; aftercare automation</li>
+          <li>Booking/analytics dashboard access</li>
+        </ul>
+        <a href="/contact/?plan=full-system" class="mt-auto px-5 py-3 rounded-full border border-white/30 hover:border-shock hover:text-shock transition text-center">Ask about Full System</a>
       </div>
-      <div class="section-card h-full p-8 flex flex-col">
-        <h2 class="text-shock text-2xl font-bold mb-3">Biolinks</h2>
-        <p class="text-white/80 mb-4">Owned branded biolinks with WhatsApp routing, campaign tracking, Meta Pixel, analytics, UTM-ready links, and room to grow into funnels later.</p>
-        <p class="text-white/60 text-sm mb-6">Best for brands that want something stronger than Linktree but lighter than a full website build.</p>
-        <a href="/biolink-features/" class="mt-auto px-5 py-3 rounded-full border border-white/30 hover:border-shock hover:text-shock transition">See biolink features</a>
+    </section>
+
+    <p class="mt-6 text-white/60 text-sm">Not ready to build yet? <a href="/consulting/" class="text-shock font-semibold hover:underline">Digital audits and social consulting</a> are available standalone or paired with any tier above.</p>
+
+    <section class="mt-16">
+      <p class="uppercase tracking-[0.2em] text-white/60 text-xs mb-4">Hosting — priced separately from the build</p>
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="section-card p-6">
+          <h3 class="font-bold mb-1">Self-host handover</h3>
+          <p class="text-shock font-bold mb-3">from £99 one-time</p>
+          <p class="text-white/70 text-sm">Repo and domain handed over to your own Vercel account. No recurring cost, no dashboard.</p>
+        </div>
+        <div class="section-card p-6">
+          <h3 class="font-bold mb-1">Managed hosting</h3>
+          <p class="text-shock font-bold mb-3">from £19/month</p>
+          <p class="text-white/70 text-sm">We host it, plus you get the booking/analytics dashboard.</p>
+        </div>
+        <div class="section-card p-6">
+          <h3 class="font-bold mb-1">Managed + Maintenance</h3>
+          <p class="text-shock font-bold mb-3">from £50/month</p>
+          <p class="text-white/70 text-sm">Managed hosting plus content-edit support hours — new photos, price changes, without waiting on a developer.</p>
+        </div>
       </div>
+      <p class="text-white/50 text-xs mt-4 max-w-2xl">Self-host sites transfer cleanly — it's your repo and your domain. Full System sites with dashboard access run on a shared multi-tenant database, isolated per client by row-level security, not a separate database per client — worth knowing upfront if full data portability matters to you.</p>
     </section>
 
     <section class="mt-16 section-card p-8 md:p-10">
@@ -110,43 +159,22 @@
 
     <section class="mt-16 section-card p-8 md:p-10">
       <div class="max-w-3xl mb-8">
-        <p class="uppercase tracking-[0.2em] text-white/60 text-xs mb-4">Starting At Pricing</p>
-        <h2 class="text-3xl md:text-4xl font-extrabold mb-4">Clear starting prices, designed to guide the conversation without underpricing your work.</h2>
-        <p class="text-white/80 mb-4">Because every client wants something slightly different, fixed prices can trap the scope too early. Starting-at pricing gives clients clarity while leaving room to review the pages, features, content, design style and functionality properly before the final quote.</p>
-        <p class="text-white font-semibold">Final quote depends on pages, features, content, design style, and custom functionality.</p>
+        <p class="uppercase tracking-[0.2em] text-white/60 text-xs mb-4">Extras</p>
+        <h2 class="text-3xl font-extrabold mb-4">One-off add-ons, priced separately from the tiers above.</h2>
+        <p class="text-white/80">Final quote always depends on pages, features and custom functionality — these starting prices guide the conversation, they don't fix the scope early.</p>
       </div>
-      <div class="grid xl:grid-cols-[1.45fr_0.85fr] gap-8 items-start">
-        <div class="grid md:grid-cols-2 xl:grid-cols-3 gap-4 text-sm text-white/85">
-          <div class="section-card p-5"><p class="font-semibold text-shock mb-1">Biolink pages</p><p>Starting at £49</p></div>
-          <div class="section-card p-5"><p class="font-semibold text-shock mb-1">Landing pages</p><p>Starting at £199</p></div>
-          <div class="section-card p-5"><p class="font-semibold text-shock mb-1">Business websites</p><p>Starting at £499</p></div>
-          <div class="section-card p-5"><p class="font-semibold text-shock mb-1">Wellness and coaching websites</p><p>Starting at £499</p></div>
-          <div class="section-card p-5"><p class="font-semibold text-shock mb-1">Clinic and service websites</p><p>Starting at £699</p></div>
-          <div class="section-card p-5"><p class="font-semibold text-shock mb-1">Booking websites and client dashboards</p><p>Starting at £999</p></div>
-          <div class="section-card p-5"><p class="font-semibold text-shock mb-1">Custom booking systems and admin dashboards</p><p>Starting at £1,500</p></div>
-          <div class="section-card p-5"><p class="font-semibold text-shock mb-1">Website redesigns</p><p>Starting at £299</p></div>
-          <div class="section-card p-5"><p class="font-semibold text-shock mb-1">SEO setup and on-page optimisation</p><p>Starting at £149</p></div>
-          <div class="section-card p-5"><p class="font-semibold text-shock mb-1">Extra pages</p><p>Starting at £75</p></div>
-          <div class="section-card p-5"><p class="font-semibold text-shock mb-1">Website maintenance</p><p>Starting at £50/month</p></div>
-          <div class="section-card p-5"><p class="font-semibold text-shock mb-1">Hosting</p><p>Starting at £15/month</p></div>
-        </div>
-        <div class="space-y-4">
-          <div class="section-card p-6">
-            <h3 class="text-shock font-bold mb-4">Smart bundle rules</h3>
-            <ul class="space-y-3 text-sm text-white/80">
-              <li>Free basic biolink with any website.</li>
-              <li>Discounted biolink add-on with landing pages.</li>
-              <li>Opening month offers available on selected projects.</li>
-            </ul>
-          </div>
-          <div class="rounded-3xl border border-white/10 bg-white/[0.03] p-6">
-            <p class="uppercase tracking-[0.18em] text-white/50 text-xs mb-3">Best Next Step</p>
-            <p class="text-white/80 text-sm mb-5">If you already know roughly what you need, send the pages, features or booking flow you have in mind and we can quote it properly.</p>
-            <div class="flex flex-wrap gap-3">
-              <a href="https://wa.me/447581047296" class="cta-with-icon px-5 py-3 rounded-full bg-shock text-white font-semibold hover:shadow-glow transition"><span class="icon-inline" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a9 9 0 0 0-7.78 13.53L3 21l4.64-1.18A9 9 0 1 0 12 3Zm0 16a7 7 0 0 1-3.56-.97l-.26-.15-2.75.7.74-2.65-.17-.27A7 7 0 1 1 12 19Zm3.86-5.16c-.21-.11-1.25-.62-1.44-.69-.19-.07-.33-.11-.47.11s-.54.69-.66.83c-.12.14-.24.16-.45.05a5.72 5.72 0 0 1-1.68-1.04 6.33 6.33 0 0 1-1.17-1.46c-.12-.21-.01-.32.09-.43.09-.09.21-.24.31-.36.1-.12.14-.21.21-.35.07-.14.03-.27-.02-.38-.05-.11-.47-1.13-.65-1.55-.17-.41-.34-.35-.47-.36h-.4c-.14 0-.38.05-.58.27-.2.22-.76.74-.76 1.8 0 1.06.78 2.09.89 2.23.11.14 1.52 2.31 3.68 3.25.51.22.91.35 1.22.44.51.16.98.14 1.35.08.41-.06 1.25-.51 1.43-1 .18-.5.18-.92.13-1.01-.06-.09-.2-.14-.41-.25Z"/></svg></span><span>Message on WhatsApp</span></a>
-              <a href="/contact/" class="px-5 py-3 rounded-full border border-white/30 hover:border-shock hover:text-shock transition">Ask for a quote</a>
-            </div>
-          </div>
+      <div class="grid md:grid-cols-2 xl:grid-cols-4 gap-4 text-sm text-white/85">
+        <div class="section-card p-5"><p class="font-semibold text-shock mb-1">Landing page</p><p>Starting at £199</p></div>
+        <div class="section-card p-5"><p class="font-semibold text-shock mb-1">Extra page</p><p>Starting at £75</p></div>
+        <div class="section-card p-5"><p class="font-semibold text-shock mb-1">Website redesign</p><p>Starting at £299</p></div>
+        <div class="section-card p-5"><p class="font-semibold text-shock mb-1">SEO setup</p><p>Starting at £149</p></div>
+      </div>
+      <div class="mt-6 rounded-3xl border border-white/10 bg-white/[0.03] p-6">
+        <p class="uppercase tracking-[0.18em] text-white/50 text-xs mb-3">Best next step</p>
+        <p class="text-white/80 text-sm mb-5">If you already know roughly what you need, send the pages, features or booking flow you have in mind and we'll quote it properly.</p>
+        <div class="flex flex-wrap gap-3">
+          <a href="https://wa.me/447581047296" class="cta-with-icon px-5 py-3 rounded-full bg-shock text-white font-semibold hover:shadow-glow transition"><span class="icon-inline" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a9 9 0 0 0-7.78 13.53L3 21l4.64-1.18A9 9 0 1 0 12 3Zm0 16a7 7 0 0 1-3.56-.97l-.26-.15-2.75.7.74-2.65-.17-.27A7 7 0 1 1 12 19Zm3.86-5.16c-.21-.11-1.25-.62-1.44-.69-.19-.07-.33-.11-.47.11s-.54.69-.66.83c-.12.14-.24.16-.45.05a5.72 5.72 0 0 1-1.68-1.04 6.33 6.33 0 0 1-1.17-1.46c-.12-.21-.01-.32.09-.43.09-.09.21-.24.31-.36.1-.12.14-.21.21-.35.07-.14.03-.27-.02-.38-.05-.11-.47-1.13-.65-1.55-.17-.41-.34-.35-.47-.36h-.4c-.14 0-.38.05-.58.27-.2.22-.76.74-.76 1.8 0 1.06.78 2.09.89 2.23.11.14 1.52 2.31 3.68 3.25.51.22.91.35 1.22.44.51.16.98.14 1.35.08.41-.06 1.25-.51 1.43-1 .18-.5.18-.92.13-1.01-.06-.09-.2-.14-.41-.25Z"/></svg></span><span>Message on WhatsApp</span></a>
+          <a href="/contact/" class="px-5 py-3 rounded-full border border-white/30 hover:border-shock hover:text-shock transition">Ask for a quote</a>
         </div>
       </div>
     </section>
@@ -182,21 +210,6 @@
       <div class="mt-6 section-card p-6">
         <h3 class="font-bold mb-2 text-shock">What custom booking logic can include</h3>
         <p class="text-white/80 text-sm">Appointment pages, consultation requests, calendar rules, booking confirmations, reminders, AWS SES email notifications, rescheduling, payments, dashboards, status tracking and operational workflows that support how the business actually runs day to day.</p>
-      </div>
-    </section>
-
-    <section class="mt-16 grid lg:grid-cols-3 gap-6">
-      <div class="section-card p-8">
-        <h3 class="font-bold mb-3">Standalone</h3>
-        <p class="text-white/80 text-sm">For clients who need one focused deliverable first: a website, a booking system, a dashboard, or a branded biolink.</p>
-      </div>
-      <div class="section-card p-8">
-        <h3 class="font-bold mb-3">Paired package</h3>
-        <p class="text-white/80 text-sm">Best for combinations like website plus biolink, or website plus booking logic, with better tracking and a stronger customer journey.</p>
-      </div>
-      <div class="section-card p-8">
-        <h3 class="font-bold mb-3">Full system</h3>
-        <p class="text-white/80 text-sm">Best for businesses that want the front-end pages, booking logic, dashboard operations, and branded biolink working together.</p>
       </div>
     </section>
 
