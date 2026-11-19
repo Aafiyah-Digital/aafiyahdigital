@@ -1371,7 +1371,7 @@
       dots.innerHTML = D.map(function (_, j) { return '<button type="button" aria-label="Show Sunnah day ' + (j + 1) + '"' + (j === i % D.length ? ' aria-current="true"' : '') + ' data-pk="' + j + '"></button>'; }).join('');
     });
   }
-  function go() { clearInterval(timer); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) timer = setInterval(function () { i++; draw(); }, 3500); }
+  function go() { clearInterval(timer); timer = setInterval(function () { i++; draw(); }, 3500); }
   document.addEventListener('click', function (e) { var b = e.target.closest('[data-pk]'); if (b) { i = +b.getAttribute('data-pk'); draw(); go(); } });
   window.addEventListener('load', function () { draw(); go(); });
 })();
@@ -1519,7 +1519,7 @@
     var items = t.querySelectorAll('.ot-item'), dots = t.querySelectorAll('.ot-dots i'), k = 0;
     function show(n) { items.forEach(function (it, j) { it.classList.toggle('on', j === n); it.classList.toggle('out', j === k && j !== n); }); dots.forEach(function (d, j) { d.classList.toggle('on', j === n); }); k = n; }
     show(0);
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(function () { show((k + 1) % items.length); }, 2800);
+    setInterval(function () { show((k + 1) % items.length); }, 2800);
   });
 })();
 
