@@ -11,7 +11,7 @@ const FIELDS = [
   ["plan", "Plan"], ["name", "Your name"], ["email", "Email"], ["phone", "Phone / WhatsApp"],
   ["business", "Business name"], ["type", "Mobile or clinic"], ["area", "Areas you cover"],
   ["treatments", "Treatments and prices"], ["hours", "Days and hours"], ["sunnah", "Sunnah-day booking"],
-  ["colours", "Brand colours"], ["fonts", "Fonts / style"], ["vibe", "Look and feel"],
+  ["colour_codes", "Colour codes"], ["colours", "Brand colours"], ["fonts", "Fonts / style"], ["vibe", "Look and feel"],
   ["inspo", "Style and inspiration"], ["domain", "Domain"], ["socials", "Social links"],
   ["google", "Google Business Profile"], ["payments", "How clients can pay"], ["notes", "Anything else"],
 ];
@@ -140,6 +140,7 @@ function waText(d, files, id) {
     `Plan: ${d.plan || "-"}`, `Name: ${d.name}`, `Business: ${d.business}`, `Email: ${d.email}`,
   ];
   for (const [k, label] of [["phone", "Phone"], ["type", "Type"], ["area", "Areas"], ["payments", "Payments"], ["domain", "Domain"]]) if (d[k]) lines.push(`${label}: ${d[k]}`);
+  if (d.colour_codes) lines.push(`Colour codes: ${d.colour_codes}`);
   if (d.colours) lines.push(`Colours: ${d.colours}`);
   if (files.length) lines.push("", "My files:", ...files.map((f) => f.url));
   return lines.join("\n");
