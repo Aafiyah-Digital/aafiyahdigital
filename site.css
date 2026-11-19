@@ -4369,3 +4369,7 @@ body:has([data-page="start"]:not([hidden])) footer.site .foot-cta { display: non
 .wl-msg { flex-basis: 100%; margin: 0; color: #ffb3da; font-size: .9rem; }
 .wl-msg.ok { color: #ecd59c; font-weight: 600; }
 @media (max-width: 960px) { .wl { grid-template-columns: 1fr; text-align: center; } }
+.sq-multi{border:0;margin:0;padding:0;min-width:0}
+.sq-multi legend{padding:0;margin-bottom:.55rem;font-weight:600;font-size:.9rem;color:#fff}
+.sq-multi legend small{font-weight:400;color:rgba(255,255,255,.55);margin-left:.4rem}
+.sq-multi .ask-opts span{border-radius:0;font-size:.9rem;padding:.6rem .95rem}

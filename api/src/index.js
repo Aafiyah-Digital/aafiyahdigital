@@ -69,7 +69,7 @@ async function handleStart(request, env, cors) {
   if (String(form.get("company_site") || "").trim()) return json({ ok: true, id: "x", wa: "" }, 200, cors); // honeypot
 
   const data = {};
-  for (const [k] of FIELDS) data[k] = clean(form.get(k), k === "treatments" || k === "notes" || k === "inspo" ? 4000 : 500);
+  for (const [k] of FIELDS) data[k] = clean(form.getAll(k).map(String).join(", "), k === "treatments" || k === "notes" || k === "inspo" ? 4000 : 500);
   if (!data.name || !data.email || !data.business) return json({ ok: false, error: "Please add your name, email and business name." }, 400, cors);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) return json({ ok: false, error: "Please check your email address." }, 400, cors);
 
