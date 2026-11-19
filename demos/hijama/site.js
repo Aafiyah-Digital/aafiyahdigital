@@ -1535,3 +1535,24 @@
     }); });
   });
 })();
+;
+(function(){
+  var b=document.querySelector('.dm-burger'); if(!b) return;
+  var nav=b.closest('.dm-nav');
+  function set(open){nav.classList.toggle('open',open);document.body.classList.toggle('dm-menu-open',open);b.setAttribute('aria-expanded',String(open));b.setAttribute('aria-label',open?'Close menu':'Open menu');
+    if(open){var r=(nav.querySelector('.dm-nav-in')||nav).getBoundingClientRect();document.documentElement.style.setProperty('--dm-top',r.bottom+'px');}}
+  b.addEventListener('click',function(){set(!nav.classList.contains('open'))});
+  nav.querySelectorAll('.dm-links a').forEach(function(a){a.addEventListener('click',function(){set(false)})});
+  window.addEventListener('hashchange',function(){set(false)});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false)});
+})();
+;
+(function(){
+  var links=document.querySelector('.dm-nav .dm-links'); if(!links||links.querySelector('.dm-extra')) return;
+  var seg=document.querySelector('.demobar .seg'), back=document.querySelector('.demobar .back');
+  var x=document.createElement('div'); x.className='dm-extra';
+  var h='<p class="dm-extra-k">Other demos</p><div class="dm-extra-demos">';
+  if(seg) [].slice.call(seg.querySelectorAll('a')).forEach(function(a){h+='<a href="'+a.getAttribute('href')+'"'+(a.getAttribute('aria-current')?' class="on"':'')+'>'+a.textContent+'</a>'});
+  h+='</div><a class="dm-extra-main" href="'+(back?back.getAttribute('href'):'https://aafiyahdigital.com/work')+'">← Back to Aafiyah Digital demos</a><a class="dm-extra-main pink" href="https://aafiyahdigital.com/offers">Get a site like this · from £74</a>';
+  x.innerHTML=h; links.appendChild(x);
+})();
