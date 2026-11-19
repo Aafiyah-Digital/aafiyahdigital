@@ -314,7 +314,7 @@
       var book = el('a', 'btn btn-primary btn-block btn-lg'); book.innerHTML = '<svg class="ico"><use href="#i-cal"/></svg>Book this treatment'; book.href = '#/book?m=flex&t=' + t.id; book.setAttribute('aria-label', 'Book ' + t.name);
       var pc = el('div', 'svc-pricecard');
       pc.innerHTML = '<div class="sp-top"><span class="sp-price">£' + t.price + '</span><span class="sp-per">per session</span><span class="tx-chip"><svg class="ico"><use href="#i-clock"/></svg>' + t.mins + '</span></div>';
-      pc.appendChild(book); pc.appendChild(el('small', 'sp-note', 'Book a Sunnah day, or any day with pay now or later.'));
+      pc.appendChild(book); pc.appendChild(el('small', 'sp-note', 'Book a Sunnah day, or any day and pay online.'));
       media.appendChild(ph); media.appendChild(pc);
       var body = el('div', 'svc-body');
       body.appendChild(el('p', 'label label-pink', t.badge));

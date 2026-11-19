@@ -1,0 +1,147 @@
+// Aafiyah Digital API: onboarding questionnaire submissions.
+// POST /start  (multipart/form-data) -> stores uploads in R2, emails owner + client via Resend.
+// GET  /f/:id/:name -> serves an uploaded file (unguessable id).
+
+const MAX_FILES = 12;
+const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10 MB each
+const MAX_TOTAL_BYTES = 40 * 1024 * 1024; // 40 MB per submission
+const ALLOWED_TYPES = /^(image\/(png|jpe?g|webp|gif|svg\+xml|heic|heif)|application\/pdf)$/;
+
+const FIELDS = [
+  ["plan", "Plan"], ["name", "Your name"], ["email", "Email"], ["phone", "Phone / WhatsApp"],
+  ["business", "Business name"], ["type", "Mobile or clinic"], ["area", "Areas you cover"],
+  ["treatments", "Treatments and prices"], ["hours", "Days and hours"], ["sunnah", "Sunnah-day booking"],
+  ["colours", "Brand colours"], ["fonts", "Fonts / style"], ["vibe", "Look and feel"],
+  ["inspo", "Websites you like"], ["domain", "Domain"], ["socials", "Social links"],
+  ["google", "Google Business Profile"], ["payments", "Take deposits / payments"], ["notes", "Anything else"],
+];
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const cors = corsHeaders(request, env);
+    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+
+    if (request.method === "POST" && url.pathname === "/start") {
+      try {
+        return await handleStart(request, env, cors);
+      } catch (err) {
+        console.error("start failed", err && err.stack ? err.stack : err);
+        return json({ ok: false, error: "Something went wrong. Please try again or message us on WhatsApp." }, 500, cors);
+      }
+    }
+
+    if (request.method === "GET" && url.pathname.startsWith("/f/")) {
+      const key = decodeURIComponent(url.pathname.slice(3));
+      if (!/^[a-f0-9]{32}\/[^/]+$/.test(key)) return new Response("Not found", { status: 404 });
+      const obj = await env.UPLOADS.get(key);
+      if (!obj) return new Response("Not found", { status: 404 });
+      const h = new Headers();
+      obj.writeHttpMetadata(h);
+      h.set("cache-control", "private, max-age=3600");
+      h.set("x-content-type-options", "nosniff");
+      h.set("content-security-policy", "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'");
+      h.set("x-robots-tag", "noindex");
+      return new Response(obj.body, { headers: h });
+    }
+
+    if (url.pathname === "/health") return json({ ok: true }, 200, cors);
+    return new Response("Not found", { status: 404 });
+  },
+};
+
+async function handleStart(request, env, cors) {
+  const ct = request.headers.get("content-type") || "";
+  if (!ct.includes("multipart/form-data")) return json({ ok: false, error: "Invalid form." }, 400, cors);
+  const len = Number(request.headers.get("content-length") || 0);
+  if (len > MAX_TOTAL_BYTES + 1024 * 1024) return json({ ok: false, error: "Files are too large. Please keep the total under 40 MB." }, 413, cors);
+
+  const form = await request.formData();
+  if (String(form.get("company_site") || "").trim()) return json({ ok: true, id: "x", wa: "" }, 200, cors); // honeypot
+
+  const data = {};
+  for (const [k] of FIELDS) data[k] = clean(form.get(k), k === "treatments" || k === "notes" || k === "inspo" ? 4000 : 500);
+  if (!data.name || !data.email || !data.business) return json({ ok: false, error: "Please add your name, email and business name." }, 400, cors);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) return json({ ok: false, error: "Please check your email address." }, 400, cors);
+
+  const id = randomId();
+  const files = form.getAll("files").filter((f) => f && typeof f === "object" && f.size > 0);
+  if (files.length > MAX_FILES) return json({ ok: false, error: `Please upload up to ${MAX_FILES} files.` }, 400, cors);
+  let total = 0;
+  const uploaded = [];
+  for (const [i, f] of files.entries()) {
+    if (f.size > MAX_FILE_BYTES) return json({ ok: false, error: `${f.name} is over 10 MB.` }, 400, cors);
+    if (!ALLOWED_TYPES.test(f.type)) return json({ ok: false, error: `${f.name} must be an image or PDF.` }, 400, cors);
+    total += f.size;
+    if (total > MAX_TOTAL_BYTES) return json({ ok: false, error: "Files are too large. Please keep the total under 40 MB." }, 413, cors);
+    const safe = `${i + 1}-${safeName(f.name)}`;
+    const key = `${id}/${safe}`;
+    await env.UPLOADS.put(key, f.stream(), { httpMetadata: { contentType: f.type } });
+    uploaded.push({ name: safe, url: `${env.PUBLIC_BASE}/f/${id}/${encodeURIComponent(safe)}`, size: f.size });
+  }
+  await env.UPLOADS.put(`${id}/answers.json`, JSON.stringify({ ...data, files: uploaded, at: new Date().toISOString() }, null, 2), {
+    httpMetadata: { contentType: "application/json" },
+  });
+
+  const waLink = `https://wa.me/${env.WHATSAPP}?text=${encodeURIComponent(waText(data, uploaded, id))}`;
+  const ownerHtml = emailHtml("New website questionnaire", `${esc(data.name)} from ${esc(data.business)} sent their answers.`, data, uploaded, null);
+  const clientHtml = emailHtml(
+    "We've got your answers",
+    `Thank you ${esc(data.name.split(" ")[0])}. Here's a copy of what you sent. We'll be in touch within one business day with your preview plan.`,
+    data, uploaded, `https://wa.me/${env.WHATSAPP}?text=${encodeURIComponent(`Assalamu alaikum, it's ${data.name} from ${data.business} (ref ${id.slice(0, 8)}). I have a question:`)}`
+  );
+
+  await sendEmail(env, { to: env.TO_EMAIL, reply_to: data.email, subject: `New questionnaire: ${data.business} (${data.plan || "plan not set"})`, html: ownerHtml });
+  try {
+    await sendEmail(env, { to: data.email, reply_to: env.TO_EMAIL, subject: "Your Aafiyah Digital questionnaire", html: clientHtml });
+  } catch (e) {
+    console.error("client copy failed", e && e.message);
+  }
+
+  return json({ ok: true, id: id.slice(0, 8), wa: waLink }, 200, cors);
+}
+
+async function sendEmail(env, { to, reply_to, subject, html }) {
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ from: env.FROM_EMAIL, to: [to], reply_to, subject, html }),
+  });
+  if (!res.ok) throw new Error(`Resend ${res.status}: ${await res.text()}`);
+}
+
+function waText(d, files, id) {
+  const lines = [
+    `Assalamu alaikum, I've just paid and sent my questionnaire (ref ${id.slice(0, 8)}).`,
+    `Name: ${d.name}`, `Business: ${d.business}`, `Plan: ${d.plan || "-"}`,
+  ];
+  if (d.colours) lines.push(`Colours: ${d.colours}`);
+  if (files.length) lines.push("", "My files:", ...files.map((f) => f.url));
+  return lines.join("\n");
+}
+
+function emailHtml(title, intro, d, files, waLink) {
+  const rows = FIELDS.filter(([k]) => d[k]).map(([k, label]) =>
+    `<tr><td style="padding:10px 12px;border-bottom:1px solid #2a1f26;color:#ff6ab8;font:600 12px/1.4 Arial,sans-serif;text-transform:uppercase;letter-spacing:.08em;vertical-align:top;width:34%">${esc(label)}</td><td style="padding:10px 12px;border-bottom:1px solid #2a1f26;color:#f4f4f5;font:14px/1.6 Arial,sans-serif;white-space:pre-wrap">${esc(d[k])}</td></tr>`).join("");
+  const fileList = files.length
+    ? `<p style="color:#ff6ab8;font:700 12px Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;margin:24px 0 8px">Uploads</p><ul style="padding-left:18px;margin:0">${files.map((f) => `<li style="margin:4px 0"><a style="color:#ffd6ea" href="${esc(f.url)}">${esc(f.name)}</a></li>`).join("")}</ul>` : "";
+  const wa = waLink ? `<p style="margin:28px 0 0"><a href="${esc(waLink)}" style="display:inline-block;background:#ff1493;color:#fff;text-decoration:none;font:700 15px Arial,sans-serif;padding:14px 22px">Message us on WhatsApp</a></p>` : "";
+  return `<div style="background:#0b0a0c;padding:32px 16px"><div style="max-width:620px;margin:0 auto;background:#120d11;border-top:3px solid #ff1493;padding:28px 24px">
+<p style="margin:0 0 6px;font:700 20px Arial,sans-serif;color:#fff"><span style="color:#ff1493">Aafiyah</span> Digital</p>
+<h1 style="margin:18px 0 8px;font:700 24px/1.25 Arial,sans-serif;color:#fff">${esc(title)}</h1>
+<p style="margin:0 0 20px;color:#c4c4cc;font:15px/1.6 Arial,sans-serif">${intro}</p>
+<table role="presentation" style="width:100%;border-collapse:collapse;background:#0d0a0c">${rows}</table>${fileList}${wa}
+<p style="margin:28px 0 0;color:#71717a;font:12px Arial,sans-serif">Aafiyah Digital · hello@aafiyahdigital.com</p></div></div>`;
+}
+
+function corsHeaders(request, env) {
+  const origin = request.headers.get("origin") || "";
+  const allowed = String(env.ALLOWED_ORIGINS || "").split(",").map((s) => s.trim());
+  const ok = allowed.includes(origin) || /^https:\/\/[a-z0-9-]+-aafiyahdigital\.invoice-7d6\.workers\.dev$/.test(origin) || /^http:\/\/localhost:\d+$/.test(origin);
+  return { "Access-Control-Allow-Origin": ok ? origin : allowed[0], "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type", Vary: "Origin" };
+}
+function json(obj, status, headers) { return new Response(JSON.stringify(obj), { status, headers: { ...headers, "content-type": "application/json" } }); }
+function clean(v, max) { return String(v == null ? "" : v).replace(/\r\n/g, "\n").trim().slice(0, max); }
+function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function safeName(n) { const base = String(n || "file").split(/[\\/]/).pop().replace(/[^\w.\- ]+/g, "").replace(/\s+/g, "-").slice(-80); return base || "file"; }
+function randomId() { const b = new Uint8Array(16); crypto.getRandomValues(b); return [...b].map((x) => x.toString(16).padStart(2, "0")).join(""); }
