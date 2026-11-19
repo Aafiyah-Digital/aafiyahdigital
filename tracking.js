@@ -197,8 +197,8 @@
       'Read our <a href="/privacy/" style="color:#ff1493;text-decoration:underline;">Privacy Policy</a>.' +
       "</p>" +
       '<div style="display:flex;gap:0.6rem;flex-shrink:0;">' +
-      '<button type="button" id="aafiyah-consent-reject" style="background:transparent;border:1px solid rgba(255,255,255,0.3);color:#fff;padding:0.55rem 1.1rem;border-radius:999px;font-size:0.85rem;font-weight:600;cursor:pointer;">Reject</button>' +
-      '<button type="button" id="aafiyah-consent-accept" style="background:linear-gradient(135deg,#ff2ea0,#ff1493);border:none;color:#fff;padding:0.55rem 1.1rem;border-radius:999px;font-size:0.85rem;font-weight:600;cursor:pointer;">Accept</button>' +
+      '<button type="button" id="aafiyah-consent-reject" style="background:#fff;border:none;color:#b10e68;padding:0.55rem 1.1rem;border-radius:999px;font-size:0.85rem;font-weight:600;cursor:pointer;">Reject all</button>' +
+      '<button type="button" id="aafiyah-consent-accept" style="background:linear-gradient(135deg,#ff2ea0,#ff1493);border:none;color:#fff;padding:0.55rem 1.1rem;border-radius:999px;font-size:0.85rem;font-weight:600;cursor:pointer;">Accept all</button>' +
       "</div></div>";
 
     document.body.appendChild(banner);
