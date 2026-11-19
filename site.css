@@ -4291,3 +4291,9 @@ body:has([data-page="start"]:not([hidden])) footer.site .foot-cta { display: non
 .pay-art svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 30px 60px rgba(255,20,147,.3)); }
 @media (max-width: 960px) { .pay2-in { grid-template-columns: 1fr; gap: 2rem; } .pay-art { order: -1; max-width: 20rem; margin-inline: auto; width: 100%; } .pay2-copy { text-align: center; justify-items: center; } .pay2-copy .hs-ticks { text-align: left; } }
 @media (max-width: 560px) { .pay-art { max-width: 16rem; } }
+.sq-swatches { flex-wrap: wrap; gap: .75rem !important; }
+.sq-sw { display: grid; grid-template-columns: 2.6rem 6.2rem; grid-template-rows: auto auto; column-gap: .45rem; row-gap: .25rem; align-items: center; }
+.sq-sw input[type=color] { grid-row: 1; width: 2.6rem; height: 2.6rem; padding: 2px; border: 1px solid rgba(255,255,255,.2); background: #0b0a0c; cursor: pointer; }
+.sq-sw .sq-hex { grid-row: 1; width: 100%; padding: .6rem .6rem; font-family: ui-monospace, Menlo, monospace; font-size: .9rem; text-transform: uppercase; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.03); color: #fff; }
+.sq-sw .sq-hex.bad { border-color: #ff6ab8; }
+.sq-sw small { grid-column: 1 / -1; font-size: .72rem; color: rgba(255,255,255,.55); }
