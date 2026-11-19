@@ -4292,3 +4292,7 @@ body:has([data-page="work"]:not([hidden])) footer.site .foot-cta { display: none
 .db-buy { flex: none; display: inline-flex; align-items: center; gap: .4rem; padding: .45rem .85rem; color: #fff !important; text-decoration: none; font-family: var(--head, Poppins, sans-serif); font-weight: 600; font-size: .82rem; white-space: nowrap; background: linear-gradient(100deg, #e0107c, #ff1493 50%, #ff74bf); box-shadow: inset 0 0 0 1px rgba(243,223,168,.55), 0 8px 22px -10px rgba(255,20,147,.95); }
 .db-buy b { font-weight: 700; }
 @media (max-width: 760px) { .demobar .dtier { display: none; } .db-buy { padding: .4rem .7rem; font-size: .78rem; } }
+/* mobile/tablet: give hero art breathing room under the header (about/blog keep hanging lanterns) */
+@media (max-width: 900px) {
+  :is([data-sub="treatments"], [data-sub="aftercare"], [data-sub="book"], [data-sub="contact"]) > .dm-hero .hs-art { margin-top: 1.25rem !important; }
+}
