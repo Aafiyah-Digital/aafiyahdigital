@@ -4,3 +4,11 @@ LOCAL-BEFORE-PUBLISH-CHECKLIST.md
 LOCAL-MONTHLY-SITE-MAINTENANCE.md
 LOCAL-FULL-SITE-AUDIT.md
 .wrangler
+
+# secrets: never commit
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+node_modules

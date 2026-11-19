@@ -14,3 +14,8 @@ tracking.min.js
 .wrangler
 node_modules
 consulting.html
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+api
