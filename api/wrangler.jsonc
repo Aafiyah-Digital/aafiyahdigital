@@ -17,7 +17,7 @@
   "vars": {
     "ALLOWED_ORIGINS": "https://aafiyahdigital.com,https://www.aafiyahdigital.com",
     "TO_EMAIL": "hello@aafiyahdigital.com",
-    "FROM_EMAIL": "Aafiyah Digital <hello@aafiyahdigital.com>",
+    "FROM_EMAIL": "Aafiyah Digital <forms@aafiyahdigital.com>",
     "WHATSAPP": "447581047296",
     "PUBLIC_BASE": "https://api.aafiyahdigital.com"
   },
