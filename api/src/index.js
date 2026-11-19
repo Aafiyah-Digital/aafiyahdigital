@@ -66,7 +66,7 @@ async function handleStart(request, env, cors) {
   if (len > MAX_TOTAL_BYTES + 1024 * 1024) return json({ ok: false, error: "Files are too large. Please keep the total under 40 MB." }, 413, cors);
 
   const form = await request.formData();
-  if (String(form.get("company_site") || "").trim()) return json({ ok: true, id: "x", wa: "" }, 200, cors); // honeypot
+  if (String(form.get("sq_trap") || "").trim()) return json({ ok: true, id: "x", wa: "" }, 200, cors); // honeypot
 
   const data = {};
   for (const [k] of FIELDS) data[k] = clean(form.getAll(k).map(String).join(", "), k === "treatments" || k === "notes" || k === "inspo" ? 4000 : 500);
@@ -112,7 +112,7 @@ async function handleStart(request, env, cors) {
 
 async function handleWaitlist(request, env, cors) {
   const form = await request.formData();
-  if (String(form.get("company_site") || "").trim()) return json({ ok: true }, 200, cors);
+  if (String(form.get("sq_trap") || "").trim()) return json({ ok: true }, 200, cors);
   const d = { name: clean(form.get("name"), 120), email: clean(form.get("email"), 200), business: clean(form.get("business"), 200), instagram: clean(form.get("instagram"), 200), feature: clean(form.get("feature"), 80) || "Comment-to-DM" };
   if (!d.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) return json({ ok: false, error: "Please add a valid email." }, 400, cors);
   const id = randomId();
@@ -137,8 +137,9 @@ async function sendEmail(env, { to, reply_to, subject, html }) {
 function waText(d, files, id) {
   const lines = [
     `Assalamu alaikum, I've just paid and sent my questionnaire (ref ${id.slice(0, 8)}).`,
-    `Name: ${d.name}`, `Business: ${d.business}`, `Plan: ${d.plan || "-"}`,
+    `Plan: ${d.plan || "-"}`, `Name: ${d.name}`, `Business: ${d.business}`, `Email: ${d.email}`,
   ];
+  for (const [k, label] of [["phone", "Phone"], ["type", "Type"], ["area", "Areas"], ["payments", "Payments"], ["domain", "Domain"]]) if (d[k]) lines.push(`${label}: ${d[k]}`);
   if (d.colours) lines.push(`Colours: ${d.colours}`);
   if (files.length) lines.push("", "My files:", ...files.map((f) => f.url));
   return lines.join("\n");
