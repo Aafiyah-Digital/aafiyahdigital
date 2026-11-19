@@ -4354,3 +4354,5 @@ body:has([data-page="start"]:not([hidden])) footer.site .foot-cta { display: non
   .mn-launch small { grid-column: 1; font-size: .8rem; color: rgba(255,255,255,.88); }
   .mn-launch .ico { grid-column: 2; grid-row: 1 / span 3; width: 1.4rem; height: 1.4rem; color: #fff; }
 }
+.pick-sec { background: radial-gradient(44rem 26rem at 50% 0%, rgba(255,20,147,.16), transparent 65%) !important; }
+.pick-sec .dx-grid { margin-top: 2rem; }
