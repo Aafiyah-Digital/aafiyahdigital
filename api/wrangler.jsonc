@@ -2,8 +2,18 @@
   "name": "aafiyah-api",
   "main": "src/index.js",
   "compatibility_date": "2026-11-01",
-  "routes": [{ "pattern": "api.aafiyahdigital.com", "custom_domain": true }],
-  "r2_buckets": [{ "binding": "UPLOADS", "bucket_name": "aafiyah-uploads" }],
+  "routes": [
+    {
+      "pattern": "api.aafiyahdigital.com",
+      "custom_domain": true
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "UPLOADS",
+      "bucket_name": "aafiyah-uploads"
+    }
+  ],
   "vars": {
     "ALLOWED_ORIGINS": "https://aafiyahdigital.com,https://www.aafiyahdigital.com",
     "TO_EMAIL": "hello@aafiyahdigital.com",
@@ -11,5 +21,7 @@
     "WHATSAPP": "447581047296",
     "PUBLIC_BASE": "https://api.aafiyahdigital.com"
   },
-  "observability": { "enabled": true }
+  "observability": {
+    "enabled": true
+  }
 }
