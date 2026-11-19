@@ -1,0 +1,16 @@
+.git
+.vscode
+.DS_Store
+demos
+*.md
+wrangler.jsonc
+.assetsignore
+.gitignore
+preview-nav.js
+preview-nav.min.js
+preview-theme.css
+preview-theme.min.css
+tracking.min.js
+.wrangler
+node_modules
+consulting.html
