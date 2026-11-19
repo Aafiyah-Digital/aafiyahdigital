@@ -5,5 +5,11 @@
     "directory": "./",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "single-page-application"
-  }
+  },
+  "routes": [
+    {
+      "pattern": "dashboard.aafiyahdigital.com",
+      "custom_domain": true
+    }
+  ]
 }
