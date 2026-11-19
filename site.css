@@ -4373,3 +4373,4 @@ body:has([data-page="start"]:not([hidden])) footer.site .foot-cta { display: non
 .sq-multi legend{padding:0;margin-bottom:.55rem;font-weight:600;font-size:.9rem;color:#fff}
 .sq-multi legend small{font-weight:400;color:rgba(255,255,255,.55);margin-left:.4rem}
 .sq-multi .ask-opts span{border-radius:0;font-size:.9rem;padding:.6rem .95rem}
+.sq-hint{display:block;font-weight:400;font-size:.8rem;color:rgba(255,255,255,.55);margin:.15rem 0 .1rem}

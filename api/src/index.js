@@ -12,8 +12,8 @@ const FIELDS = [
   ["business", "Business name"], ["type", "Mobile or clinic"], ["area", "Areas you cover"],
   ["treatments", "Treatments and prices"], ["hours", "Days and hours"], ["sunnah", "Sunnah-day booking"],
   ["colours", "Brand colours"], ["fonts", "Fonts / style"], ["vibe", "Look and feel"],
-  ["inspo", "Websites you like"], ["domain", "Domain"], ["socials", "Social links"],
-  ["google", "Google Business Profile"], ["payments", "Take deposits / payments"], ["notes", "Anything else"],
+  ["inspo", "Style and inspiration"], ["domain", "Domain"], ["socials", "Social links"],
+  ["google", "Google Business Profile"], ["payments", "How clients can pay"], ["notes", "Anything else"],
 ];
 
 export default {
