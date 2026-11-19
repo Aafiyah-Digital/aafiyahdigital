@@ -32,11 +32,11 @@
 
 ## Live demos
 
-- Multi-page Hijama website (Umm Aishah Hijama): https://hijama.aafiyahdigital.com/
-- One-page Hijama site: https://onepage.aafiyahdigital.com/
-- Branded biolink: https://bio.aafiyahdigital.com/
-- Clinic dashboard: https://dashboard.aafiyahdigital.com/
-- Google Business Profile demo: https://aafiyahdigital.com/google-demo
+- [Multi-page Hijama website (Umm Aishah Hijama)](https://hijama.aafiyahdigital.com/)
+- [One-page Hijama site](https://onepage.aafiyahdigital.com/)
+- [Branded biolink](https://bio.aafiyahdigital.com/)
+- [Clinic dashboard](https://dashboard.aafiyahdigital.com/)
+- [Google Business Profile demo](https://aafiyahdigital.com/google-demo)
 
 ## About the founder
 
@@ -44,16 +44,16 @@ The founder was a mobile Hijama therapist and teacher, and for over 13 years ran
 
 ## Key pages
 
-- Home: https://aafiyahdigital.com/
-- Services: https://aafiyahdigital.com/services
-- How it works: https://aafiyahdigital.com/how-it-works
-- Demos: https://aafiyahdigital.com/work
-- Prices: https://aafiyahdigital.com/offers
-- About: https://aafiyahdigital.com/about
-- Contact: https://aafiyahdigital.com/contact
+- [Home](https://aafiyahdigital.com/)
+- [Services](https://aafiyahdigital.com/services)
+- [How it works](https://aafiyahdigital.com/how-it-works)
+- [Demos](https://aafiyahdigital.com/work)
+- [Prices](https://aafiyahdigital.com/offers)
+- [About](https://aafiyahdigital.com/about)
+- [Contact](https://aafiyahdigital.com/contact)
 
 ## Contact
 
-- Email: hello@aafiyahdigital.com
-- WhatsApp: +44 7581 047296
-- Instagram: https://www.instagram.com/aafiyahdigital
+- [Email](mailto:hello@aafiyahdigital.com): hello@aafiyahdigital.com
+- [WhatsApp](https://wa.me/447581047296): +44 7581 047296
+- [Instagram](https://www.instagram.com/aafiyahdigital)
