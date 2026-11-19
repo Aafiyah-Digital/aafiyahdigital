@@ -1535,3 +1535,16 @@
     }); });
   });
 })();
+;
+(function(){
+  document.querySelectorAll('.wl-form').forEach(function(f){
+    f.addEventListener('submit',function(e){e.preventDefault();var m=f.querySelector('.wl-msg'),b=f.querySelector('button');
+      var em=f.email.value.trim(); if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){m.hidden=false;m.textContent='Please add a valid email.';return}
+      b.disabled=true;b.textContent='Joining…';
+      fetch('https://api.aafiyahdigital.com/waitlist',{method:'POST',body:new FormData(f)}).then(function(r){return r.json()}).then(function(d){
+        if(!d.ok) throw new Error(d.error||'Something went wrong');
+        [].slice.call(f.querySelectorAll('input:not([type=hidden])')).forEach(function(i){i.hidden=true});b.hidden=true;m.hidden=false;m.textContent='You’re on the list. Check your email for confirmation.';m.classList.add('ok');
+      }).catch(function(x){m.hidden=false;m.textContent=x.message;b.disabled=false;b.textContent='Join the waitlist'});
+    });
+  });
+})();

@@ -1553,6 +1553,6 @@
   var x=document.createElement('div'); x.className='dm-extra';
   var h='<p class="dm-extra-k">Other demos</p><div class="dm-extra-demos">';
   if(seg) [].slice.call(seg.querySelectorAll('a')).forEach(function(a){h+='<a href="'+a.getAttribute('href')+'"'+(a.getAttribute('aria-current')?' class="on"':'')+'>'+a.textContent+'</a>'});
-  h+='</div><a class="dm-extra-main" href="'+(back?back.getAttribute('href'):'https://aafiyahdigital.com/work')+'">← Back to Aafiyah Digital demos</a><a class="dm-extra-main pink" href="https://aafiyahdigital.com/offers">Get a site like this · from £74</a>';
+  h+='</div><a class="dm-extra-main" href="'+(back?back.getAttribute('href'):'https://aafiyahdigital.com/work')+'">← Back to Aafiyah Digital demos</a><a class="dm-extra-main pink" data-plan="growth" href="https://aafiyahdigital.com/offers#of-tiers">Buy this site · £224</a>';
   x.innerHTML=h; links.appendChild(x);
 })();

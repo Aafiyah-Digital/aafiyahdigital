@@ -4356,3 +4356,16 @@ body:has([data-page="start"]:not([hidden])) footer.site .foot-cta { display: non
 }
 .pick-sec { background: radial-gradient(44rem 26rem at 50% 0%, rgba(255,20,147,.16), transparent 65%) !important; }
 .pick-sec .dx-grid { margin-top: 2rem; }
+@media (max-width: 760px) { .dm-nav.open .dm-links > a { font-size: 1.25rem !important; padding: .8rem .5rem !important; } }
+@media (max-width: 1040px) { .mobile-nav a:not(.mn-launch) { font-size: .95rem !important; padding-block: .75rem !important; } .mobile-nav .mn-launch b { font-size: 1.15rem; } }
+.wl { display: grid !important; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 1.25rem 2rem; align-items: center; }
+.wl-copy { display: grid; gap: .25rem; }
+.wl-copy b { font-family: var(--head); font-size: 1.15rem; color: #fff; }
+.wl-copy span { color: rgba(255,255,255,.7); }
+.wl-form { display: flex; flex-wrap: wrap; gap: .6rem; }
+.wl-form input:not([type=hidden]) { flex: 1 1 10rem; min-width: 0; padding: .75rem .9rem; border: 1px solid rgba(255,255,255,.18); background: rgba(0,0,0,.35); color: #fff; font: inherit; font-size: .95rem; }
+.wl-form input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(255,20,147,.18); }
+.wl-form .btn { flex: 1 1 100%; justify-content: center; }
+.wl-msg { flex-basis: 100%; margin: 0; color: #ffb3da; font-size: .9rem; }
+.wl-msg.ok { color: #ecd59c; font-weight: 600; }
+@media (max-width: 960px) { .wl { grid-template-columns: 1fr; text-align: center; } }

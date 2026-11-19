@@ -676,9 +676,16 @@
         <li><span class="t">Same moment</span><b>Private DM with your booking link</b><span>This month's Sunnah days, one tap away.</span></li>
         <li><span class="t">Minutes later</span><b>She books and pays her deposit</b><span>The booking lands in your dashboard and WhatsApp.</span></li>
       </ol>
-      <div class="card early">
-        <p><b>Comment-to-DM is coming soon</b>Launch-pricing clients get it switched on first.</p>
-        <a href="#wa" data-wa class="btn btn-primary btn-sm"><svg class="ico"><use href="#i-wa"/></svg>Join the early list</a>
+      <div class="card early wl">
+        <div class="wl-copy"><b>Comment-to-DM is coming soon</b><span>Join the waitlist. Launch-pricing clients get it switched on first.</span></div>
+        <form class="wl-form" novalidate>
+          <input name="name" type="text" placeholder="Your name" autocomplete="name" aria-label="Your name">
+          <input name="email" type="email" placeholder="Email" autocomplete="email" required aria-label="Email">
+          <input name="instagram" type="text" placeholder="@instagram (optional)" aria-label="Instagram handle">
+          <input name="feature" type="hidden" value="Comment-to-DM"><span class="sq-hp" aria-hidden="true"><input name="company_site" tabindex="-1" autocomplete="off"></span>
+          <button type="submit" class="btn btn-primary">Join the waitlist</button>
+          <p class="wl-msg" role="status" hidden></p>
+        </form>
       </div>
     </div>
   </section>

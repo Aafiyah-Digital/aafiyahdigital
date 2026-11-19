@@ -45,6 +45,15 @@ export default {
       return new Response(obj.body, { headers: h });
     }
 
+    if (request.method === "POST" && url.pathname === "/waitlist") {
+      try {
+        return await handleWaitlist(request, env, cors);
+      } catch (err) {
+        console.error("waitlist failed", err && err.stack ? err.stack : err);
+        return json({ ok: false, error: "Something went wrong. Please try again." }, 500, cors);
+      }
+    }
+
     if (url.pathname === "/health") return json({ ok: true }, 200, cors);
     return new Response("Not found", { status: 404 });
   },
@@ -99,6 +108,21 @@ async function handleStart(request, env, cors) {
   }
 
   return json({ ok: true, id: id.slice(0, 8), wa: waLink }, 200, cors);
+}
+
+async function handleWaitlist(request, env, cors) {
+  const form = await request.formData();
+  if (String(form.get("company_site") || "").trim()) return json({ ok: true }, 200, cors);
+  const d = { name: clean(form.get("name"), 120), email: clean(form.get("email"), 200), business: clean(form.get("business"), 200), instagram: clean(form.get("instagram"), 200), feature: clean(form.get("feature"), 80) || "Comment-to-DM" };
+  if (!d.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) return json({ ok: false, error: "Please add a valid email." }, 400, cors);
+  const id = randomId();
+  await env.UPLOADS.put(`waitlist/${new Date().toISOString().slice(0, 10)}-${id.slice(0, 8)}.json`, JSON.stringify({ ...d, at: new Date().toISOString() }), { httpMetadata: { contentType: "application/json" } });
+  const rows = { name: d.name, email: d.email, business: d.business, socials: d.instagram, notes: `Waitlist: ${d.feature}` };
+  await sendEmail(env, { to: env.TO_EMAIL, reply_to: d.email, subject: `Waitlist: ${d.feature} · ${d.business || d.email}`, html: emailHtml(`New ${d.feature} waitlist sign-up`, `${esc(d.name || d.email)} joined the waitlist.`, rows, [], null) });
+  try {
+    await sendEmail(env, { to: d.email, reply_to: env.TO_EMAIL, subject: `You're on the ${d.feature} waitlist`, html: emailHtml("You're on the list", `JazakAllah khair${d.name ? " " + esc(d.name.split(" ")[0]) : ""}. We'll email you as soon as ${esc(d.feature)} automation opens, and launch-pricing clients get it switched on first.`, {}, [], `https://wa.me/${env.WHATSAPP}?text=${encodeURIComponent("Assalamu alaikum, I joined the comment-to-DM waitlist and have a question:")}`) });
+  } catch (e) { console.error("waitlist copy failed", e && e.message); }
+  return json({ ok: true }, 200, cors);
 }
 
 async function sendEmail(env, { to, reply_to, subject, html }) {
