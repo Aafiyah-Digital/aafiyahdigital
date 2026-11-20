@@ -73,7 +73,7 @@ p { margin: 0; }
 .sw { position: relative; border-radius: 200px 200px 22px 22px; padding: 2.2rem 1.4rem 1.4rem; color: #fff; text-align: left;
   background: radial-gradient(30rem 16rem at 50% 0%, rgba(255,255,255,.22), transparent 60%), linear-gradient(160deg, var(--primary), var(--primary-deep));
   border: 1px solid rgba(255,255,255,.28); box-shadow: 0 40px 100px -30px var(--glow), inset 0 0 0 6px rgba(255,255,255,.06); }
-.sw-top { display: flex; align-items: center; gap: 1.2rem; padding: 1rem .6rem 1.3rem; }
+.sw-top { display: flex; align-items: center; justify-content: center; gap: 1.2rem; padding: 2.6rem .6rem 1.3rem; }
 .cal-tile { flex: none; width: 5.4rem; background: #fff; color: #111; border-radius: 10px; text-align: center; overflow: hidden; box-shadow: 0 14px 30px -10px rgba(0,0,0,.55); transform: rotate(-4deg); }
 .cal-tile b { display: block; background: #111; color: var(--gold); font: 700 .6rem var(--font-body); letter-spacing: .14em; text-transform: uppercase; padding: .35rem 0; }
 .cal-tile span { display: block; font-family: var(--font-display); font-size: 2.6rem; line-height: 1.1; }
