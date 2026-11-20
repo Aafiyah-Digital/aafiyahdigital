@@ -49,13 +49,14 @@ const s = site.steps, a = site.about, r = site.reviews;
       <b>{r.rating}</b>
       <span class="stars">{[1, 2, 3, 4, 5].map(() => <Icon name="star" />)}</span>
       <small>from {r.count} Google reviews</small>
+      <a class="g-all" href="#reviews">See all on Google</a>
     </div>
     <div class="reviews">
       {r.items.map((x) => (
         <figure class="review" style="margin:0">
           <Icon name="quote" class="q" />
           <p>{x.text}</p>
-          <footer><b>{x.name}</b> · {x.area}</footer>
+          <footer><b>{x.name}</b> · {x.area} · <span class="g-src">Google</span></footer>
           <span class="stars">{[1, 2, 3, 4, 5].map(() => <Icon name="star" />)}</span>
         </figure>
       ))}
@@ -72,8 +73,8 @@ const s = site.steps, a = site.about, r = site.reviews;
       ))}
     </div>
     <aside class="ask">
-      <Icon name="moon" class="moon" />
-      <p class="kicker" style="margin-top:.6rem">We reply fast</p>
+      <div class="ask-art"><Art name="ask" /></div>
+      <p class="kicker">We reply fast</p>
       <h3>Still have a question?</h3>
       <p>Message {site.practitioner} on WhatsApp. Brothers usually hear back the same day, in sha Allah.</p>
       <button type="button" class="btn btn-primary" data-book data-ask><Icon name="wa" />Ask instantly</button>

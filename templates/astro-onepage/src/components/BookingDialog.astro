@@ -7,27 +7,49 @@ const health = ['Blood thinners', 'Diabetes', 'Heart condition', 'Recent surgery
 <dialog class="book" id="book" aria-labelledby="bk-title">
   <form method="dialog" id="bk-form" novalidate>
     <div class="bk-head">
-      <div><h3 id="bk-title">Book your <em>Hijama</em></h3><p id="bk-sub">Pick a Sunnah day. WhatsApp opens with everything filled in.</p></div>
+      <div>
+        <p class="kicker" id="bk-kicker">Book instantly</p>
+        <h3 id="bk-title">Book your <em>Hijama</em></h3>
+        <p id="bk-sub">Choose a treatment and a Sunnah day. Your booking lands in {site.practitioner}’s WhatsApp already written, so you only press send.</p>
+      </div>
       <button type="button" class="bk-x" data-close aria-label="Close">×</button>
     </div>
     <div class="bk-body">
-      <label>Your name<input name="name" required autocomplete="name" placeholder="e.g. Yusuf Rahman" /></label>
-      <div data-booking>
-        <div style="display:grid;gap:.9rem">
-          <label>Treatment<select name="treat">{site.treatments.items.map((t) => <option value={t.id}>{t.name} · £{t.price}</option>)}</select></label>
-          <div class="bk-two">
-            <label>Day<select name="day" id="bk-day"><option value="">Any day (ask)</option></select></label>
-            <label>Time<select name="time">{times.map((t) => <option>{t}</option>)}</select></label>
-          </div>
-          <label>Area or postcode<input name="area" autocomplete="postal-code" placeholder="e.g. LS8 or Bradford" /></label>
-          <fieldset style="border:0;padding:0;margin:0"><legend style="font-size:.82rem;font-weight:600;margin-bottom:.4rem">Anything {site.practitioner} should know?</legend>
-            <div class="bk-chips">{health.map((h) => <label><input type="checkbox" name="health" value={h} /><span>{h}</span></label>)}</div>
-          </fieldset>
-        </div>
+      <div class="bk-two">
+        <label for="bk-name">Your name<input id="bk-name" name="name" required autocomplete="name" placeholder="e.g. Yusuf Rahman" /></label>
+        <label for="bk-phone">Phone (optional)<input id="bk-phone" name="phone" type="tel" autocomplete="tel" placeholder="07700 900000" /></label>
       </div>
-      <label>Message <textarea name="msg" rows="3" placeholder="Anything else? Questions are welcome."></textarea></label>
-      <p class="bk-small" id="bk-err" hidden>Please add your name.</p>
-      <button type="submit" class="btn bk-wa"><Icon name="wa" /><span id="bk-go">Continue to WhatsApp</span></button>
+      <div data-booking class="bk-booking">
+        <label for="bk-treat">Treatment<select id="bk-treat" name="treat">{site.treatments.items.map((t) => <option value={t.id}>{t.name} · £{t.price}</option>)}</select></label>
+        <div class="bk-sunnah">
+          <p class="bk-h"><Icon name="moon" />This month’s Sunnah days</p>
+          <div class="bk-days" id="bk-days" role="radiogroup" aria-label="Sunnah day">
+            {[17, 19, 21].map((n, i) => (
+              <label class="bk-day" data-bk-slot={i}>
+                <input type="radio" name="day" value={String(i)} />
+                <span>
+                  <Icon name="moon" />
+                  <b>{n}<sup>{n === 21 ? 'st' : 'th'}</sup></b>
+                  <small data-m>—</small>
+                  <i data-g>—</i>
+                </span>
+              </label>
+            ))}
+          </div>
+          <p class="bk-none" id="bk-none" hidden>This month’s Sunnah days have passed. Send your request and {site.practitioner} will offer the next dates.</p>
+          <p class="bk-h"><Icon name="clock" />Time</p>
+          <div class="bk-chips bk-times" role="radiogroup" aria-label="Time">
+            {times.map((t, i) => <label><input type="radio" name="time" value={t} checked={i === 0} /><span>{t}</span></label>)}
+          </div>
+        </div>
+        <label for="bk-area">Area or postcode<input id="bk-area" name="area" autocomplete="postal-code" placeholder="e.g. LS8 or Bradford" /></label>
+        <fieldset class="bk-fs"><legend>Anything {site.practitioner} should know?</legend>
+          <div class="bk-chips">{health.map((h) => <label><input type="checkbox" name="health" value={h} /><span>{h}</span></label>)}</div>
+        </fieldset>
+      </div>
+      <label for="bk-msg">Message<textarea id="bk-msg" name="msg" rows="3" placeholder="Anything else? Questions are welcome."></textarea></label>
+      <p class="bk-err" id="bk-err" hidden>Please add your name so {site.practitioner} knows who is booking.</p>
+      <button type="submit" class="btn bk-wa"><Icon name="wa" /><span id="bk-go">Book instantly on WhatsApp</span></button>
       <p class="bk-small">Nothing is sent until you press send in WhatsApp.</p>
     </div>
   </form>

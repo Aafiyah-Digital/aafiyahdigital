@@ -1,7 +1,7 @@
 ---
 // Brand-coloured illustrations. Colours come from CSS variables via classes,
 // so they re-theme automatically for every client.
-interface Props { name: 'kit' | 'room' | 'phone' | 'portrait' }
+interface Props { name: 'kit' | 'room' | 'phone' | 'portrait' | 'ask' }
 const { name } = Astro.props;
 const cup = (x: number, base: number, r: number, h: number) => {
   const top = base - h, sh = base - h * 0.55;
@@ -32,14 +32,34 @@ const svgs: Record<string, string> = {
     <rect x="166" y="138" width="80" height="34" rx="10" class="a-bub2"/><rect x="176" y="150" width="56" height="6" rx="3" class="a-line"/>
     <rect x="172" y="186" width="86" height="24" rx="12" class="a-pill"/><text x="215" y="202" class="a-t3">Aftercare</text>
     ${[[100,170,22],[118,212,16]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" class="a-ring"/><circle cx="${x}" cy="${y}" r="${r*.55}" class="a-ring2"/><circle cx="${x}" cy="${y}" r="${r*.16}" class="a-goldf"/>`).join('')}</svg>`,
-  portrait: `<svg viewBox="0 0 400 500">
-    <path d="M70 470V230a130 130 0 0 1 260 0v240" class="a-archline"/><path d="M95 470V238a105 105 0 0 1 210 0v232" class="a-archline2"/>
-    <path d="M230 120a34 34 0 1 1-32-46 27 27 0 0 0 32 46Z" class="a-goldf"/>
-    <path d="M120 140l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z" class="a-goldf"/><path d="M290 175l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" class="a-goldf"/>
-    <path d="M150 40v40M250 40v52" class="a-chain"/><rect x="140" y="80" width="20" height="30" rx="8" class="a-lantern"/><rect x="240" y="92" width="20" height="30" rx="8" class="a-lantern"/>
-    <ellipse cx="200" cy="452" rx="150" ry="18" class="a-glow"/>
-    ${cup(140, 440, 34, 110)}${cup(200, 440, 46, 160)}${cup(262, 440, 34, 110)}
-    <circle cx="200" cy="360" r="11" class="a-sun"/></svg>`,
+  portrait: `<svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMax meet">
+    <circle cx="200" cy="250" r="190" class="a-halo"/>
+    <path d="M100 500V210Q100 95 200 58Q300 95 300 210V500" class="a-archline2"/><path d="M116 500V214Q116 112 200 78Q284 112 284 214V500" class="a-archline"/>
+    <path d="M214 46a16 16 0 1 1-15-22 12.5 12.5 0 0 0 15 22Z" class="a-goldf"/>
+    <path d="M140 104l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z" class="a-goldf"/><path d="M262 92l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" class="a-goldf"/>
+    <path d="M66 500C72 408 116 352 200 340C284 352 328 408 334 500Z" class="a-thobe"/>
+    <path d="M200 340C284 352 328 408 334 500" class="a-rim"/><path d="M200 340C116 352 72 408 66 500" class="a-rim2"/>
+    <path d="M178 344L200 372L222 344" class="a-collar"/><path d="M200 372V440" class="a-placket"/>
+    <circle cx="200" cy="392" r="2.6" class="a-goldf"/><circle cx="200" cy="410" r="2.6" class="a-goldf"/>
+    <rect x="180" y="290" width="40" height="58" rx="14" class="a-neck"/>
+    <path d="M146 214C146 158 170 136 200 136C230 136 254 158 254 214C254 262 236 296 200 300C164 296 146 262 146 214Z" class="a-head"/>
+    <path d="M148 234C150 292 172 330 200 338C228 330 250 292 252 234C242 262 224 276 200 276C176 276 158 262 148 234Z" class="a-beard"/>
+    <path d="M252 234C250 292 228 330 200 338" class="a-rim"/><path d="M254 214C254 176 244 150 226 140" class="a-rim"/>
+    <path d="M144 196C144 156 168 132 200 132C232 132 256 156 256 196Z" class="a-kufi"/>
+    <path d="M144 196H256" class="a-kufiband"/>
+    ${[160, 180, 200, 220, 240].map((x) => `<circle cx="${x}" cy="${x === 200 ? 160 : x === 180 || x === 220 ? 165 : 176}" r="2.2" class="a-kufidot"/>`).join('')}
+    <ellipse cx="200" cy="492" rx="120" ry="10" class="a-glow"/>
+    ${cup(200, 478, 26, 62)}</svg>`,
+  ask: `<svg viewBox="0 0 400 236">
+    <ellipse cx="200" cy="226" rx="140" ry="12" class="a-glow"/>
+    <path d="M110 0v46M290 0v34" class="a-chain"/><rect x="100" y="46" width="20" height="30" rx="8" class="a-lantern"/><rect x="280" y="34" width="20" height="30" rx="8" class="a-lantern"/>
+    <path d="M318 112a14 14 0 1 1-13-19 11 11 0 0 0 13 19Z" class="a-goldf"/>
+    <g transform="rotate(-6 200 120)"><rect x="150" y="30" width="100" height="190" rx="18" class="a-phone"/><rect x="185" y="38" width="30" height="5" rx="2.5" class="a-notch"/>
+    <circle cx="168" cy="62" r="7" class="a-wa"/><rect x="180" y="58" width="50" height="7" rx="3.5" class="a-line"/>
+    <rect x="162" y="80" width="72" height="34" rx="9" class="a-bub2"/><rect x="170" y="90" width="54" height="5" rx="2.5" class="a-line"/><rect x="170" y="101" width="38" height="5" rx="2.5" class="a-line"/>
+    <rect x="178" y="122" width="62" height="28" rx="9" class="a-bub"/><rect x="186" y="132" width="44" height="5" rx="2.5" class="a-line"/>
+    <rect x="162" y="158" width="52" height="22" rx="9" class="a-bub2"/><circle cx="175" cy="169" r="2.5" class="a-line"/><circle cx="186" cy="169" r="2.5" class="a-line"/><circle cx="197" cy="169" r="2.5" class="a-line"/></g>
+    <rect x="52" y="120" width="76" height="30" rx="10" class="a-tag"/><text x="90" y="134" class="a-t1">Replied</text><text x="90" y="144" class="a-t2">in 4 min</text></svg>`,
 };
 ---
 <Fragment set:html={svgs[name]} />
@@ -67,4 +87,11 @@ const svgs: Record<string, string> = {
   .a-archline { fill: none; stroke: var(--gold); stroke-width: 2; opacity: .7; } .a-archline2 { fill: color-mix(in srgb, var(--primary) 12%, transparent); stroke: var(--primary-soft); stroke-width: 1.5; }
   .a-chain { stroke: var(--gold); stroke-width: 1.5; } .a-lantern { fill: var(--primary); stroke: var(--gold); filter: drop-shadow(0 0 10px var(--primary)); }
   .a-sun { fill: none; stroke: var(--gold); stroke-width: 2; }
+  .a-halo { fill: color-mix(in srgb, var(--primary) 16%, transparent); filter: blur(30px); }
+  .a-thobe { fill: #101614; } .a-neck { fill: #0c100f; } .a-head { fill: #121816; } .a-beard { fill: #090c0b; }
+  .a-rim { fill: none; stroke: var(--primary-soft); stroke-width: 2; stroke-linecap: round; opacity: .9; }
+  .a-rim2 { fill: none; stroke: rgba(255,255,255,.14); stroke-width: 1.2; }
+  .a-collar { fill: none; stroke: rgba(255,255,255,.22); stroke-width: 1.4; stroke-linejoin: round; }
+  .a-placket { stroke: var(--gold); stroke-width: 1.4; opacity: .7; }
+  .a-kufi { fill: #ece8df; } .a-kufiband { stroke: var(--gold); stroke-width: 3; stroke-linecap: round; } .a-kufidot { fill: color-mix(in srgb, var(--gold) 70%, #ece8df); }
 </style>

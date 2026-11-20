@@ -64,18 +64,34 @@ import { site } from '../site.config';
   // ---- booking / ask dialog → WhatsApp ----
   const dlg = document.getElementById('book') as HTMLDialogElement;
   const form = document.getElementById('bk-form') as HTMLFormElement;
-  const daySel = document.getElementById('bk-day') as HTMLSelectElement;
-  days.forEach((d, i) => daySel.add(new Option(`${d.hijriDay}${ord(d.hijriDay)} ${month} · ${d.greg}`, String(i)), i));
+  // Sunnah day cards in the popup
+  const slots = Array.from(form.querySelectorAll<HTMLElement>('[data-bk-slot]'));
+  slots.forEach((el, i) => {
+    const d = days.find((x) => x.hijriDay === all[i]);
+    const input = el.querySelector('input') as HTMLInputElement;
+    el.querySelector('[data-m]')!.textContent = month || '—';
+    el.querySelector('[data-g]')!.textContent = d ? d.greg : 'Passed';
+    input.value = d ? String(days.indexOf(d)) : '';
+    input.disabled = !d;
+    el.classList.toggle('past', !d);
+  });
+  document.getElementById('bk-none')!.hidden = days.length > 0;
+  const pickDay = (idx: string | undefined) => {
+    const want = idx && days[+idx] ? idx : days.length ? '0' : '';
+    slots.forEach((el) => { const r = el.querySelector('input') as HTMLInputElement; r.checked = !!want && r.value === want; });
+  };
   let asking = false;
   document.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-book]');
     if (!b) return;
     asking = b.hasAttribute('data-ask');
     (form.querySelector('[data-booking]') as HTMLElement).hidden = asking;
+    document.getElementById('bk-kicker')!.textContent = asking ? 'We reply fast' : 'Book instantly';
     document.getElementById('bk-title')!.innerHTML = asking ? 'Ask a <em>question</em>' : 'Book your <em>Hijama</em>';
-    document.getElementById('bk-sub')!.textContent = asking ? `Message ${cfg.name} on WhatsApp.` : 'Pick a Sunnah day. WhatsApp opens with everything filled in.';
+    document.getElementById('bk-sub')!.textContent = asking ? `Message ${cfg.name} on WhatsApp. Brothers usually hear back the same day, in sha Allah.` : `Choose a treatment and a Sunnah day. Your booking lands in ${cfg.name}’s WhatsApp already written, so you only press send.`;
+    document.getElementById('bk-go')!.textContent = asking ? 'Ask on WhatsApp' : 'Book instantly on WhatsApp';
     if (b.dataset.treat) (form.elements.namedItem('treat') as HTMLSelectElement).value = b.dataset.treat;
-    daySel.value = b.dataset.day && days[+b.dataset.day] ? b.dataset.day : days.length ? '0' : '';
+    pickDay(b.dataset.day !== undefined ? String(days.findIndex((x) => x.hijriDay === all[+b.dataset.day!])) : undefined);
     document.getElementById('bk-err')!.hidden = true;
     dlg.showModal();
   });
@@ -89,12 +105,14 @@ import { site } from '../site.config';
     const lines = [`Assalamu alaikum ${cfg.name}!`];
     if (asking) {
       lines.push(`It's ${name}. I have a question:`, String(f.get('msg') || ''));
+      const ph = String(f.get('phone') || '').trim(); if (ph) lines.push(`Phone: ${ph}`);
     } else {
       const t = treats.find((x) => x.id === f.get('treat'));
       const d = days[Number(f.get('day'))];
       const health = f.getAll('health').join(', ') || 'None mentioned';
-      lines.push('New booking request', '', `Name: ${name}`, `Treatment: ${t ? `${t.name} (£${t.price})` : '-'}`,
-        `Day: ${d && f.get('day') !== '' ? `${d.hijriDay}${ord(d.hijriDay)} ${month} (${d.greg})` : 'Any day, please suggest'}`,
+      const ph = String(f.get('phone') || '').trim();
+      lines.push('New booking request', '', `Name: ${name}`, ...(ph ? [`Phone: ${ph}`] : []), `Treatment: ${t ? `${t.name} (£${t.price})` : '-'}`,
+        `Day: ${d && f.get('day') ? `${d.hijriDay}${ord(d.hijriDay)} ${month} (${d.greg})` : 'Any day, please suggest'}`,
         `Time: ${f.get('time')}`, `Area: ${f.get('area') || '-'}`, `Health: ${health}`);
       const m = String(f.get('msg') || '').trim(); if (m) lines.push(`Note: ${m}`);
     }

@@ -32,9 +32,9 @@ export const site = {
 
   // Brand (the template turns these into CSS variables)
   colours: {
-    primary: '#14a37f',      // buttons, highlights
-    primarySoft: '#5fd8b4',  // italic accents, links
-    primaryDeep: '#0b5c48',  // gradient end
+    primary: '#0fc28b',      // buttons, highlights
+    primarySoft: '#6ff2c7',  // italic accents, links
+    primaryDeep: '#046b4d',  // gradient end
     gold: '#d8b46a',         // moons, frames, labels
     bg: '#080a09',
     surface: '#0e1211',
