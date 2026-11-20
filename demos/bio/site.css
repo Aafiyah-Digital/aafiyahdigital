@@ -391,7 +391,7 @@ footer.site { border-top: 1px solid var(--border); }
 
 .page { animation: fade 240ms ease both; }
 @keyframes fade { from { opacity: .4; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } html { scroll-behavior: auto; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
 /* ===== v5: editorial structure, fewer boxes ===== */
 .text-link { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.9rem; font-weight: 500; color: var(--fg); padding-block: 0.25rem; border-bottom: 1px solid transparent; transition: color 150ms, border-color 150ms; }
@@ -1311,7 +1311,7 @@ a.card:hover { border-color: rgba(255,20,147,.35); box-shadow: inset 0 1px 0 rgb
 .lg { width: 1.35rem; height: 1.35rem; flex: none; color: #fff; }
 .logoband:hover .lb-track { animation-play-state: paused; }
 @keyframes lbscroll { to { transform: translateX(-50%); } }
-@media (prefers-reduced-motion: reduce) { .lb-track { animation: none; } .lb-row[aria-hidden] { display: none; } .lb-row { flex-wrap: wrap; } }
+
 @media (max-width: 640px) { .lb-wrap { flex-direction: column; align-items: flex-start; gap: 1rem; } .lb-viewport { width: 100%; } }
 .stack-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 .sg { padding: 1.5rem; }
@@ -2585,7 +2585,7 @@ body.is-dash .demobar { position: relative; z-index: 2; }
 .pk-btn { background: #fff; color: #b10e68; font-weight: 700; }
 .pk-btn:hover { background: #ffe3f1; }
 @media (max-width: 700px) { .pk-slot { min-width: 0; width: 100%; } .pk-item { justify-content: center; flex-wrap: wrap; gap: .3rem .7rem; } .pk-k { display: none; } }
-@media (prefers-reduced-motion: reduce) { .pk-item.in { animation: none; } }
+
 
 .dm-sec:has(.dm-steps.s4)::before { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cg fill='none' stroke='%23ff1493' stroke-opacity='.15'%3E%3Crect x='22' y='22' width='28' height='28'/%3E%3Crect x='22' y='22' width='28' height='28' transform='rotate(45 36 36)'/%3E%3Ccircle cx='36' cy='36' r='6'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 72px 72px !important; -webkit-mask-image: radial-gradient(ellipse 85% 90% at 50% 45%, #000, transparent 85%) !important; mask-image: radial-gradient(ellipse 85% 90% at 50% 45%, #000, transparent 85%) !important; }
 .dm-sec:has(.dm-steps.s4) { border-bottom: 2px solid var(--primary); box-shadow: 0 2px 18px -2px rgba(255,20,147,.7); }
@@ -2597,7 +2597,7 @@ body.is-dash .demobar { position: relative; z-index: 2; }
 .pk-cal b { display: grid; place-items: center; font-family: var(--serif); font-size: 1.55rem; font-weight: 400; line-height: 1; color: #0b0b0d; }
 .pk-cal.flip { animation: pkflip 450ms ease both; }
 @keyframes pkflip { from { transform: rotateX(70deg); opacity: .3; } to { transform: none; opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .pk-cal.flip { animation: none; } }
+
 
 /* compact biolink calendar */
 .bl-cal { grid-template-columns: auto 1fr; grid-template-rows: auto auto auto; justify-items: start; align-items: center; column-gap: 1rem; row-gap: .1rem; padding: .9rem 1.1rem !important; border-radius: 1rem !important; text-align: left; }
