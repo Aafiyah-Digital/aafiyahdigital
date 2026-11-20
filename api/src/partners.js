@@ -15,7 +15,7 @@ const DAY = 86400000;
 const LOGIN_TTL = 30 * 60 * 1000; // login link: 30 minutes
 const SESSION_TTL = 30 * DAY; // session: 30 days
 const HOLD_DAYS = 14; // fee becomes payable after the 14-day revision window
-const FEES = { starter: 2000, growth: 4000, "full-system": 6000 }; // pence
+const RATE = 0.15; // partner earns 15% of what the client pays, rounded to the nearest pound
 const PLAN_NAMES = { starter: "Starter", growth: "Growth", "full-system": "Full System" };
 const RESERVED = new Set(["admin", "aafiyah", "aafiyahdigital", "test", "partners", "partner", "api", "www"]);
 
@@ -63,7 +63,7 @@ async function signup(request, env, cors) {
       to: d.email, reply_to: env.TO_EMAIL, subject: "Your Aafiyah Digital partner link",
       html: shell("Welcome to the partner programme", `JazakAllah khair ${first}. Your link is live. Share it with your students, and every sign-up through it is logged to you.`,
         `${box("Your partner link", `<a href="${esc(link)}" style="color:#ffd6ea;word-break:break-all">${esc(link)}</a>`)}
-         ${box("What you earn", d.option === "students" ? "You chose to pass your fee on: your students get 20% off when launch pricing ends." : "£20 per Starter, £40 per Growth and £60 per Full System sign-up, paid monthly.")}
+         ${box("What you earn", d.option === "students" ? "You chose to pass your fee on: your students get 20% off when launch pricing ends." : "15% of what each student pays, paid monthly. At launch prices that's about £11 for Starter, £34 for Growth and £56 for Full System, rising to £30, £90 and £150 at full price.")}
          ${box("Message to forward to students", esc(studentMessage(link)).replace(/\n/g, "<br>"))}
          ${button(loginUrl, "Open my partner dashboard")}
          <p style="margin:14px 0 0;color:#a1a1aa;font:13px/1.5 Arial,sans-serif">This login button works once, for 30 minutes. You can request a new one any time at ${SITE}/partner-dashboard</p>`),
@@ -187,11 +187,12 @@ async function stripeWebhook(request, env) {
   const p = await env.DB.prepare("SELECT * FROM partners WHERE slug = ?").bind(slug).first();
   if (!p) return new Response("ok");
 
-  const amount = Number(s.amount_subtotal || s.amount_total || 0);
-  const plan = amount <= 19900 ? "starter" : amount <= 59900 ? "growth" : "full-system";
+  const listed = Number(s.amount_subtotal || s.amount_total || 0); // before discounts: identifies the plan
+  const amount = Number(s.amount_total != null ? s.amount_total : listed); // what the client actually paid
+  const plan = listed <= 19900 ? "starter" : listed <= 59900 ? "growth" : "full-system";
   const name = String((s.customer_details && s.customer_details.name) || "");
   const selfReferral = String((s.customer_details && s.customer_details.email) || "").toLowerCase() === String(p.email).toLowerCase();
-  const fee = p.option === "students" || selfReferral ? 0 : FEES[plan];
+  const fee = p.option === "students" || selfReferral ? 0 : Math.round((amount * RATE) / 100) * 100;
   const customer = name ? name.split(/\s+/).map((w) => w[0] + ".").join(" ").toUpperCase().slice(0, 12) : "New client";
   const email = String((s.customer_details && s.customer_details.email) || "");
   const res = await env.DB.prepare("INSERT OR IGNORE INTO referrals (id, slug, plan, amount, fee, status, customer, customer_email, created_at) VALUES (?,?,?,?,?, 'pending', ?, ?, ?)")
