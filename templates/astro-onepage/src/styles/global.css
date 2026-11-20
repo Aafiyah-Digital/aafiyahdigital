@@ -658,3 +658,75 @@ dialog.book[open] { animation: bk-in .28s cubic-bezier(.2,.8,.2,1); }
 .t-bold .feat-price, .t-bold .row-price { background: linear-gradient(180deg, #fff 0%, var(--primary-soft) 55%, color-mix(in srgb, var(--primary-soft) 60%, var(--gold-hi)) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .t-bold .tk-label { color: var(--gold-hi); }
 .t-bold .feat-badge { background: var(--gold-grad); }
+
+/* ---- honeycomb everywhere (replaces grid + diagonal lines) ---- */
+.t-bold {
+  --hex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97'%3E%3Cpath d='M28 0 56 16v32L28 64 0 48V16Z M28 64v33 M0 48l-28 16 M56 48l28 16' fill='none' stroke='%23ffffff' stroke-opacity='1' stroke-width='1'/%3E%3C/svg%3E");
+}
+/* dark sections: faint honeycomb, fading at the seams */
+.t-bold .pattern::before, .t-bold .foot::before {
+  background: none;
+  -webkit-mask-image: none; mask-image: none;
+  opacity: .045;
+  background-image: var(--hex); background-size: 56px 97px;
+}
+/* fade the honeycomb behind content-heavy areas so see-through buttons stay clean */
+.t-bold .sec.pattern::before, .t-bold .hero.pattern::before {
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(0,0,0,.25), #000 85%);
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(0,0,0,.25), #000 85%);
+}
+/* green strips: stronger honeycomb, no diagonal lines */
+.t-bold .ticker {
+  background:
+    linear-gradient(115deg, transparent 62%, rgba(0,0,0,.18) 62%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97'%3E%3Cpath d='M28 0 56 16v32L28 64 0 48V16Z M28 64v33 M0 48l-28 16 M56 48l28 16' fill='none' stroke='%23ffffff' stroke-opacity='.09' stroke-width='1'/%3E%3C/svg%3E") 0 0 / 56px 97px,
+    linear-gradient(90deg, var(--primary), var(--primary-deep));
+}
+
+/* see-through buttons get a solid backing so nothing shows through */
+.t-bold .btn-outline { background: color-mix(in srgb, var(--bg) 92%, transparent); }
+.t-bold .btn-outline:hover { background: color-mix(in srgb, var(--gold) 10%, var(--bg)); }
+
+/* buttons side by side: same width */
+.t-bold .hero .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 15.5rem)); }
+.t-bold .hero .actions .btn { width: 100%; }
+@media (max-width: 900px) { .t-bold .hero .actions { grid-template-columns: minmax(0, 18rem); justify-content: center; } }
+
+/* hovering one day un-highlights the selected/next one */
+.bk-days:hover .bk-day:not(:hover) input:checked + span {
+  border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.02); transform: none;
+  box-shadow: inset 0 3px 0 rgba(255,255,255,.12);
+}
+.bk-days:hover .bk-day:not(:hover) input:checked + span small { color: var(--gold); }
+.t-bold .sw-days:hover .sw-day.next:not(:hover) { border: 1px solid rgba(255,255,255,.28); background: rgba(0,0,0,.28); box-shadow: inset 0 3px 0 rgba(255,255,255,.25); }
+.t-bold .sw-days:hover .sw-day.next:not(:hover)::after { opacity: .5; }
+.t-bold .sw-days:hover .sw-day.next:not(:hover) .btn { background: transparent; color: #fff; border-color: rgba(255,255,255,.5); }
+.t-bold .sw-day:hover .btn { background: #fff; color: var(--primary-deep); border-color: #fff; }
+
+/* dark sections: back to the grid (lighter, faded behind content); honeycomb stays on green strips */
+.t-bold .pattern::before, .t-bold .foot::before {
+  opacity: 1;
+  background:
+    linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px) 0 0 / 56px 56px,
+    linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px) 0 0 / 56px 56px,
+    linear-gradient(rgba(255,255,255,.022) 1px, transparent 1px) 0 0 / 14px 14px,
+    linear-gradient(90deg, rgba(255,255,255,.022) 1px, transparent 1px) 0 0 / 14px 14px;
+}
+.t-bold .sec.pattern::before, .t-bold .hero.pattern::before, .t-bold .foot::before {
+  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 50%, rgba(0,0,0,.35), #000 90%);
+  mask-image: radial-gradient(ellipse 75% 65% at 50% 50%, rgba(0,0,0,.35), #000 90%);
+}
+
+/* primary buttons: solid rich green (readable white text), one clean gold underline */
+.t-bold .btn-primary, .t-bold .demobar .buy, .t-bold .bk-wa {
+  background: linear-gradient(180deg, var(--primary) 0%, color-mix(in srgb, var(--primary) 70%, var(--primary-deep)) 100%);
+  border: 0;
+  box-shadow: inset 0 -3px 0 var(--gold), 0 12px 30px -12px var(--glow);
+  text-shadow: 0 1px 1px rgba(0,0,0,.25);
+}
+.t-bold .btn-primary:hover, .t-bold .bk-wa:hover, .t-bold .demobar .buy:hover {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--primary) 88%, #fff) 0%, var(--primary) 100%);
+  box-shadow: inset 0 -3px 0 var(--gold-hi), 0 16px 38px -10px var(--glow);
+}
+.t-bold .btn-outline { border: 1px solid rgba(255,255,255,.32); }
+.t-bold .hero .actions .btn { height: 3.2rem; }
