@@ -1,0 +1,28 @@
+---
+import { site } from '../site.config';
+import Icon from './Icon.astro';
+const year = new Date().getFullYear();
+---
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="logo" href="#top">{site.logo.first} <em>{site.logo.accent}</em></a>
+        <p>{site.footer.blurb}</p>
+        <div class="socials">
+          <a href={site.socials.instagram} aria-label="Instagram"><Icon name="ig" /></a>
+          <a href={site.socials.facebook} aria-label="Facebook"><Icon name="fb" /></a>
+          <a href={`https://wa.me/${site.whatsapp}`} aria-label="WhatsApp"><Icon name="wa" /></a>
+        </div>
+      </div>
+      <div><h4>Explore</h4><ul><li><a href="#treatments">Treatments &amp; prices</a></li><li><a href="#expect">What to expect</a></li><li><a href="#reviews">Reviews</a></li><li><a href="#faq">FAQ</a></li></ul></div>
+      <div><h4>Visit</h4><ul>{site.areas.map((a) => <li>{a}</li>)}<li>{site.hours}</li><li>Brothers only</li></ul></div>
+      <div><h4>Book</h4><ul><li>Next Sunnah day</li><li><b class="sw-count" style="font-size:1.4rem;color:var(--fg)" data-countdown>—</b></li><li><button type="button" class="btn btn-primary btn-sm" data-book><Icon name="cal" />Book a Sunnah day</button></li></ul></div>
+    </div>
+    <div class="foot-bottom">
+      <span>© {year} {site.name}{site.demo ? ' · Demo site' : ''}</span>
+      <span>{site.phoneDisplay}</span>
+      <span>Website by <a href="https://aafiyahdigital.com">Aafiyah Digital</a></span>
+    </div>
+  </div>
+</footer>

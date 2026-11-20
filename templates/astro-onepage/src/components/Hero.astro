@@ -1,0 +1,43 @@
+---
+import { site } from '../site.config';
+import Icon from './Icon.astro';
+const h = site.hero;
+---
+<section class="hero pattern" id="top">
+  <div class="wrap">
+    <div>
+      <p class="today"><Icon name="moon" />Today is <i data-hijri-today>—</i></p>
+      <h1>{h.titleA} <em>{h.titleB}</em></h1>
+      <p class="lede">{h.lede}</p>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" data-book><Icon name="cal" />Book a Sunnah day</button>
+        <a class="btn btn-outline" href="#treatments">See treatments</a>
+      </div>
+      <div class="chips">{h.chips.map((c) => <span>{c}</span>)}</div>
+    </div>
+
+    <div class="sw" aria-label="This month's Sunnah days">
+      <div class="sw-top">
+        <div class="cal-tile"><b data-cal-month>Hijri</b><span data-cal-day>17</span><small data-cal-greg>—</small></div>
+        <div>
+          <p class="sw-label" data-count-label>Next Sunnah day in</p>
+          <p class="sw-count" data-countdown>—</p>
+          <p class="sw-month" data-month-line>This month: 17th · 19th · 21st</p>
+        </div>
+      </div>
+      <div class="sw-days">
+        {[17, 19, 21].map((n, i) => (
+          <div class="sw-day" data-day-slot={i}>
+            <Icon name="moon" />
+            <span class="n">{n}<sup>{n === 21 ? 'st' : 'th'}</sup></span>
+            <span class="m" data-m>—</span>
+            <span class="g" data-g>—</span>
+            <span class="in" data-in>—</span>
+            <button type="button" class="btn btn-sm" data-book data-day={i}>Book now</button>
+          </div>
+        ))}
+      </div>
+      <p class="sw-note" data-moon-note>Dates follow the Umm al-Qura Hijri calendar.</p>
+    </div>
+  </div>
+</section>

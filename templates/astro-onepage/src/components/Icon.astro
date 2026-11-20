@@ -1,0 +1,19 @@
+---
+// Inline SVG icons. Usage: <Icon name="wa" />
+interface Props { name: 'wa' | 'cal' | 'clock' | 'check' | 'arrow' | 'ig' | 'fb' | 'moon' | 'cup' | 'star' | 'quote'; class?: string }
+const { name, class: cls = '' } = Astro.props;
+const P: Record<string, string> = {
+  wa: `<path fill="currentColor" d="M12 3a9 9 0 0 0-7.78 13.53L3 21l4.64-1.18A9 9 0 1 0 12 3Zm0 16a7 7 0 0 1-3.56-.97l-.26-.15-2.75.7.74-2.65-.17-.27A7 7 0 1 1 12 19Zm3.86-5.16c-.21-.11-1.25-.62-1.44-.69-.19-.07-.33-.11-.47.11s-.54.69-.66.83c-.12.14-.24.16-.45.05a5.72 5.72 0 0 1-1.68-1.04 6.33 6.33 0 0 1-1.17-1.46c-.12-.21-.01-.32.09-.43.09-.09.21-.24.31-.36.1-.12.14-.21.21-.35.07-.14.03-.27-.02-.38-.05-.11-.47-1.13-.65-1.55-.17-.41-.34-.35-.47-.36h-.4c-.14 0-.38.05-.58.27-.2.22-.76.74-.76 1.8 0 1.06.78 2.09.89 2.23.11.14 1.52 2.31 3.68 3.25.51.22.91.35 1.22.44.51.16.98.14 1.35.08.41-.06 1.25-.51 1.43-1 .18-.5.18-.92.13-1.01-.06-.09-.2-.14-.41-.25Z"/>`,
+  cal: `<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></g>`,
+  clock: `<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g>`,
+  check: `<path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M20 6 9 17l-5-5"/>`,
+  arrow: `<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/>`,
+  ig: `<g fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></g>`,
+  fb: `<path fill="currentColor" d="M13 22v-8h3l.5-4H13V7.7c0-1.16.32-1.95 2-1.95H17V2.18C16.03 2.08 15.07 2 14.1 2c-2.88 0-4.85 1.76-4.85 5v3H6v4h3.25v8H13Z"/>`,
+  moon: `<path fill="currentColor" d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1Z"/>`,
+  cup: `<g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 20V11a6 6 0 0 1 12 0v9Z"/><path d="M10 4h4v3h-4zM4 20h16"/><circle cx="12" cy="14" r="2"/></g>`,
+  star: `<path fill="currentColor" d="m12 2.8 2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8Z"/>`,
+  quote: `<path fill="currentColor" d="M10 6C6 7.5 4 10.5 4 14.5V18h6v-6H7c0-2.4 1.2-4 3.6-5ZM20 6c-4 1.5-6 4.5-6 8.5V18h6v-6h-3c0-2.4 1.2-4 3.6-5Z"/>`,
+};
+---
+<svg class={`ico ${cls}`} viewBox="0 0 24 24" aria-hidden="true" set:html={P[name]} />

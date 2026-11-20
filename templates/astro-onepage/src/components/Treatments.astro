@@ -1,0 +1,44 @@
+---
+import { site } from '../site.config';
+import Icon from './Icon.astro';
+const t = site.treatments;
+---
+<section class="sec pattern" id="treatments">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker">Treatments</p>
+      <h2>{t.titleA} <em>{t.titleB}</em></h2>
+      <p class="lede">{t.intro}</p>
+    </div>
+    <div class="tickets">
+      {t.items.map((x) => (
+        <article class="ticket">
+          <div class="ticket-top">
+            <div class="ticket-row"><span class="ticket-ic"><Icon name="cup" /></span><span class="ticket-admit">{t.admit}</span></div>
+            <h3>{x.name}</h3>
+            <p>{x.desc}</p>
+            <span class="ticket-mins"><Icon name="clock" />{x.mins}</span>
+          </div>
+          <div class="ticket-foot">
+            <span class="price">£{x.price}</span>
+            <button type="button" class="btn btn-outline btn-sm" data-book data-treat={x.id}>Book</button>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<section class="ticker" aria-label="Sunnah days this month">
+  <div class="wrap">
+    <div class="tk-cal"><b data-cal-month>Hijri</b><span data-cal-day>17</span></div>
+    <span class="tk-label">Sunnah days</span>
+    <div class="tk-items" data-ticker>
+      {[0, 1, 2].map((i) => (
+        <div class={`tk-item${i === 0 ? ' on' : ''}`} data-tk={i}><i data-tk-h>—</i><span data-tk-g>—</span><em data-tk-in>—</em></div>
+      ))}
+    </div>
+    <div class="tk-dots"><span class="on"></span><span></span><span></span></div>
+    <button type="button" class="btn btn-light btn-sm" data-book>Book now</button>
+  </div>
+</section>

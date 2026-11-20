@@ -1,0 +1,6 @@
+{
+  "name": "aafiyah-demo-brothers",
+  "compatibility_date": "2026-11-01",
+  "routes": [{ "pattern": "brothers.aafiyahdigital.com", "custom_domain": true }],
+  "assets": { "directory": "./dist", "not_found_handling": "404-page" }
+}

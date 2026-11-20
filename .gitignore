@@ -12,3 +12,7 @@ LOCAL-FULL-SITE-AUDIT.md
 .dev.vars
 .dev.vars.*
 node_modules
+
+# astro templates
+templates/*/dist
+templates/*/.astro

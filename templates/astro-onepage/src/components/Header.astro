@@ -1,0 +1,25 @@
+---
+import { site } from '../site.config';
+import Icon from './Icon.astro';
+---
+{site.demo && (
+  <div class="demobar">
+    <div class="wrap">
+      <a href={site.demoBar.backUrl}>← All demos</a>
+      <span class="tag">Demo client · <b>Starter</b> · Built with Astro</span>
+      <a class="buy" href={site.demoBar.buyUrl}>{site.demoBar.label}</a>
+    </div>
+  </div>
+)}
+<header class="site-head">
+  <div class="wrap">
+    <a class="logo" href="#top">{site.logo.first} <em>{site.logo.accent}</em></a>
+    <nav class="nav" aria-label="Main">
+      <a href="#treatments">Treatments</a>
+      <a href="#expect">What to expect</a>
+      <a href="#reviews">Reviews</a>
+      <a href="#faq">FAQ</a>
+      <button type="button" class="btn btn-primary btn-sm" data-book><Icon name="wa" />Book</button>
+    </nav>
+  </div>
+</header>

@@ -1,0 +1,104 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import Treatments from '../components/Treatments.astro';
+import Sections from '../components/Sections.astro';
+import Footer from '../components/Footer.astro';
+import BookingDialog from '../components/BookingDialog.astro';
+import { site } from '../site.config';
+---
+<Base>
+  <Header />
+  <main>
+    <Hero />
+    <Treatments />
+    <Sections />
+  </main>
+  <Footer />
+  <BookingDialog />
+  <div id="cfg" data-wa={site.whatsapp} data-name={site.practitioner} data-treats={JSON.stringify(site.treatments.items.map((t) => ({ id: t.id, name: t.name, price: t.price })))} hidden></div>
+</Base>
+
+<script>
+  import { hijriToday, sunnahDays, countdown, ord } from '../lib/hijri';
+  const $$ = (s: string) => Array.from(document.querySelectorAll<HTMLElement>(s));
+  const cfg = document.getElementById('cfg')!.dataset;
+  const treats: { id: string; name: string; price: number }[] = JSON.parse(cfg.treats || '[]');
+
+  // ---- live Hijri dates ----
+  const { days, month, nextMonth } = sunnahDays();
+  $$('[data-hijri-today]').forEach((e) => (e.textContent = hijriToday()));
+  $$('[data-cal-month]').forEach((e) => (e.textContent = days[0] ? month : nextMonth || 'Next month'));
+  $$('[data-cal-day]').forEach((e) => (e.textContent = days[0] ? String(days[0].hijriDay) : '17'));
+  $$('[data-cal-greg]').forEach((e) => (e.textContent = days[0] ? days[0].greg : 'After sighting'));
+  const line = days.length ? 'This month: ' + days.map((d) => d.hijriDay + ord(d.hijriDay)).join(' · ') : 'Next dates open after the moon sighting';
+  $$('[data-month-line]').forEach((e) => (e.textContent = line));
+  if (!days.length) $$('[data-count-label]').forEach((e) => (e.textContent = 'Sunnah days'));
+  $$('[data-moon-note]').forEach((e) => (e.textContent = (days.length ? 'This month only. ' : 'This month’s Sunnah days have passed. ') + (nextMonth || 'Next month') + ' dates open once the new moon is sighted.'));
+
+  const all = [17, 19, 21];
+  $$('[data-day-slot]').forEach((el, i) => {
+    const d = days.find((x) => x.hijriDay === all[i]);
+    el.querySelector('[data-m]')!.textContent = month || '—';
+    el.querySelector('[data-g]')!.textContent = d ? d.greg : 'Passed';
+    el.querySelector('[data-in]')!.textContent = d ? (d.inDays === 0 ? 'Today' : `in ${d.inDays} day${d.inDays > 1 ? 's' : ''}`) : '—';
+    if (!d) el.classList.add('past');
+    if (d && d === days[0]) el.classList.add('next');
+  });
+
+  const tick = () => { const s = countdown(days[0]?.date); $$('[data-countdown]').forEach((e) => (e.textContent = s)); };
+  tick(); setInterval(tick, 30000);
+
+  // ---- Sunnah ticker strip ----
+  const items = $$('[data-tk]'), dots = $$('.tk-dots span');
+  items.forEach((el, i) => {
+    const d = days[i];
+    el.querySelector('[data-tk-h]')!.textContent = d ? `${d.hijriDay}${ord(d.hijriDay)} ${month}` : `${all[i]}${ord(all[i])} ${nextMonth || ''}`;
+    el.querySelector('[data-tk-g]')!.textContent = d ? d.greg : 'After moon sighting';
+    el.querySelector('[data-tk-in]')!.textContent = d ? (d.inDays === 0 ? 'Today' : `in ${d.inDays} days`) : 'Soon';
+  });
+  let k = 0;
+  setInterval(() => { items[k]?.classList.remove('on'); dots[k]?.classList.remove('on'); k = (k + 1) % items.length; items[k]?.classList.add('on'); dots[k]?.classList.add('on'); }, 2800);
+
+  // ---- booking / ask dialog → WhatsApp ----
+  const dlg = document.getElementById('book') as HTMLDialogElement;
+  const form = document.getElementById('bk-form') as HTMLFormElement;
+  const daySel = document.getElementById('bk-day') as HTMLSelectElement;
+  days.forEach((d, i) => daySel.add(new Option(`${d.hijriDay}${ord(d.hijriDay)} ${month} · ${d.greg}`, String(i)), i));
+  let asking = false;
+  document.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-book]');
+    if (!b) return;
+    asking = b.hasAttribute('data-ask');
+    (form.querySelector('[data-booking]') as HTMLElement).hidden = asking;
+    document.getElementById('bk-title')!.innerHTML = asking ? 'Ask a <em>question</em>' : 'Book your <em>Hijama</em>';
+    document.getElementById('bk-sub')!.textContent = asking ? `Message ${cfg.name} on WhatsApp.` : 'Pick a Sunnah day. WhatsApp opens with everything filled in.';
+    if (b.dataset.treat) (form.elements.namedItem('treat') as HTMLSelectElement).value = b.dataset.treat;
+    daySel.value = b.dataset.day && days[+b.dataset.day] ? b.dataset.day : days.length ? '0' : '';
+    document.getElementById('bk-err')!.hidden = true;
+    dlg.showModal();
+  });
+  dlg.querySelector('[data-close]')!.addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const f = new FormData(form);
+    const name = String(f.get('name') || '').trim();
+    if (!name) { document.getElementById('bk-err')!.hidden = false; return; }
+    const lines = [`Assalamu alaikum ${cfg.name}!`];
+    if (asking) {
+      lines.push(`It's ${name}. I have a question:`, String(f.get('msg') || ''));
+    } else {
+      const t = treats.find((x) => x.id === f.get('treat'));
+      const d = days[Number(f.get('day'))];
+      const health = f.getAll('health').join(', ') || 'None mentioned';
+      lines.push('New booking request', '', `Name: ${name}`, `Treatment: ${t ? `${t.name} (£${t.price})` : '-'}`,
+        `Day: ${d && f.get('day') !== '' ? `${d.hijriDay}${ord(d.hijriDay)} ${month} (${d.greg})` : 'Any day, please suggest'}`,
+        `Time: ${f.get('time')}`, `Area: ${f.get('area') || '-'}`, `Health: ${health}`);
+      const m = String(f.get('msg') || '').trim(); if (m) lines.push(`Note: ${m}`);
+    }
+    window.open(`https://wa.me/${cfg.wa}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
+    dlg.close();
+  });
+</script>

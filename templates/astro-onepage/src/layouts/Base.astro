@@ -1,0 +1,42 @@
+---
+import { site } from '../site.config';
+import '../styles/global.css';
+const c = site.colours;
+const vars = `--primary:${c.primary};--primary-soft:${c.primarySoft};--primary-deep:${c.primaryDeep};--gold:${c.gold};--bg:${c.bg};--surface:${c.surface};--font-display:'${site.fonts.display}',Georgia,serif;--font-body:'${site.fonts.body}',system-ui,-apple-system,'Segoe UI',sans-serif;`;
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'HealthAndBeautyBusiness',
+  name: site.name,
+  description: site.seo.description,
+  url: site.url,
+  telephone: site.phoneDisplay,
+  areaServed: site.areas.map((a) => ({ '@type': 'City', name: a })),
+  openingHours: site.hours,
+  priceRange: `£${Math.min(...site.treatments.items.map((t) => t.price))}–£${Math.max(...site.treatments.items.map((t) => t.price))}`,
+  makesOffer: site.treatments.items.map((t) => ({ '@type': 'Offer', price: t.price, priceCurrency: 'GBP', itemOffered: { '@type': 'Service', name: t.name } })),
+};
+---
+<!doctype html>
+<html lang="en-GB" style={vars}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{site.seo.title}</title>
+    <meta name="description" content={site.seo.description} />
+    {site.demo && <meta name="robots" content="noindex, follow" />}
+    <link rel="canonical" href={site.url + '/'} />
+    <meta name="theme-color" content={c.bg} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={site.seo.title} />
+    <meta property="og:description" content={site.seo.description} />
+    <meta property="og:url" content={site.url + '/'} />
+    <link rel="icon" href="https://aafiyahdigital.com/favicon.ico?v=2" sizes="48x48" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href={site.fonts.googleHref} />
+    <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

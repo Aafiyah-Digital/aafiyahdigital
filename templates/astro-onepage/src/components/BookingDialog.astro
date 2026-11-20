@@ -1,0 +1,34 @@
+---
+import { site } from '../site.config';
+import Icon from './Icon.astro';
+const times = ['09:00', '11:00', '14:00', '17:00', '19:30'];
+const health = ['Blood thinners', 'Diabetes', 'Heart condition', 'Recent surgery', 'None of these'];
+---
+<dialog class="book" id="book" aria-labelledby="bk-title">
+  <form method="dialog" id="bk-form" novalidate>
+    <div class="bk-head">
+      <div><h3 id="bk-title">Book your <em>Hijama</em></h3><p id="bk-sub">Pick a Sunnah day. WhatsApp opens with everything filled in.</p></div>
+      <button type="button" class="bk-x" data-close aria-label="Close">×</button>
+    </div>
+    <div class="bk-body">
+      <label>Your name<input name="name" required autocomplete="name" placeholder="e.g. Yusuf Rahman" /></label>
+      <div data-booking>
+        <div style="display:grid;gap:.9rem">
+          <label>Treatment<select name="treat">{site.treatments.items.map((t) => <option value={t.id}>{t.name} · £{t.price}</option>)}</select></label>
+          <div class="bk-two">
+            <label>Day<select name="day" id="bk-day"><option value="">Any day (ask)</option></select></label>
+            <label>Time<select name="time">{times.map((t) => <option>{t}</option>)}</select></label>
+          </div>
+          <label>Area or postcode<input name="area" autocomplete="postal-code" placeholder="e.g. LS8 or Bradford" /></label>
+          <fieldset style="border:0;padding:0;margin:0"><legend style="font-size:.82rem;font-weight:600;margin-bottom:.4rem">Anything {site.practitioner} should know?</legend>
+            <div class="bk-chips">{health.map((h) => <label><input type="checkbox" name="health" value={h} /><span>{h}</span></label>)}</div>
+          </fieldset>
+        </div>
+      </div>
+      <label>Message <textarea name="msg" rows="3" placeholder="Anything else? Questions are welcome."></textarea></label>
+      <p class="bk-small" id="bk-err" hidden>Please add your name.</p>
+      <button type="submit" class="btn bk-wa"><Icon name="wa" /><span id="bk-go">Continue to WhatsApp</span></button>
+      <p class="bk-small">Nothing is sent until you press send in WhatsApp.</p>
+    </div>
+  </form>
+</dialog>

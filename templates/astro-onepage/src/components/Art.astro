@@ -1,0 +1,70 @@
+---
+// Brand-coloured illustrations. Colours come from CSS variables via classes,
+// so they re-theme automatically for every client.
+interface Props { name: 'kit' | 'room' | 'phone' | 'portrait' }
+const { name } = Astro.props;
+const cup = (x: number, base: number, r: number, h: number) => {
+  const top = base - h, sh = base - h * 0.55;
+  return `<ellipse cx="${x}" cy="${base + 4}" rx="${r * 1.6}" ry="${r * 0.3}" class="a-glow"/>
+  <path d="M${x - r} ${base} L${x - r} ${sh} Q${x - r} ${top} ${x} ${top} Q${x + r} ${top} ${x + r} ${sh} L${x + r} ${base} Z" class="a-glass"/>
+  <path d="M${x - r * .62} ${base - h * .15} L${x - r * .62} ${sh} Q${x - r * .6} ${top + h * .16} ${x - r * .2} ${top + h * .08}" class="a-shine"/>
+  <rect x="${x - r * .2}" y="${top - h * .1}" width="${r * .4}" height="${h * .11}" rx="2" class="a-gold"/>
+  <rect x="${x - r * 1.1}" y="${base}" width="${r * 2.2}" height="5" rx="2" class="a-gold"/>`;
+};
+const svgs: Record<string, string> = {
+  kit: `<svg viewBox="0 0 400 260"><rect x="40" y="70" width="320" height="170" rx="18" class="a-tray"/>
+    ${[[95,130,30],[160,115,22],[110,195,22]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" class="a-ring"/><circle cx="${x}" cy="${y}" r="${r*.62}" class="a-ring2"/><circle cx="${x}" cy="${y}" r="${r*.18}" class="a-goldf"/>`).join('')}
+    <path d="M220 95c0-12 22-14 26-2l4 14c6-8 18-4 16 6l-6 40c-2 14-14 22-30 22h-6c-12 0-20-10-18-22Z" class="a-glove"/>
+    <rect x="300" y="110" width="30" height="80" rx="8" class="a-bottle"/><rect x="306" y="96" width="18" height="16" rx="3" class="a-gold"/>
+    <rect x="300" y="140" width="30" height="26" class="a-label"/>
+    <rect x="175" y="180" width="80" height="34" rx="6" class="a-tag"/><text x="215" y="196" class="a-t1">Sterile</text><text x="215" y="208" class="a-t2">single-use</text>
+    <circle cx="150" cy="222" r="3" class="a-goldf"/><circle cx="162" cy="226" r="2.5" class="a-goldf"/><circle cx="140" cy="228" r="2" class="a-goldf"/></svg>`,
+  room: `<svg viewBox="0 0 400 260"><ellipse cx="200" cy="250" rx="170" ry="16" class="a-glow"/>
+    <rect x="70" y="150" width="210" height="22" rx="8" class="a-couch"/><rect x="70" y="150" width="210" height="8" rx="4" class="a-couchtop"/>
+    <path d="M90 172l-14 62M260 172l14 62M120 172l-6 62M230 172l6 62" class="a-leg"/>
+    <rect x="110" y="134" width="70" height="16" rx="5" class="a-towel"/><rect x="118" y="122" width="54" height="12" rx="4" class="a-towel2"/>
+    ${[200,222,244].map(x=>`<circle cx="${x}" cy="143" r="8" class="a-ring"/>`).join('')}
+    <path d="M320 92h30l12 34h-54Z" class="a-shade"/><path d="M335 126v104" class="a-leg"/><path d="M318 232h34" class="a-leg"/>
+    <ellipse cx="335" cy="140" rx="46" ry="26" class="a-lamp"/></svg>`,
+  phone: `<svg viewBox="0 0 400 260"><rect x="150" y="20" width="130" height="250" rx="22" class="a-phone"/><rect x="195" y="30" width="40" height="6" rx="3" class="a-notch"/>
+    <circle cx="172" cy="62" r="9" class="a-wa"/><rect x="188" y="57" width="64" height="8" rx="4" class="a-line"/>
+    <rect x="166" y="84" width="96" height="44" rx="10" class="a-bub"/><rect x="176" y="96" width="70" height="6" rx="3" class="a-line"/><rect x="176" y="110" width="52" height="6" rx="3" class="a-line"/>
+    <rect x="166" y="138" width="80" height="34" rx="10" class="a-bub2"/><rect x="176" y="150" width="56" height="6" rx="3" class="a-line"/>
+    <rect x="172" y="186" width="86" height="24" rx="12" class="a-pill"/><text x="215" y="202" class="a-t3">Aftercare</text>
+    ${[[100,170,22],[118,212,16]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" class="a-ring"/><circle cx="${x}" cy="${y}" r="${r*.55}" class="a-ring2"/><circle cx="${x}" cy="${y}" r="${r*.16}" class="a-goldf"/>`).join('')}</svg>`,
+  portrait: `<svg viewBox="0 0 400 500">
+    <path d="M70 470V230a130 130 0 0 1 260 0v240" class="a-archline"/><path d="M95 470V238a105 105 0 0 1 210 0v232" class="a-archline2"/>
+    <path d="M230 120a34 34 0 1 1-32-46 27 27 0 0 0 32 46Z" class="a-goldf"/>
+    <path d="M120 140l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z" class="a-goldf"/><path d="M290 175l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" class="a-goldf"/>
+    <path d="M150 40v40M250 40v52" class="a-chain"/><rect x="140" y="80" width="20" height="30" rx="8" class="a-lantern"/><rect x="240" y="92" width="20" height="30" rx="8" class="a-lantern"/>
+    <ellipse cx="200" cy="452" rx="150" ry="18" class="a-glow"/>
+    ${cup(140, 440, 34, 110)}${cup(200, 440, 46, 160)}${cup(262, 440, 34, 110)}
+    <circle cx="200" cy="360" r="11" class="a-sun"/></svg>`,
+};
+---
+<Fragment set:html={svgs[name]} />
+<style is:global>
+  .a-glow { fill: color-mix(in srgb, var(--primary) 45%, transparent); filter: blur(10px); }
+  .a-glass { fill: color-mix(in srgb, var(--surface) 70%, var(--primary) 30%); stroke: var(--primary-soft); stroke-width: 1.5; }
+  .a-shine { fill: none; stroke: rgba(255,255,255,.35); stroke-width: 2; stroke-linecap: round; }
+  .a-gold, .a-goldf { fill: var(--gold); }
+  .a-tray { fill: rgba(255,255,255,.03); stroke: rgba(255,255,255,.14); }
+  .a-ring { fill: color-mix(in srgb, var(--primary) 25%, var(--surface)); stroke: var(--primary-soft); stroke-width: 2; }
+  .a-ring2 { fill: none; stroke: var(--gold); stroke-width: 1.5; }
+  .a-glove { fill: #23272a; stroke: rgba(255,255,255,.18); }
+  .a-bottle { fill: color-mix(in srgb, var(--primary-deep) 70%, #000); stroke: var(--primary-soft); }
+  .a-label { fill: var(--primary); opacity: .7; }
+  .a-tag { fill: var(--bg); stroke: var(--gold); }
+  .a-t1, .a-t2, .a-t3 { text-anchor: middle; font-family: var(--font-body); fill: #fff; }
+  .a-t1 { font-size: 11px; font-weight: 700; } .a-t2 { font-size: 8px; fill: rgba(255,255,255,.6); } .a-t3 { font-size: 10px; font-weight: 700; }
+  .a-couch { fill: #1b1f20; stroke: rgba(255,255,255,.2); } .a-couchtop { fill: var(--primary); opacity: .8; }
+  .a-leg { stroke: rgba(255,255,255,.35); stroke-width: 4; stroke-linecap: round; fill: none; }
+  .a-towel { fill: #e9e6df; } .a-towel2 { fill: var(--primary-soft); }
+  .a-shade { fill: var(--gold); opacity: .85; } .a-lamp { fill: color-mix(in srgb, var(--gold) 40%, transparent); filter: blur(14px); }
+  .a-phone { fill: #111416; stroke: var(--primary-soft); stroke-width: 2; } .a-notch { fill: #2a2f31; }
+  .a-wa { fill: #25d366; } .a-line { fill: rgba(255,255,255,.35); }
+  .a-bub { fill: color-mix(in srgb, var(--primary) 35%, #111); } .a-bub2 { fill: #22282a; } .a-pill { fill: var(--primary); }
+  .a-archline { fill: none; stroke: var(--gold); stroke-width: 2; opacity: .7; } .a-archline2 { fill: color-mix(in srgb, var(--primary) 12%, transparent); stroke: var(--primary-soft); stroke-width: 1.5; }
+  .a-chain { stroke: var(--gold); stroke-width: 1.5; } .a-lantern { fill: var(--primary); stroke: var(--gold); filter: drop-shadow(0 0 10px var(--primary)); }
+  .a-sun { fill: none; stroke: var(--gold); stroke-width: 2; }
+</style>
