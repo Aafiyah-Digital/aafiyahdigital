@@ -1548,3 +1548,16 @@
     });
   });
 })();
+
+/* Partner referrals: remember ?ref= for 90 days and fill the questionnaire's hidden field */
+(function () {
+  var KEY = 'ad_ref', DAY = 864e5;
+  try {
+    var r = new URLSearchParams(location.search).get('ref');
+    if (r) { r = r.replace(/[^\w .@-]/g, '').slice(0, 60); if (r) localStorage.setItem(KEY, JSON.stringify({ v: r, t: Date.now() })); }
+    var s = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (s && Date.now() - s.t > 90 * DAY) { localStorage.removeItem(KEY); s = null; }
+    var f = document.getElementById('ref');
+    if (f && s) f.value = s.v;
+  } catch (e) {}
+})();

@@ -8,7 +8,7 @@ const MAX_TOTAL_BYTES = 40 * 1024 * 1024; // 40 MB per submission
 const ALLOWED_TYPES = /^(image\/(png|jpe?g|webp|gif|svg\+xml|heic|heif)|application\/pdf)$/;
 
 const FIELDS = [
-  ["plan", "Plan"], ["name", "Your name"], ["email", "Email"], ["phone", "Phone / WhatsApp"],
+  ["plan", "Plan"], ["ref", "Referred by"], ["name", "Your name"], ["email", "Email"], ["phone", "Phone / WhatsApp"],
   ["business", "Business name"], ["type", "Mobile or clinic"], ["area", "Areas you cover"],
   ["treatments", "Treatments and prices"], ["hours", "Days and hours"], ["sunnah", "Sunnah-day booking"],
   ["colour_codes", "Colour codes"], ["colours", "Brand colours"], ["fonts", "Fonts / style"], ["vibe", "Look and feel"],
@@ -139,7 +139,7 @@ function waText(d, files, id) {
     `Assalamu alaikum, I've just paid and sent my questionnaire (ref ${id.slice(0, 8)}).`,
     `Plan: ${d.plan || "-"}`, `Name: ${d.name}`, `Business: ${d.business}`, `Email: ${d.email}`,
   ];
-  for (const [k, label] of [["phone", "Phone"], ["type", "Type"], ["area", "Areas"], ["payments", "Payments"], ["domain", "Domain"]]) if (d[k]) lines.push(`${label}: ${d[k]}`);
+  for (const [k, label] of [["phone", "Phone"], ["type", "Type"], ["area", "Areas"], ["payments", "Payments"], ["domain", "Domain"], ["ref", "Referred by"]]) if (d[k]) lines.push(`${label}: ${d[k]}`);
   if (d.colour_codes) lines.push(`Colour codes: ${d.colour_codes}`);
   if (d.colours) lines.push(`Colours: ${d.colours}`);
   if (files.length) lines.push("", "My files:", ...files.map((f) => f.url));
