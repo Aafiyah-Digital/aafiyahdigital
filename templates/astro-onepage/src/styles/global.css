@@ -303,7 +303,7 @@ dialog.book[open] { animation: bk-in .28s cubic-bezier(.2,.8,.2,1); }
 
 /* ---- 'bold' style: heavy condensed caps, harder edges ---- */
 .t-bold { font-weight: 500; }
-.t-bold h1, .t-bold h2, .t-bold h3 { font-weight: 800; text-transform: uppercase; letter-spacing: .005em; line-height: .95; }
+.t-bold h1, .t-bold h2, .t-bold h3 { font-weight: 700; text-transform: uppercase; letter-spacing: .005em; line-height: .95; }
 .t-bold h1 em, .t-bold h2 em, .t-bold h3 em, .t-bold .logo em { font-style: normal; }
 .t-bold h1 { font-size: clamp(3.2rem, 7vw, 5.6rem); }
 .t-bold .logo { font-weight: 800; text-transform: uppercase; letter-spacing: .03em; font-size: 1.55rem; }
