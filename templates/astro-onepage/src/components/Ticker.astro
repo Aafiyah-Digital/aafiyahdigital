@@ -1,0 +1,16 @@
+---
+// Rotating Sunnah-day strip. The calendar tile follows the rotating date.
+---
+<section class="ticker" aria-label="Sunnah days this month">
+  <div class="wrap">
+    <div class="tk-cal" data-tk-cal><b data-tk-cal-m>Hijri</b><span data-tk-cal-d>17</span></div>
+    <span class="tk-label">Sunnah days</span>
+    <div class="tk-items" data-ticker>
+      {[0, 1, 2].map((i) => (
+        <div class={`tk-item${i === 0 ? ' on' : ''}`} data-tk={i}><i data-tk-h>—</i><span data-tk-g>—</span><em data-tk-in>—</em></div>
+      ))}
+    </div>
+    <div class="tk-dots"><span class="on"></span><span></span><span></span></div>
+    <button type="button" class="btn btn-light btn-sm" data-book>Book now</button>
+  </div>
+</section>

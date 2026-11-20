@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Hero from '../components/Hero.astro';
+import Ticker from '../components/Ticker.astro';
 import Treatments from '../components/Treatments.astro';
 import Sections from '../components/Sections.astro';
 import Footer from '../components/Footer.astro';
@@ -12,6 +13,7 @@ import { site } from '../site.config';
   <Header />
   <main>
     <Hero />
+    <Ticker />
     <Treatments />
     <Sections />
   </main>
@@ -58,8 +60,16 @@ import { site } from '../site.config';
     el.querySelector('[data-tk-g]')!.textContent = d ? d.greg : 'After moon sighting';
     el.querySelector('[data-tk-in]')!.textContent = d ? (d.inDays === 0 ? 'Today' : `in ${d.inDays} days`) : 'Soon';
   });
+  const tkM = document.querySelector('[data-tk-cal-m]'), tkD = document.querySelector('[data-tk-cal-d]'), tkCal = document.querySelector<HTMLElement>('[data-tk-cal]');
+  const paintCal = (i: number) => {
+    const d = days[i];
+    if (tkM) tkM.textContent = d ? month : nextMonth || month || 'Hijri';
+    if (tkD) tkD.textContent = String(d ? d.hijriDay : all[i]);
+    tkCal?.classList.remove('flip'); void tkCal?.offsetWidth; tkCal?.classList.add('flip');
+  };
   let k = 0;
-  setInterval(() => { items[k]?.classList.remove('on'); dots[k]?.classList.remove('on'); k = (k + 1) % items.length; items[k]?.classList.add('on'); dots[k]?.classList.add('on'); }, 2800);
+  paintCal(0);
+  setInterval(() => { items[k]?.classList.remove('on'); dots[k]?.classList.remove('on'); k = (k + 1) % items.length; items[k]?.classList.add('on'); dots[k]?.classList.add('on'); paintCal(k); }, 2800);
 
   // ---- booking / ask dialog → WhatsApp ----
   const dlg = document.getElementById('book') as HTMLDialogElement;

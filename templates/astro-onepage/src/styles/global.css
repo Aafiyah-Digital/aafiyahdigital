@@ -517,3 +517,144 @@ dialog.book[open] { animation: bk-in .28s cubic-bezier(.2,.8,.2,1); }
 .t-bold .kicker::before { content: ""; width: 1.6rem; height: 3px; background: var(--gold); transform: skewX(-30deg); }
 .t-bold .ask .kicker::before, .t-bold .band .kicker::before { display: none; }
 .t-bold .bk-x { border-radius: 2px; }
+
+/* ---- 'bold' patterns ---- */
+/* page sections: visible technical grid across the whole section, soft fade at the seams */
+.t-bold .pattern::before {
+  background:
+    linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px) 0 0 / 56px 56px,
+    linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px) 0 0 / 56px 56px,
+    linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px) 0 0 / 14px 14px,
+    linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px) 0 0 / 14px 14px;
+  -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent);
+  mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent);
+}
+/* corner glow so the grid reads as lit, not flat */
+.t-bold .sec.pattern::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(40rem 26rem at 100% 0%, color-mix(in srgb, var(--primary) 9%, transparent), transparent 70%), radial-gradient(34rem 22rem at 0% 100%, color-mix(in srgb, var(--gold) 5%, transparent), transparent 70%); }
+
+/* green bands: hexagon mesh + angled shading (not the sisters' pattern) */
+.t-bold .band, .t-bold .ticker {
+  background:
+    linear-gradient(115deg, transparent 58%, rgba(0,0,0,.16) 58%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97'%3E%3Cpath d='M28 0 56 16v32L28 64 0 48V16Z M28 64v33 M0 48l-28 16 M56 48l28 16' fill='none' stroke='%23ffffff' stroke-opacity='.09' stroke-width='1'/%3E%3C/svg%3E") 0 0 / 56px 97px,
+    linear-gradient(135deg, var(--primary), var(--primary-deep) 75%);
+}
+.t-bold .ticker { background:
+    repeating-linear-gradient(-45deg, rgba(255,255,255,.07) 0 2px, transparent 2px 12px),
+    linear-gradient(115deg, transparent 62%, rgba(0,0,0,.18) 62%),
+    linear-gradient(90deg, var(--primary), var(--primary-deep)); }
+.t-bold .band.pattern::before { content: none; }
+.t-bold .band blockquote { text-shadow: 0 2px 30px rgba(0,0,0,.25); }
+
+/* ticker calendar flips when the date changes */
+.tk-cal.flip { animation: tk-flip .45s cubic-bezier(.2,.8,.2,1); }
+@keyframes tk-flip { 0% { transform: rotateX(80deg); opacity: .2; } 100% { transform: none; opacity: 1; } }
+
+/* CTA band: keep the three parts together instead of pinning them to the edges */
+.cta .wrap { grid-template-columns: auto auto auto; justify-content: center; column-gap: clamp(2rem, 5vw, 4.5rem); }
+.cta .cta-side { padding-left: clamp(2rem, 5vw, 4.5rem); border-left: 1px solid rgba(255,255,255,.25); }
+@media (max-width: 860px) { .cta .wrap { grid-template-columns: 1fr; } .cta .cta-side { padding-left: 0; border-left: 0; } }
+
+/* FAQ: question card runs level with the heading top and the last FAQ line */
+.faq .wrap { align-items: stretch; }
+.ask, .t-bold .ask { position: relative; top: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.ask .btn { align-self: center; }
+@media (max-width: 900px) { .faq .wrap { align-items: start; } }
+
+/* reviews: Google branding on each card, like the sisters' demo */
+.review { display: flex; flex-direction: column; }
+.review footer { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .5rem; }
+.g-via { display: inline-flex; align-items: center; gap: .35rem; padding: .2rem .55rem .2rem .4rem; margin-left: .2rem; background: #fff; color: #3c4043; font: 600 .72rem/1 Roboto, Arial, sans-serif; border-radius: 99px; }
+.g-via .g-logo { width: .85rem; height: .85rem; display: block; }
+.t-bold .g-via { border-radius: 2px; }
+.t-bold .review { padding-top: 1.6rem; padding-bottom: 1.6rem; }
+.t-bold .reviews { gap: 1rem; }
+.t-bold .review, .t-bold .review:first-child { padding: 1.6rem; border: 1px solid var(--line); border-radius: 3px; background: linear-gradient(180deg, color-mix(in srgb, var(--primary) 6%, var(--surface)), var(--surface)); }
+
+/* popup Sunnah days: hover looks exactly like the selected day */
+.bk-day:not(.past):hover span { border: 1px solid var(--gold); background: linear-gradient(160deg, var(--primary), var(--primary-deep)); transform: translateY(-4px); box-shadow: inset 0 3px 0 var(--gold), 0 14px 30px -14px var(--glow); }
+.bk-day:not(.past):hover span small { color: #fff; }
+
+/* buttons: site green with white text; the form button uses the site colour too */
+.t-bold .btn-primary, .t-bold .demobar .buy { color: #fff; }
+.bk-wa, .t-bold .bk-wa { background: var(--primary); color: #fff; box-shadow: 0 16px 40px -18px var(--glow); }
+.bk-wa:hover, .t-bold .bk-wa:hover { background: color-mix(in srgb, var(--primary) 85%, #fff); }
+.t-bold .row:hover .row-go { color: #fff; }
+
+/* stronger green gradient glow in the dark sections (alternating sides) */
+.t-bold .sec.pattern::after, .t-bold .hero.pattern::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(48rem 30rem at 100% 0%, color-mix(in srgb, var(--primary) 22%, transparent), transparent 70%),
+    radial-gradient(40rem 26rem at 0% 100%, color-mix(in srgb, var(--primary-deep) 30%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--primary) 4%, transparent), transparent 60%); }
+.t-bold .sec.pattern:nth-of-type(even)::after {
+  background:
+    radial-gradient(48rem 30rem at 0% 0%, color-mix(in srgb, var(--primary) 22%, transparent), transparent 70%),
+    radial-gradient(40rem 26rem at 100% 100%, color-mix(in srgb, var(--primary-deep) 30%, transparent), transparent 70%),
+    linear-gradient(180deg, transparent 40%, color-mix(in srgb, var(--primary) 5%, transparent)); }
+.t-bold .hero.pattern { position: relative; isolation: isolate; }
+
+/* grid: more prominent everywhere */
+.t-bold .pattern::before, .t-bold .foot::before {
+  background:
+    linear-gradient(rgba(255,255,255,.085) 1px, transparent 1px) 0 0 / 56px 56px,
+    linear-gradient(90deg, rgba(255,255,255,.085) 1px, transparent 1px) 0 0 / 56px 56px,
+    linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px) 0 0 / 14px 14px,
+    linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px) 0 0 / 14px 14px;
+  -webkit-mask-image: linear-gradient(rgba(0,0,0,.55), #000 12%, #000 88%, rgba(0,0,0,.55));
+  mask-image: linear-gradient(rgba(0,0,0,.55), #000 12%, #000 88%, rgba(0,0,0,.55));
+}
+.t-bold .foot { position: relative; isolation: isolate; }
+.t-bold .foot::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+
+/* ==========================================================================
+   Premium pass: gold-trimmed green buttons, vivid gradients, gold hairlines
+   ========================================================================== */
+.t-bold { --gold-hi: #f6e2a6; --gold-grad: linear-gradient(90deg, #a8823e, #f6e2a6 50%, #a8823e); }
+
+/* primary buttons: vivid green gradient, gold trim, gold icon, light sweep on hover */
+.t-bold .btn-primary, .t-bold .demobar .buy, .t-bold .bk-wa {
+  position: relative; overflow: hidden; color: #fff; isolation: isolate;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 70%, #fff) 0%, var(--primary) 38%, var(--primary-deep) 100%);
+  border: 1px solid color-mix(in srgb, var(--gold) 75%, transparent);
+  box-shadow: inset 0 -2px 0 var(--gold), inset 0 1px 0 rgba(255,255,255,.35), 0 12px 32px -12px var(--glow);
+  text-shadow: 0 1px 0 rgba(0,0,0,.18);
+}
+.t-bold .btn-primary .ico, .t-bold .bk-wa .ico { color: var(--gold-hi); }
+.t-bold .btn-primary::after, .t-bold .demobar .buy::after, .t-bold .bk-wa::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,.35) 45%, color-mix(in srgb, var(--gold-hi) 60%, transparent) 50%, transparent 65%);
+  transform: translateX(-120%); transition: transform .7s cubic-bezier(.2,.8,.2,1);
+}
+.t-bold .btn-primary:hover::after, .t-bold .demobar .buy:hover::after, .t-bold .bk-wa:hover::after { transform: translateX(120%); }
+.t-bold .btn-primary:hover, .t-bold .bk-wa:hover { box-shadow: inset 0 -2px 0 var(--gold-hi), inset 0 1px 0 rgba(255,255,255,.4), 0 0 0 1px var(--gold), 0 16px 40px -10px var(--glow); }
+
+/* outline + light buttons pick up gold on hover */
+.t-bold .btn-outline:hover { border-color: var(--gold); color: var(--gold-hi); background: color-mix(in srgb, var(--gold) 8%, transparent); }
+.t-bold .btn-light { box-shadow: inset 0 -2px 0 var(--gold), 0 10px 26px -12px rgba(0,0,0,.5); }
+.t-bold .btn-light .ico { color: var(--gold); }
+.t-bold .sw-day .btn:hover { box-shadow: inset 0 -2px 0 var(--gold); }
+.t-bold .row:hover .row-go { background: var(--primary); border-color: var(--gold); box-shadow: inset 0 -2px 0 var(--gold); }
+
+/* accent headings: green-to-gold gradient text */
+.t-bold h1 em, .t-bold h2 em {
+  background: linear-gradient(90deg, var(--primary-soft) 0%, color-mix(in srgb, var(--primary-soft) 55%, var(--gold-hi)) 70%, var(--gold-hi) 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.t-bold .band h2 em, .t-bold .bk-head h3 em { color: var(--primary-soft); }
+
+/* gold hairlines: header, section seams, demo bar */
+.t-bold .demobar { border-bottom: 1px solid transparent; border-image: var(--gold-grad) 1; }
+.t-bold .site-head { border-bottom: 1px solid transparent; border-image: linear-gradient(90deg, transparent, color-mix(in srgb, var(--gold) 70%, transparent) 30%, var(--primary-soft) 50%, color-mix(in srgb, var(--gold) 70%, transparent) 70%, transparent) 1; }
+.t-bold .sec + .sec { box-shadow: inset 0 1px 0 color-mix(in srgb, var(--gold) 18%, transparent); }
+
+/* hero widget: gold frame + gold brackets */
+.t-bold .sw { border-color: color-mix(in srgb, var(--gold) 70%, transparent); background: radial-gradient(30rem 16rem at 50% 0%, rgba(255,255,255,.24), transparent 60%), linear-gradient(150deg, color-mix(in srgb, var(--primary) 80%, #fff) 0%, var(--primary) 35%, var(--primary-deep) 100%); }
+.t-bold .sw::after { --gold: var(--gold-hi); }
+.t-bold .sw-count { color: #fff; text-shadow: 0 2px 24px rgba(0,0,0,.25); }
+
+/* prices + numbers: gold-tipped */
+.t-bold .feat-price, .t-bold .row-price { background: linear-gradient(180deg, #fff 0%, var(--primary-soft) 55%, color-mix(in srgb, var(--primary-soft) 60%, var(--gold-hi)) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.t-bold .tk-label { color: var(--gold-hi); }
+.t-bold .feat-badge { background: var(--gold-grad); }
