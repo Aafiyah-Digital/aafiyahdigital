@@ -24,7 +24,6 @@ import { site } from '../site.config';
 
 <script>
   import { hijriToday, sunnahDays, countdown, ord } from '../lib/hijri';
-  const seg = document.querySelector<HTMLElement>('.demobar .seg'); if (seg) seg.scrollLeft = seg.scrollWidth;
   const $$ = (s: string) => Array.from(document.querySelectorAll<HTMLElement>(s));
   const cfg = document.getElementById('cfg')!.dataset;
   const treats: { id: string; name: string; price: number }[] = JSON.parse(cfg.treats || '[]');
