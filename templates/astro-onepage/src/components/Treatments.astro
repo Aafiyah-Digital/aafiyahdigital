@@ -1,7 +1,11 @@
 ---
 import { site } from '../site.config';
 import Icon from './Icon.astro';
+import Art from './Art.astro';
 const t = site.treatments;
+const bold = site.style === 'bold';
+const hero = t.items.find((x) => x.id === t.featured) ?? t.items[0];
+const rest = t.items.filter((x) => x !== hero);
 ---
 <section class="sec pattern" id="treatments">
   <div class="wrap">
@@ -10,22 +14,59 @@ const t = site.treatments;
       <h2>{t.titleA} <em>{t.titleB}</em></h2>
       <p class="lede">{t.intro}</p>
     </div>
-    <div class="tickets">
-      {t.items.map((x) => (
-        <article class="ticket">
-          <div class="ticket-top">
-            <div class="ticket-row"><span class="ticket-ic"><Icon name="cup" /></span><span class="ticket-admit">{t.admit}</span></div>
-            <h3>{x.name}</h3>
-            <p>{x.desc}</p>
-            <span class="ticket-mins"><Icon name="clock" />{x.mins}</span>
+
+    {bold ? (
+      <div class="menu">
+        <article class="feat">
+          <div class="feat-arch">
+            <span class="feat-badge"><Icon name="star" />{t.featuredBadge}</span>
+            <Art name="cups" />
           </div>
-          <div class="ticket-foot">
-            <span class="price">£{x.price}</span>
-            <button type="button" class="btn btn-outline btn-sm" data-book data-treat={x.id}>Book</button>
+          <div class="feat-body">
+            <p class="feat-admit">{t.admit} · <Icon name="clock" />{hero.mins}</p>
+            <h3>{hero.name}</h3>
+            <p class="feat-desc">{hero.desc}</p>
+            <ul class="feat-inc">{t.includes.map((i) => <li><Icon name="check" />{i}</li>)}</ul>
+            <div class="feat-foot">
+              <span class="feat-price"><small>£</small>{hero.price}</span>
+              <button type="button" class="btn btn-primary" data-book data-treat={hero.id}><Icon name="cal" />Book this</button>
+            </div>
           </div>
         </article>
-      ))}
-    </div>
+
+        <div class="board">
+          <p class="board-h"><span>Also available</span><span>Price</span></p>
+          {rest.map((x, i) => (
+            <button type="button" class="row" data-book data-treat={x.id}>
+              <span class="row-n">0{i + 2}</span>
+              <span class="row-main">
+                <span class="row-top"><b>{x.name}</b><i class="row-dots"></i><span class="row-price">£{x.price}</span></span>
+                <span class="row-sub"><span>{x.desc}</span><em><Icon name="clock" />{x.mins}</em></span>
+              </span>
+              <span class="row-go" aria-hidden="true"><Icon name="arrow" /></span>
+            </button>
+          ))}
+          <p class="board-note"><Icon name="moon" />Every session on a Sunnah day where possible. Tap any treatment to book.</p>
+        </div>
+      </div>
+    ) : (
+      <div class="tickets">
+        {t.items.map((x) => (
+          <article class="ticket">
+            <div class="ticket-top">
+              <div class="ticket-row"><span class="ticket-ic"><Icon name="cup" /></span><span class="ticket-admit">{t.admit}</span></div>
+              <h3>{x.name}</h3>
+              <p>{x.desc}</p>
+              <span class="ticket-mins"><Icon name="clock" />{x.mins}</span>
+            </div>
+            <div class="ticket-foot">
+              <span class="price">£{x.price}</span>
+              <button type="button" class="btn btn-outline btn-sm" data-book data-treat={x.id}>Book</button>
+            </div>
+          </article>
+        ))}
+      </div>
+    )}
   </div>
 </section>
 

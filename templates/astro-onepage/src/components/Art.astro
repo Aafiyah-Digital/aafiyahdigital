@@ -1,7 +1,7 @@
 ---
 // Brand-coloured illustrations. Colours come from CSS variables via classes,
 // so they re-theme automatically for every client.
-interface Props { name: 'kit' | 'room' | 'phone' | 'portrait' | 'ask' }
+interface Props { name: 'kit' | 'room' | 'phone' | 'portrait' | 'ask' | 'cups' }
 const { name } = Astro.props;
 const cup = (x: number, base: number, r: number, h: number) => {
   const top = base - h, sh = base - h * 0.55;
@@ -50,6 +50,12 @@ const svgs: Record<string, string> = {
     ${[160, 180, 200, 220, 240].map((x) => `<circle cx="${x}" cy="${x === 200 ? 160 : x === 180 || x === 220 ? 165 : 176}" r="2.2" class="a-kufidot"/>`).join('')}
     <ellipse cx="200" cy="492" rx="120" ry="10" class="a-glow"/>
     ${cup(200, 478, 26, 62)}</svg>`,
+  cups: `<svg viewBox="0 0 400 230">
+    <circle cx="200" cy="150" r="120" class="a-halo"/>
+    <path d="M330 112a16 16 0 1 1-15-22 12.5 12.5 0 0 0 15 22Z" class="a-goldf"/>
+    <path d="M80 100l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z" class="a-goldf"/>
+    <rect x="70" y="196" width="260" height="14" rx="7" class="a-couchtop"/>
+    ${cup(130, 196, 30, 90)}${cup(200, 196, 40, 130)}${cup(270, 196, 30, 90)}</svg>`,
   ask: `<svg viewBox="0 0 400 236">
     <ellipse cx="200" cy="226" rx="140" ry="12" class="a-glow"/>
     <path d="M110 0v46M290 0v34" class="a-chain"/><rect x="100" y="46" width="20" height="30" rx="8" class="a-lantern"/><rect x="280" y="34" width="20" height="30" rx="8" class="a-lantern"/>

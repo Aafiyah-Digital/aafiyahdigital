@@ -65,6 +65,9 @@ export const site = {
     titleB: 'no surprises.',
     intro: 'Every session includes a health check and aftercare guidance. Free travel within 10 miles of Leeds city centre.',
     admit: 'Admit one brother',
+    featured: 'wet',                 // shown large on the 'bold' style
+    featuredBadge: 'Most booked',
+    includes: ['Health check before every session', 'Sterile single-use cups and lancets', 'Aftercare guide on WhatsApp'],
     items: [
       { id: 'wet', name: 'Wet cupping (Hijama)', desc: 'Sunnah points, sterile single-use lancets, aftercare included.', mins: '45–60 min', price: 55 },
       { id: 'sport', name: 'Sports recovery', desc: 'Targeted cupping for gym, football and heavy training.', mins: '45–60 min', price: 60 },
