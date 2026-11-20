@@ -1,6 +1,9 @@
 // Aafiyah Digital API: onboarding questionnaire submissions.
 // POST /start  (multipart/form-data) -> stores uploads in R2, emails owner + client via Resend.
 // GET  /f/:id/:name -> serves an uploaded file (unguessable id).
+// /partners/* and /stripe/webhook -> partner programme (see partners.js).
+
+import { handlePartners } from "./partners.js";
 
 const MAX_FILES = 12;
 const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10 MB each
@@ -51,6 +54,16 @@ export default {
       } catch (err) {
         console.error("waitlist failed", err && err.stack ? err.stack : err);
         return json({ ok: false, error: "Something went wrong. Please try again." }, 500, cors);
+      }
+    }
+
+    if (url.pathname.startsWith("/partners/") || url.pathname === "/stripe/webhook") {
+      try {
+        const res = await handlePartners(request, { ...env, SEND: sendEmail }, url, cors);
+        if (res) return res;
+      } catch (err) {
+        console.error("partners failed", err && err.stack ? err.stack : err);
+        return json({ ok: false, error: "Something went wrong. Please try again or message us on WhatsApp." }, 500, cors);
       }
     }
 
@@ -164,7 +177,7 @@ function corsHeaders(request, env) {
   const origin = request.headers.get("origin") || "";
   const allowed = String(env.ALLOWED_ORIGINS || "").split(",").map((s) => s.trim());
   const ok = allowed.includes(origin) || /^https:\/\/[a-z0-9-]+-aafiyahdigital\.invoice-7d6\.workers\.dev$/.test(origin) || /^http:\/\/localhost:\d+$/.test(origin);
-  return { "Access-Control-Allow-Origin": ok ? origin : allowed[0], "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type", Vary: "Origin" };
+  return { "Access-Control-Allow-Origin": ok ? origin : allowed[0], "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, Authorization", Vary: "Origin" };
 }
 function json(obj, status, headers) { return new Response(JSON.stringify(obj), { status, headers: { ...headers, "content-type": "application/json" } }); }
 function clean(v, max) { return String(v == null ? "" : v).replace(/\r\n/g, "\n").trim().slice(0, max); }

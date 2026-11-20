@@ -14,6 +14,13 @@
       "bucket_name": "aafiyah-uploads"
     }
   ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "aafiyah-partners",
+      "database_id": "PASTE_DATABASE_ID_HERE"
+    }
+  ],
   "vars": {
     "ALLOWED_ORIGINS": "https://aafiyahdigital.com,https://www.aafiyahdigital.com",
     "TO_EMAIL": "hello@aafiyahdigital.com",

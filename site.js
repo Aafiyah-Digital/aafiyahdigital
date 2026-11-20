@@ -1549,15 +1549,30 @@
   });
 })();
 
-/* Partner referrals: remember ?ref= for 90 days and fill the questionnaire's hidden field */
+/* Partner referrals: remember ?ref= for 90 days, count the visit, pass it into Stripe
+   checkout as client_reference_id, and fill the questionnaire's hidden field. */
 (function () {
-  var KEY = 'ad_ref', DAY = 864e5;
+  var KEY = 'ad_ref', DAY = 864e5, API = 'https://api.aafiyahdigital.com';
+  var s = null;
   try {
-    var r = new URLSearchParams(location.search).get('ref');
-    if (r) { r = r.replace(/[^\w .@-]/g, '').slice(0, 60); if (r) localStorage.setItem(KEY, JSON.stringify({ v: r, t: Date.now() })); }
-    var s = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (s && Date.now() - s.t > 90 * DAY) { localStorage.removeItem(KEY); s = null; }
-    var f = document.getElementById('ref');
-    if (f && s) f.value = s.v;
+    var r = (new URLSearchParams(location.search).get('ref') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40);
+    if (r) {
+      localStorage.setItem(KEY, JSON.stringify({ v: r, t: Date.now() }));
+      if (!sessionStorage.getItem('ad_ref_seen_' + r)) {
+        sessionStorage.setItem('ad_ref_seen_' + r, '1');
+        fetch(API + '/partners/click', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ref: r }), keepalive: true }).catch(function () {});
+      }
+    }
+    s = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (s && (Date.now() - s.t > 90 * DAY || !/^[a-z0-9-]{1,40}$/.test(s.v))) { localStorage.removeItem(KEY); s = null; }
   } catch (e) {}
+  if (!s) return;
+  var f = document.getElementById('ref');
+  if (f) f.value = s.v;
+  // Stripe Payment Links accept client_reference_id; the webhook logs the sale to the partner.
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="https://buy.stripe.com/"]');
+    if (!a) return;
+    try { var u = new URL(a.href); u.searchParams.set('client_reference_id', s.v); a.href = u.toString(); } catch (err) {}
+  }, true);
 })();
