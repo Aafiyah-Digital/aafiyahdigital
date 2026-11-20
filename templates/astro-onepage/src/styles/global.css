@@ -324,3 +324,47 @@ dialog.book[open] { animation: bk-in .28s cubic-bezier(.2,.8,.2,1); }
 .t-bold .bk-head h3 em { font-style: normal; }
 .t-bold .bk-wa { color: #fff; }
 .t-bold .card, .t-bold .ticket { border-radius: 10px; }
+
+/* ---- 'bold' arches: thick gold frame, inner ring, gold finial, stronger glow ---- */
+.arch-wrap, .step-arch { position: relative; }
+.t-bold .arch, .t-bold .ask {
+  border: 2px solid color-mix(in srgb, var(--gold) 85%, transparent);
+  box-shadow:
+    inset 0 0 0 8px rgba(0,0,0,.35),
+    inset 0 0 0 9.5px color-mix(in srgb, var(--gold) 55%, transparent),
+    inset 0 -60px 80px -40px color-mix(in srgb, var(--primary) 35%, transparent),
+    0 0 0 6px color-mix(in srgb, var(--primary) 8%, transparent),
+    0 40px 90px -30px var(--glow);
+}
+.t-bold .arch { background: radial-gradient(75% 65% at 50% 75%, color-mix(in srgb, var(--primary) 42%, transparent), transparent 72%), linear-gradient(180deg, color-mix(in srgb, var(--primary) 10%, var(--surface)), var(--surface)); }
+.t-bold .ask { overflow: visible; }
+.t-bold .ask-art { overflow: hidden; border-radius: 160px 160px 0 0; }
+/* finial: gold diamond sitting on the apex */
+.t-bold .step, .t-bold .arch-wrap, .t-bold .ask, .t-bold .sw { position: relative; }
+.t-bold .step::before, .t-bold .arch-wrap::before, .t-bold .ask::before, .t-bold .sw::before {
+  content: ""; position: absolute; left: 50%; top: 0; width: 14px; height: 14px; z-index: 2;
+  background: linear-gradient(135deg, #f3dc9d, var(--gold) 55%, #9c7a35);
+  transform: translate(-50%, -50%) rotate(45deg);
+  box-shadow: 0 0 0 4px var(--bg), 0 0 18px color-mix(in srgb, var(--gold) 70%, transparent);
+}
+.t-bold .step::after, .t-bold .arch-wrap::after, .t-bold .ask::after {
+  content: ""; position: absolute; left: 50%; top: -30px; width: 2px; height: 22px; transform: translateX(-50%);
+  background: linear-gradient(transparent, var(--gold));
+}
+.t-bold .about .arch-wrap { max-width: 100%; }
+@media (max-width: 900px) { .t-bold .about .arch-wrap { max-width: 22rem; margin-inline: auto; width: 100%; } }
+/* hero widget arch */
+.t-bold .sw {
+  border: 2px solid rgba(255,255,255,.55);
+  box-shadow:
+    inset 0 0 0 8px rgba(0,0,0,.12),
+    inset 0 0 0 9.5px color-mix(in srgb, var(--gold) 75%, transparent),
+    0 0 0 6px color-mix(in srgb, var(--primary) 14%, transparent),
+    0 40px 110px -25px var(--glow);
+}
+.t-bold .sw::before { box-shadow: 0 0 0 4px var(--bg), 0 0 22px var(--gold); width: 16px; height: 16px; }
+.t-bold .sw-top { padding-top: 3rem; }
+.t-bold .sw-day { border: 1.5px solid rgba(255,255,255,.4); box-shadow: inset 0 0 0 4px rgba(0,0,0,.12); }
+.t-bold .sw-day.next { border: 2px solid var(--gold); box-shadow: inset 0 0 0 4px rgba(0,0,0,.15), 0 12px 30px -12px rgba(0,0,0,.6); }
+.t-bold .bk-day span { border-width: 1.5px; }
+.t-bold .bk-day input:checked + span { border: 2px solid var(--gold); }
