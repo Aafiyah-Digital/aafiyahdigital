@@ -441,3 +441,79 @@ dialog.book[open] { animation: bk-in .28s cubic-bezier(.2,.8,.2,1); }
 .board .row { flex: 1; }
 @media (max-width: 520px) { .row { margin-inline: 0; padding-right: .2rem; } .row:hover, .row:focus-visible { padding-left: .6rem; } .board .row { flex: none; } }
 @media (max-width: 520px) { .row { grid-template-columns: minmax(0, 1fr); } .row-go { display: none; } }
+
+/* ==========================================================================
+   'bold' = sharp & masculine: no arches. Square frames, gold corner brackets,
+   hard edges, a fine technical grid instead of the star pattern.
+   ========================================================================== */
+.t-bold { --r: 3px; --bracket: 18px; }
+
+/* background: fine grid + faint diagonals */
+.t-bold .pattern::before {
+  background:
+    linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px) 0 0 / 48px 48px,
+    linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px) 0 0 / 48px 48px,
+    repeating-linear-gradient(135deg, transparent 0 22px, color-mix(in srgb, var(--primary) 5%, transparent) 22px 23px);
+}
+
+/* kill every arch top + finial */
+.t-bold .sw, .t-bold .arch, .t-bold .ask, .t-bold .feat, .t-bold .sw-day, .t-bold .bk-day span,
+.t-bold dialog.book, .t-bold .bk-sunnah, .t-bold .board, .t-bold .gbar, .t-bold .row, .t-bold .ticket,
+.t-bold .bk-body input, .t-bold .bk-body select, .t-bold .bk-body textarea, .t-bold .card { border-radius: var(--r); }
+@media (max-width: 560px) { .t-bold .sw { border-radius: var(--r); } }
+.t-bold .ask-art { border-radius: 0; }
+.t-bold .btn, .t-bold .demobar .buy, .t-bold .bk-wa, .t-bold .bk-chips span, .t-bold .tk-item em { border-radius: 2px; }
+.t-bold .feat-badge, .t-bold .sw-day.next::after { border-radius: 2px; }
+.t-bold .row-go { border-radius: 2px; }
+.t-bold .tk-dots span { border-radius: 0; }
+.t-bold .step::before, .t-bold .step::after, .t-bold .arch-wrap::before, .t-bold .arch-wrap::after,
+.t-bold .ask::before, .t-bold .sw::before, .t-bold .feat::before { content: none; }
+.t-bold .cal-tile, .t-bold .tk-cal { border-radius: 2px; transform: none; }
+.t-bold .a-archline, .t-bold .a-archline2 { display: none; }
+
+/* gold corner brackets (viewfinder corners) */
+.t-bold .sw::after, .t-bold .arch::after, .t-bold .ask::after, .t-bold .feat::after {
+  content: ""; position: absolute; inset: 9px; width: auto; height: auto; top: 9px; left: 9px; transform: none; z-index: 2; pointer-events: none;
+  background:
+    linear-gradient(var(--gold), var(--gold)) left top / var(--bracket) 2px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) left top / 2px var(--bracket) no-repeat,
+    linear-gradient(var(--gold), var(--gold)) right top / var(--bracket) 2px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) right top / 2px var(--bracket) no-repeat,
+    linear-gradient(var(--gold), var(--gold)) left bottom / var(--bracket) 2px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) left bottom / 2px var(--bracket) no-repeat,
+    linear-gradient(var(--gold), var(--gold)) right bottom / var(--bracket) 2px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) right bottom / 2px var(--bracket) no-repeat;
+}
+.t-bold .arch, .t-bold .ask, .t-bold .feat { position: relative; }
+.t-bold .sw::after { --gold: rgba(255,255,255,.85); }
+
+/* frames: thin solid border + one hard inner line, no soft double ring */
+.t-bold .arch, .t-bold .ask, .t-bold .feat {
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.04), 0 30px 80px -40px var(--glow);
+}
+.t-bold .sw {
+  border: 1px solid rgba(255,255,255,.4);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary) 30%, transparent), 0 40px 110px -30px var(--glow);
+}
+.t-bold .sw:hover { box-shadow: 0 0 0 1px var(--primary-soft), 0 50px 130px -25px var(--glow); }
+.t-bold .feat:hover { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 0 0 1px var(--gold), 0 50px 110px -30px var(--glow); }
+.t-bold .sw-top { padding-top: 1.4rem; justify-content: flex-start; }
+.t-bold .arch { aspect-ratio: 16 / 11; }
+.t-bold .about .arch { aspect-ratio: 4 / 5; }
+.t-bold .ask { padding-top: 1.8rem; }
+.t-bold .feat-arch { padding-top: 2rem; }
+.t-bold .feat-badge { top: 1.4rem; }
+
+/* Sunnah day cards: square tiles with a top accent bar */
+.t-bold .sw-day { padding-top: 1.1rem; border: 1px solid rgba(255,255,255,.28); box-shadow: inset 0 3px 0 rgba(255,255,255,.25); }
+.t-bold .sw-day.next { border: 1px solid var(--gold); box-shadow: inset 0 3px 0 var(--gold), 0 12px 30px -12px rgba(0,0,0,.6); }
+.t-bold .sw-day:hover { box-shadow: inset 0 3px 0 var(--gold), 0 18px 34px -14px rgba(0,0,0,.7); }
+.t-bold .bk-day span { padding-top: .9rem; box-shadow: inset 0 3px 0 rgba(255,255,255,.12); }
+.t-bold .bk-day input:checked + span { border: 1px solid var(--gold); box-shadow: inset 0 3px 0 var(--gold), 0 14px 30px -14px var(--glow); }
+
+/* slanted accent under section kickers */
+.t-bold .kicker { display: inline-flex; align-items: center; gap: .6rem; }
+.t-bold .kicker::before { content: ""; width: 1.6rem; height: 3px; background: var(--gold); transform: skewX(-30deg); }
+.t-bold .ask .kicker::before, .t-bold .band .kicker::before { display: none; }
+.t-bold .bk-x { border-radius: 2px; }
