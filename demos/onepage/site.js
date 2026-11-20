@@ -455,7 +455,7 @@
     var s = e.target.closest('[data-scroll]');
     if (s) {
       var t = document.getElementById(s.getAttribute('data-scroll'));
-      if (t) t.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+      if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   });
   modal.querySelectorAll('[data-close]').forEach(function (x) { x.addEventListener('click', closeModal); });
@@ -1473,7 +1473,7 @@
     var t = document.getElementById(h.slice(1));
     if (!t) return;
     e.preventDefault();
-    t.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    t.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
   // Main-site WhatsApp links open an on-brand form first
   var m = document.getElementById('wa-modal'); if (!m) return;
