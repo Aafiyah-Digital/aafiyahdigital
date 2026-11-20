@@ -1311,8 +1311,8 @@ a.card:hover { border-color: rgba(255,20,147,.35); box-shadow: inset 0 1px 0 rgb
 .lg { width: 1.35rem; height: 1.35rem; flex: none; color: #fff; }
 .logoband:hover .lb-track { animation-play-state: paused; }
 @keyframes lbscroll { to { transform: translateX(-50%); } }
-@media (prefers-reduced-motion: reduce) { .lb-track { animation: none; } .lb-row[aria-hidden] { display: none; } .lb-row { flex-wrap: wrap; } }
-@media (max-width: 640px) { .lb-wrap { flex-direction: column; align-items: flex-start; gap: 1rem; } .lb-viewport { width: 100%; } }
+
+@media (max-width: 640px) { .lb-wrap { flex-direction: column; align-items: center; gap: 1rem; } .lb-label { text-align: center; } .lb-viewport { width: 100%; } }
 .stack-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 .sg { padding: 1.5rem; }
 .sg h3 { display: flex; align-items: center; gap: .85rem; font-size: 1.05rem; margin-bottom: 1.25rem; }
