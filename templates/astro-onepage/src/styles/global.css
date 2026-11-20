@@ -730,3 +730,10 @@ dialog.book[open] { animation: bk-in .28s cubic-bezier(.2,.8,.2,1); }
 }
 .t-bold .btn-outline { border: 1px solid rgba(255,255,255,.32); }
 .t-bold .hero .actions .btn { height: 3.2rem; }
+
+/* demo switcher */
+.demobar .seg { display: inline-flex; padding: 3px; gap: 2px; border: 1px solid var(--line); background: var(--surface); }
+.demobar .seg a { padding: .3rem .75rem; color: var(--muted); font-weight: 500; white-space: nowrap; }
+.demobar .seg a:hover { color: var(--fg); }
+.demobar .seg a[aria-current] { color: #fff; background: color-mix(in srgb, var(--primary) 25%, transparent); box-shadow: inset 0 -2px 0 var(--gold); }
+@media (max-width: 860px) { .demobar .wrap { flex-wrap: wrap; } .demobar .seg { order: 3; width: 100%; overflow-x: auto; scrollbar-width: none; } }

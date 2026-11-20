@@ -4,6 +4,9 @@
 
 ## Who it is for
 
+Hijama therapists and clinics run by sisters and brothers (female and male practitioners).
+
+
 - Mobile Hijama therapists who travel to clients
 - Hijama and cupping clinics
 - Islamic wellness and Prophetic medicine businesses
@@ -31,6 +34,9 @@
 - Unlimited revisions on the agreed pages during the build and for 14 days after the first preview.
 
 ## Live demos
+
+- Brothers' one-page site (male practitioner, emerald and gold, built with Astro): https://brothers.aafiyahdigital.com/
+
 
 - [Multi-page Hijama website (Umm Aishah Hijama)](https://hijama.aafiyahdigital.com/)
 - [One-page Hijama site](https://onepage.aafiyahdigital.com/)

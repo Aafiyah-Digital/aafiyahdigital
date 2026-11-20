@@ -4375,3 +4375,18 @@ body:has([data-page="start"]:not([hidden])) footer.site .foot-cta { display: non
 .sq-multi .ask-opts span{border-radius:0;font-size:.9rem;padding:.6rem .95rem}
 .sq-hint{display:block;font-weight:400;font-size:.8rem;color:rgba(255,255,255,.55);margin:.15rem 0 .1rem}
 a.gm-btn, a.gm-row { text-decoration: none; cursor: pointer; box-sizing: border-box; }
+
+/* Brothers' demo band (Demos + Home) */
+.bro-band { display: grid; grid-template-columns: 13rem minmax(0, 1fr) auto; gap: 1.75rem; align-items: center; margin-top: 1.5rem; padding: 1.4rem 1.6rem; border: 1px solid rgba(15,194,139,.45); background: linear-gradient(110deg, rgba(15,194,139,.14), rgba(4,107,77,.06) 55%, transparent), #0b0d0c; box-shadow: inset 0 -2px 0 #d8b46a; }
+.bro-art svg { width: 100%; height: auto; display: block; }
+.bro-k { font-size: .72rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: #3fe0a8; }
+.bro-copy h3 { margin-top: .35rem; font-size: 1.25rem; }
+.bro-copy p:last-child { margin-top: .4rem; color: rgba(255,255,255,.66); font-size: .92rem; max-width: 40rem; }
+.bro-actions { display: grid; gap: .6rem; }
+.bro-actions .btn { white-space: nowrap; }
+.bro-actions .btn-primary { background: linear-gradient(180deg, #0fc28b, #0a9a6f); border-color: #0fc28b; box-shadow: inset 0 -2px 0 #d8b46a, 0 10px 26px -12px rgba(15,194,139,.6); }
+.bro-actions .btn-outline:hover { border-color: #3fe0a8; }
+@media (max-width: 900px) { .bro-band { grid-template-columns: 1fr; } .bro-art { max-width: 15rem; } .bro-actions { grid-auto-flow: row; } }
+.hm-bro { margin-top: 1.1rem; display: flex; align-items: center; gap: .55rem; color: rgba(255,255,255,.66); font-size: .92rem; }
+.hm-bro a, .of-bro { color: #3fe0a8; font-weight: 600; text-decoration: underline; text-decoration-color: rgba(63,224,168,.45); text-underline-offset: 3px; }
+.hm-bro-dot { width: .55rem; height: .55rem; flex: none; background: #0fc28b; box-shadow: 0 0 0 3px rgba(15,194,139,.2); }
