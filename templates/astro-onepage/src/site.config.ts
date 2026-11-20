@@ -40,10 +40,13 @@ export const site = {
     surface: '#0e1211',
   },
   fonts: {
-    display: 'Instrument Serif',
-    body: 'Inter',
-    googleHref: 'https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap',
+    display: 'Barlow Condensed',
+    body: 'Barlow',
+    googleHref: 'https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&display=swap',
   },
+
+  // 'bold' = heavy condensed caps (brothers). 'elegant' = soft serif italics (sisters).
+  style: 'bold' as 'bold' | 'elegant',
 
   seo: {
     title: 'Abu Hamza Hijama | Mobile Hijama for Brothers in Leeds & Bradford',
