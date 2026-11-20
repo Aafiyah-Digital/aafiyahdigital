@@ -449,6 +449,13 @@
     setTimeout(function () { $('#bk-name').focus(); }, 30);
   }
   function closeModal() { modal.hidden = true; if (lastOpener) lastOpener.focus(); }
+  // Google Business 'Book' button links here as ?book=google: open the booking form on arrival.
+  (function () {
+    var q = new URLSearchParams(location.search).get('book');
+    if (!q) return;
+    try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+    setTimeout(function () { openModal(q === 'google' ? 'google' : 'website'); }, 200);
+  })();
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-book],[data-gbp-book]');
     if (b) { e.preventDefault(); lastOpener = b; openModal(b.getAttribute('data-book') || 'google', b.getAttribute('data-book-treat'), b.getAttribute('data-book-day')); return; }
