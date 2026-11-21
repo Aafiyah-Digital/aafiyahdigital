@@ -4299,3 +4299,4 @@ body:has([data-page="work"]:not([hidden])) footer.site .foot-cta { display: none
 /* pink buttons inside pink-band CTAs keep a white icon (gold-trial makes band icons pink for white buttons) */
 .gold-trial :is(.pk-tick, .sun-strip) + .pinkband .dm-cta .btn-primary .ico { color: #fff !important; }
 .seg a.seg-bro { color: #3fe0a8; } .seg a.seg-bro:hover { color: #fff; background: rgba(15,194,139,.18); }
+@media (max-width: 860px) { .seg a.seg-bro { display: none; } }

@@ -4293,3 +4293,4 @@ body:has([data-page="work"]:not([hidden])) footer.site .foot-cta { display: none
 .db-buy b { font-weight: 700; }
 @media (max-width: 760px) { .demobar .dtier { display: none; } .db-buy { padding: .4rem .7rem; font-size: .78rem; } }
 .seg a.seg-bro { color: #3fe0a8; } .seg a.seg-bro:hover { color: #fff; background: rgba(15,194,139,.18); }
+@media (max-width: 860px) { .seg a.seg-bro { display: none; } }
