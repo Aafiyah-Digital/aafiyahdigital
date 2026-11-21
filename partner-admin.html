@@ -268,8 +268,9 @@
         tb = $('ad-refs'); tb.textContent = '';
         refs.forEach(function (r) {
           var p = byslug[r.slug] || { org: r.slug }, tr = document.createElement('tr');
-          cell(tr, fmt(r.created_at)); cell(tr, p.org); cell(tr, (r.customer || '') + (r.customer_email ? ' · ' + r.customer_email : '')); cell(tr, r.planName); cell(tr, gbp(r.amount)); cell(tr, r.fee ? gbp(r.fee) : '—'); cell(tr, pill(r.status));
+          cell(tr, fmt(r.created_at)); cell(tr, p.org); cell(tr, (r.customer || '') + (r.customer_email ? ' · ' + r.customer_email : '')); cell(tr, r.planName + (r.balance_due ? (r.balance_paid_at ? ' · paid in full' : ' · deposit') : '')); cell(tr, gbp(r.amount)); cell(tr, r.fee ? gbp(r.fee) : '—'); cell(tr, pill(r.status));
           var act = document.createElement('span'); act.className = 'pd-actions';
+          if (r.balance_due && !r.balance_paid_at && r.status === 'pending') act.appendChild(btn('Balance paid', 'btn-primary', function () { update([r.id], 'balance'); }));
           if (r.status !== 'void') act.appendChild(btn('Void', 'btn-outline', function () { update([r.id], 'void'); }));
           if (r.status === 'void' || r.status === 'paid') act.appendChild(btn('Reset', 'btn-outline', function () { update([r.id], 'pending'); }));
           cell(tr, act); tb.appendChild(tr);

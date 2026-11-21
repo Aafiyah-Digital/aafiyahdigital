@@ -8,15 +8,25 @@
 // POST /partners/click      json: { ref }
 // POST /stripe/webhook      Stripe checkout.session.completed (client_reference_id = partner slug)
 // GET  /partners/admin      Authorization: Bearer <ADMIN_TOKEN>
-// POST /partners/admin/update  json: { id, status: "paid" | "void" | "pending" }
+// POST /partners/admin/update  json: { id, status: "paid" | "void" | "pending" | "balance" }  ("balance" = client paid the other 50%)
 
 const SITE = "https://aafiyahdigital.com";
 const DAY = 86400000;
 const LOGIN_TTL = 30 * 60 * 1000; // login link: 30 minutes
 const SESSION_TTL = 30 * DAY; // session: 30 days
 const HOLD_DAYS = 14; // fee becomes payable after the 14-day revision window
-const RATE = 0.15; // partner earns 15% of what the client pays, rounded to the nearest pound
-const PLAN_NAMES = { starter: "Starter", growth: "Growth", "full-system": "Full System" };
+const RATE = 0.15; // partner earns 15% of the full plan price the client pays, rounded to the nearest pound
+// Stripe Payment Link amounts (pence, before discounts) -> plan, full plan price, and whether it is a 50% deposit.
+// Growth and Full System are paid as a 50% deposit, so the fee is worked out on the full price and only becomes
+// payable once the balance is marked paid in /partner-admin. UPDATE THIS TABLE WHENEVER THE PAYMENT LINKS CHANGE.
+const PRICES = {
+  7400: ["starter", 7400, false], 9900: ["starter", 9900, false], 19900: ["starter", 19900, false],
+  11200: ["growth", 22400, true], 14950: ["growth", 29900, true], 29950: ["growth", 59900, true],
+  22400: ["growth", 22400, false], 29900: ["growth", 29900, false], 59900: ["growth", 59900, false],
+  18700: ["full-system", 37400, true], 24950: ["full-system", 49900, true], 49950: ["full-system", 99900, true],
+  37400: ["full-system", 37400, false], 49900: ["full-system", 49900, false], 99900: ["full-system", 99900, false],
+};
+const PLAN_NAMES = { starter: "Starter", growth: "Growth", "full-system": "Full System", other: "Unknown amount (check)" };
 const RESERVED = new Set(["admin", "aafiyah", "aafiyahdigital", "test", "partners", "partner", "api", "www"]);
 
 export async function handlePartners(request, env, url, cors) {
@@ -164,20 +174,21 @@ async function me(request, env, cors) {
   const since = new Date(Date.now() - 30 * DAY).toISOString().slice(0, 10);
   const clicks30 = await env.DB.prepare("SELECT COALESCE(SUM(count),0) AS n FROM clicks WHERE slug = ? AND day >= ?").bind(p.slug, since).first();
   const clicksAll = await env.DB.prepare("SELECT COALESCE(SUM(count),0) AS n FROM clicks WHERE slug = ?").bind(p.slug).first();
-  const { results } = await env.DB.prepare("SELECT id, plan, fee, status, customer, created_at, paid_at FROM referrals WHERE slug = ? ORDER BY created_at DESC LIMIT 200").bind(p.slug).all();
+  const { results } = await env.DB.prepare("SELECT id, plan, fee, status, customer, created_at, paid_at, balance_due, balance_paid_at FROM referrals WHERE slug = ? ORDER BY created_at DESC LIMIT 200").bind(p.slug).all();
   const refs = (results || []).map((r) => ({ ...r, status: liveStatus(r) }));
   const sum = (s) => refs.filter((r) => r.status === s).reduce((a, r) => a + r.fee, 0);
   return json({
     ok: true,
     partner: { name: p.name, org: p.org, email: p.email, slug: p.slug, option: p.option, kind: p.kind, payout: p.payout, payoutContact: p.payout_contact, link: refLink(p.slug), since: p.created_at },
     stats: { clicks30: clicks30.n, clicksAll: clicksAll.n, signups: refs.filter((r) => r.status !== "void").length, pending: sum("pending"), ready: sum("ready"), paid: sum("paid") },
-    referrals: refs.map((r) => ({ plan: PLAN_NAMES[r.plan] || r.plan, fee: r.fee, status: r.status, customer: r.customer, date: r.created_at, payableFrom: r.created_at + HOLD_DAYS * DAY, paidAt: r.paid_at })),
+    referrals: refs.map((r) => ({ plan: PLAN_NAMES[r.plan] || r.plan, fee: r.fee, status: r.status, customer: r.customer, date: r.created_at, payableFrom: r.created_at + HOLD_DAYS * DAY, awaitingBalance: !!(r.balance_due && !r.balance_paid_at), paidAt: r.paid_at })),
     message: studentMessage(refLink(p.slug)),
   }, 200, cors);
 }
 
 function liveStatus(r) {
-  if (r.status === "pending" && Date.now() >= r.created_at + HOLD_DAYS * DAY) return "ready";
+  const settled = !r.balance_due || !!r.balance_paid_at; // deposit plans wait for the other 50%
+  if (r.status === "pending" && settled && Date.now() >= r.created_at + HOLD_DAYS * DAY) return "ready";
   return r.status;
 }
 
@@ -209,22 +220,26 @@ async function stripeWebhook(request, env) {
   if (!p) return new Response("ok");
 
   const listed = Number(s.amount_subtotal || s.amount_total || 0); // before discounts: identifies the plan
-  const amount = Number(s.amount_total != null ? s.amount_total : listed); // what the client actually paid
-  const plan = listed <= 19900 ? "starter" : listed <= 59900 ? "growth" : "full-system";
+  const amount = Number(s.amount_total != null ? s.amount_total : listed); // what the client actually paid today
+  const known = PRICES[listed];
+  const plan = known ? known[0] : "other";
+  const deposit = known ? known[2] : false;
+  // Full price the client pays for the plan, after any discount code (same discount share as today's payment).
+  const fullPaid = known && listed ? Math.round((known[1] * amount) / listed) : amount;
   const name = String((s.customer_details && s.customer_details.name) || "");
   const selfReferral = String((s.customer_details && s.customer_details.email) || "").toLowerCase() === String(p.email).toLowerCase();
-  const fee = p.option === "students" || selfReferral ? 0 : Math.round((amount * RATE) / 100) * 100;
+  const fee = p.option === "students" || selfReferral ? 0 : Math.round((fullPaid * RATE) / 100) * 100;
   const customer = name ? name.split(/\s+/).map((w) => w[0] + ".").join(" ").toUpperCase().slice(0, 12) : "New client";
   const email = String((s.customer_details && s.customer_details.email) || "");
-  const res = await env.DB.prepare("INSERT OR IGNORE INTO referrals (id, slug, plan, amount, fee, status, customer, customer_email, created_at) VALUES (?,?,?,?,?, 'pending', ?, ?, ?)")
-    .bind(String(s.id), slug, plan, amount, fee, customer, email, Date.now()).run();
+  const res = await env.DB.prepare("INSERT OR IGNORE INTO referrals (id, slug, plan, amount, fee, status, customer, customer_email, balance_due, created_at) VALUES (?,?,?,?,?, 'pending', ?, ?, ?, ?)")
+    .bind(String(s.id), slug, plan, amount, fee, customer, email, deposit ? 1 : 0, Date.now()).run();
   if (!res.meta || !res.meta.changes) return new Response("ok"); // duplicate delivery
 
   try {
-    await env.SEND(env, { to: env.TO_EMAIL, reply_to: env.TO_EMAIL, subject: `Partner sale: ${PLAN_NAMES[plan]} via ${p.org}`, html: shell("A partner referral just paid", `${esc(p.org)} (${esc(slug)}) referred a ${PLAN_NAMES[plan]} client.`, rows({ Partner: `${p.name}, ${p.org}`, Plan: PLAN_NAMES[plan], Paid: gbp(amount), "Partner fee": fee ? gbp(fee) : "None (passed to students)", Client: `${name} ${email}`.trim(), "Stripe session": s.id })) });
+    await env.SEND(env, { to: env.TO_EMAIL, reply_to: env.TO_EMAIL, subject: `Partner sale: ${PLAN_NAMES[plan]} via ${p.org}`, html: shell("A partner referral just paid", `${esc(p.org)} (${esc(slug)}) referred a ${PLAN_NAMES[plan]} client.`, rows({ Partner: `${p.name}, ${p.org}`, Plan: PLAN_NAMES[plan], Paid: gbp(amount) + (deposit ? " (50% deposit; mark the balance paid in partner admin when it comes in)" : ""), "Partner fee": fee ? gbp(fee) : "None (passed to students)", Check: plan === "other" ? "Amount not in the price table in partners.js. Check the plan and fee by hand." : "", Client: `${name} ${email}`.trim(), "Stripe session": s.id })) });
   } catch (e) { console.error("sale owner email failed", e && e.message); }
   try {
-    await env.SEND(env, { to: p.email, reply_to: env.TO_EMAIL, subject: "New sign-up through your partner link", html: shell("Alhamdulillah, a new sign-up", `Someone signed up for a ${PLAN_NAMES[plan]} website through your link.${fee ? ` Your fee of ${gbp(fee)} becomes payable after their ${HOLD_DAYS}-day revision period.` : " Thank you for passing your fee on to your students."}`, button(`${SITE}/partner-dashboard`, "See my dashboard")) });
+    await env.SEND(env, { to: p.email, reply_to: env.TO_EMAIL, subject: "New sign-up through your partner link", html: shell("Alhamdulillah, a new sign-up", `Someone signed up for a ${PLAN_NAMES[plan]} website through your link.${fee ? ` Your fee of ${gbp(fee)} becomes payable once they have paid in full and their ${HOLD_DAYS}-day revision period has passed.` : " Thank you for passing your fee on to your students."}`, button(`${SITE}/partner-dashboard`, "See my dashboard")) });
   } catch (e) { console.error("sale partner email failed", e && e.message); }
   return new Response("ok");
 }
@@ -256,7 +271,11 @@ async function admin(request, env, cors) {
 async function adminUpdate(request, env, cors) {
   if (!isAdmin(request, env)) return json({ ok: false, error: "Not allowed." }, 401, cors);
   const { id, status } = await readJson(request);
-  if (!["paid", "void", "pending"].includes(status) || !id) return json({ ok: false, error: "Bad request." }, 400, cors);
+  if (!["paid", "void", "pending", "balance"].includes(status) || !id) return json({ ok: false, error: "Bad request." }, 400, cors);
+  if (status === "balance") {
+    await env.DB.prepare("UPDATE referrals SET balance_paid_at = ? WHERE id = ? AND balance_due = 1").bind(Date.now(), String(id)).run();
+    return json({ ok: true }, 200, cors);
+  }
   await env.DB.prepare("UPDATE referrals SET status = ?, paid_at = ? WHERE id = ?").bind(status, status === "paid" ? Date.now() : null, String(id)).run();
   return json({ ok: true }, 200, cors);
 }

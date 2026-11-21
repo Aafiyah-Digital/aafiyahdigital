@@ -300,7 +300,7 @@
         var label = { pending: 'Pending', ready: 'Ready to pay', paid: 'Paid', void: 'Cancelled' };
         d.referrals.forEach(function (r) {
           var tr = document.createElement('tr');
-          var st = r.status === 'pending' ? 'Pending until ' + fmt(r.payableFrom) : r.status === 'paid' && r.paidAt ? 'Paid ' + fmt(r.paidAt) : label[r.status] || r.status;
+          var st = r.status === 'pending' && r.awaitingBalance ? 'Pending until they pay in full' : r.status === 'pending' ? 'Pending until ' + fmt(r.payableFrom) : r.status === 'paid' && r.paidAt ? 'Paid ' + fmt(r.paidAt) : label[r.status] || r.status;
           [fmt(r.date), r.customer, r.plan, r.fee ? gbp(r.fee) : '—'].forEach(function (v) { var td = document.createElement('td'); td.textContent = v; tr.appendChild(td); });
           var td = document.createElement('td'), pill = document.createElement('span'); pill.className = 'pd-pill pd-' + r.status; pill.textContent = st; td.appendChild(pill); tr.appendChild(td);
           rows.appendChild(tr);

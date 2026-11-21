@@ -1,12 +1,12 @@
 # Aafiyah Digital: master roadmap
 
-Written 21 November 2026. This is the one page that ties everything together: the main website, the partner programme, Stripe, the clinic dashboard, hijama.bio (comment-to-DM) and WhatsApp. Each part has its own detailed plan, linked below. Work on each part in **its own chat, opened in its own repo**.
+Written 21 November 2026. This is the one page that ties everything together: the main website, the partner programme, Stripe, the clinic dashboard, hijama.bio (comment-to-DM) and WhatsApp. Each part has its own detailed plan in [plans/](plans/). **Every plan lives in this repo**; code lives in each part's own repo. Work on each part in **its own chat, opened in its own repo**, and point that chat at its plan here.
 
 | Part | Repo | Detailed plan |
 |---|---|---|
 | Main site, partner programme, sales Stripe links | `~/Repositories/aafiyahdigital` (this repo: site, and `api/` for api.aafiyahdigital.com) | This file, section 2 |
-| Clinic dashboard (Full System) | `~/Repositories/aafiyah-clinic-dashboard` | `PLAN.md` there |
-| hijama.bio: biolink, comment-to-DM, Meta App Review | `~/Repositories/aafiyah-platform/hijama-frontend` and `aafiyah-backend` | `NEXT-STEPS.md` there |
+| Clinic dashboard (Full System) | `~/Repositories/aafiyah-clinic-dashboard` | [plans/clinic-dashboard.md](plans/clinic-dashboard.md) |
+| hijama.bio: biolink, comment-to-DM, Meta App Review | `~/Repositories/aafiyah-platform/hijama-frontend` and `aafiyah-backend` | [plans/hijama-bio.md](plans/hijama-bio.md) |
 | Client sites | `~/Repositories/aafiyah-clients` | `docs/onboarding.md` there |
 
 ---
@@ -42,7 +42,7 @@ Growth and Full System are paid as a **50% deposit** through Stripe (£112 and �
 - works out the plan from the amount paid. Both deposits are under £199, so **both would be logged as Starter**. This must be fixed.
 - pays 15% of **what Stripe took**, so a partner would only get 15% of the deposit.
 
-**Recommended:** identify the plan from the Stripe Payment Link it came through, and set the fee as 15% of the **full plan price**. The fee becomes payable once the client has paid in full and the 14-day revision period has passed. Claude makes this change in `api/src/partners.js` once you agree.
+**Decided 21 November 2026 and built:** the webhook identifies the plan from the Payment Link amount (a price table, `PRICES`, at the top of `api/src/partners.js`), and the fee is 15% of the **full plan price**. For Growth and Full System the fee waits until you click **Balance paid** in `/partner-admin`, and then the 14-day revision period. Starter becomes payable 14 days after payment. An amount not in the table is logged as "Unknown amount (check)" and flagged in your email. **Whenever you make new Payment Links (clients 6 to 10, full price), update `PRICES` to match.**
 
 ### 2b. Set up the database (you run these, in `~/Repositories/aafiyahdigital/api`)
 
@@ -89,7 +89,8 @@ npx wrangler d1 execute aafiyah-partners --remote --file=schema.sql
 
 ### 2f. Running it each month
 
-- At the start of each month, open `/partner-admin`, pay every fee marked **ready** (by UK bank transfer, PayPal or Wise, as each partner chose), then mark it paid.
+- When a Growth or Full System client pays the balance, click **Balance paid** on their row in `/partner-admin`.
+- At the start of each month, open `/partner-admin`, pay every fee marked **owed** (by UK bank transfer, PayPal or Wise, as each partner chose), then mark it paid.
 - If a client gets a refund, mark that referral **void** before paying.
 - When launch pricing ends: swap the Payment Links (6–10 links, then full price), regenerate the partner banners (they say "£74 limited time"), and turn on the student discount with `prefilled_promo_code`.
 
@@ -110,20 +111,20 @@ npx wrangler d1 execute aafiyah-partners --remote --file=schema.sql
 
 ## 4. Clinic dashboard (Full System)
 
-Full plan: `~/Repositories/aafiyah-clinic-dashboard/PLAN.md`. Summary:
+Full plan: [plans/clinic-dashboard.md](plans/clinic-dashboard.md). Summary:
 
 1. **Version 1 (email only, no Meta).** Cloudflare Workers + D1, magic-link login, bookings from client website forms, AWS SES emails (confirmation, 24-hour reminder, aftercare, check-in, review request), payments by link and "mark paid", Sunnah-day calendar. This is what is sold as "Clinic dashboard in early access".
-2. **Proof:** dummy clinic + dummy one-page site + Stripe test card + SES sandbox. Tick the checklist in `PLAN.md`.
+2. **Proof:** dummy clinic + dummy one-page site + Stripe test card + SES sandbox. Tick the checklist in the dashboard plan.
 3. **First real client** on it. Update the Offers page only if something changed.
 4. **Version 2:** Connect Stripe (Stripe Connect), Connect WhatsApp (section 6), bookings from hijama.bio.
 
-**AWS SES** is set up once for `aafiyahdigital.com`, in eu-west-2 (London), with a send-only IAM user. Steps are in `PLAN.md`.
+**AWS SES** is set up once for `aafiyahdigital.com`, in eu-west-2 (London), with a send-only IAM user. Steps are in the dashboard plan.
 
 ---
 
 ## 5. hijama.bio: comment-to-DM and Meta App Review
 
-Full plan: `~/Repositories/aafiyah-platform/hijama-frontend/NEXT-STEPS.md`. Summary:
+Full plan: [plans/hijama-bio.md](plans/hijama-bio.md). Summary:
 
 1. **Back up** the uncommitted Meta connect work and export the Supabase schema.
 2. **Check the connections** before changing code (Supabase paused? AWS login, page token, webhook settings, SES).
@@ -180,7 +181,7 @@ This is sold as "WhatsApp quick replies & away messages set up". Do it for Aafiy
 
 | # | What | Where | Who |
 |---|---|---|---|
-| 1 | Decide the deposit/fee rule (2a), Claude fixes the webhook | `aafiyahdigital/api` | You decide, Claude codes |
+| 1 | ~~Decide the deposit/fee rule (2a), fix the webhook~~ Done | `aafiyahdigital/api` | Done |
 | 2 | Partner DB, Stripe webhook, secrets, test, go live (2b–2e) | `aafiyahdigital/api` | You run, Claude guides |
 | 3 | Professional WhatsApp for Aafiyah and Zaytoon (7) | Phone | You |
 | 4 | hijama.bio steps 0–2: back up, check connections, security fixes | `hijama-frontend` chat | Claude, with your OK per step |

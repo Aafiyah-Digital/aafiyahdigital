@@ -30,6 +30,8 @@ CREATE TABLE IF NOT EXISTS referrals (
   fee INTEGER NOT NULL,              -- pence
   status TEXT NOT NULL DEFAULT 'pending', -- 'pending' | 'paid' | 'void' ('ready' is computed)
   customer TEXT, customer_email TEXT,
+  balance_due INTEGER NOT NULL DEFAULT 0,  -- 1 = paid a 50% deposit; fee waits until the balance is paid
+  balance_paid_at INTEGER,                 -- set from /partner-admin when the other 50% comes in
   created_at INTEGER NOT NULL,
   paid_at INTEGER
 );
