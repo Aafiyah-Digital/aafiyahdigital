@@ -737,3 +737,7 @@ dialog.book[open] { animation: bk-in .28s cubic-bezier(.2,.8,.2,1); }
 .demobar .seg a:hover { color: var(--fg); }
 .demobar .seg a[aria-current] { color: #fff; background: color-mix(in srgb, var(--primary) 25%, transparent); box-shadow: inset 0 -2px 0 var(--gold); }
 @media (max-width: 860px) { .demobar .wrap { flex-wrap: wrap; } .demobar .seg { order: 3; width: 100%; overflow-x: auto; scrollbar-width: none; } }
+
+/* sharp card: no arch top, so drop the arch-era top gap */
+.t-bold .sw { padding-top: 2.4rem; }
+.t-bold .sw-top { padding-top: 0; }

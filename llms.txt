@@ -16,13 +16,13 @@ Hijama therapists and clinics run by sisters and brothers (female and male pract
 - WhatsApp booking forms: branded forms that open WhatsApp with the client's name, treatment, Sunnah day, time and health notes already written
 - Branded booking websites with Sunnah-day booking (17th, 19th and 21st of the Hijri month), calculated from the Hijri calendar
 - Deposits and payments by card, Apple Pay, Google Pay and PayPal, with automatic confirmation and reminder emails
-- Clinic dashboard: bookings, clients, payments and WhatsApp and email automations in one place
+- Clinic dashboard: bookings, clients and payments in one place, with automatic email reminders, aftercare and review requests
 - Google Business Profile setup with a "Book online" button linked to the booking page
 - SEO and AI-search readiness: technical SEO, local SEO and schema, kept up to date
 - Private, ethical business email (Proton Mail, Tuta, Infomaniak)
 - Custom builds on the client's own private server (VPS or VPC) using open-source platforms
 - A free branded biolink with every website
-- Coming soon: Instagram and Facebook comment-to-DM automation
+- Coming soon: fully automatic WhatsApp messages, and Instagram and Facebook comment-to-DM automation
 
 ## Plans and launch pricing (GBP)
 
