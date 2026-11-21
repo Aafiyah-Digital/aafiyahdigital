@@ -4402,3 +4402,4 @@ a.gm-btn, a.gm-row { text-decoration: none; cursor: pointer; box-sizing: border-
 .cdm-foot .card.early.wl .wl-form .btn { flex: 0 0 auto; width: auto; padding-inline: 1.4rem; white-space: nowrap; box-shadow: none; }
 .cdm-foot .card.early.wl .wl-form .btn:hover { box-shadow: 0 6px 18px -8px rgba(255,20,147,.6); }
 @media (max-width: 1100px) { .cdm-foot .card.early.wl .wl-form { flex-wrap: wrap; } .cdm-foot .card.early.wl .wl-form .btn { flex: 1 1 100%; } }
+.cdm-foot .card.early.wl .wl-form:has(.wl-msg:not([hidden])) { flex-wrap: wrap; }
