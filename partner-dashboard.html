@@ -76,6 +76,21 @@
     .pd-empty { color: rgba(255,255,255,.6); padding: 1.2rem 0 .3rem; }
     .pd-foot { display: grid; gap: .6rem; margin-top: 1.4rem; color: rgba(255,255,255,.66); font-size: .9rem; max-width: 46rem; }
     .pd-foot b { color: #fff; margin-right: .3rem; }
+    .pd-banners { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 1.1rem; }
+    .pd-banners figure { margin: 0; display: grid; gap: .6rem; align-content: start; padding: .9rem; border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.02); }
+    .pd-banners img { width: 100%; height: 9rem; object-fit: contain; background: #050405; }
+    .pd-banners figcaption { font-size: .88rem; font-weight: 600; color: #fff; }
+    .pd-banners small { display: block; font-weight: 400; color: rgba(255,255,255,.5); font-size: .78rem; }
+    .pd-banners .btn { justify-self: start; }
+    .pd-caps { display: grid; gap: .8rem; margin-top: 1.2rem; }
+    .pd-cap { padding: 1rem 1.1rem; border-left: 2px solid #ff1493; background: rgba(255,20,147,.05); }
+    .pd-cap b { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: #ff6ab8; }
+    .pd-cap p { margin: .4rem 0 .5rem; color: rgba(255,255,255,.82); font-size: .92rem; }
+    .pd-cap .text-link { background: none; border: 0; cursor: pointer; font: inherit; font-size: .85rem; padding: 0; }
+    .pd-payform { margin-top: 1rem; max-width: 34rem; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    @media (max-width: 900px) { .pd-banners { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 520px) { .pd-banners { grid-template-columns: 1fr; } }
     @media (max-width: 1000px) { .pd-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pd-hot { grid-column: 1 / -1; } }
   </style>
 </head>
@@ -213,8 +228,34 @@
           <p class="pd-empty" id="pd-empty" hidden>No sign-ups yet. Share your link with your next class or in your student group, and they'll appear here as soon as someone pays.</p>
         </div>
 
+        <div class="card pd-table" id="pd-kit">
+          <div class="pd-th"><h3>Banners and captions</h3><p class="pd-muted">Download a banner, post it, and put your link with it. Always mark it as an ad or affiliate link.</p></div>
+          <div class="pd-banners">
+            <figure><img src="/partner-kit/square-1080x1080.png" alt="Square banner" loading="lazy"><figcaption>Instagram / Facebook post<small>1080 × 1080</small></figcaption><a class="btn btn-outline btn-sm" href="/partner-kit/square-1080x1080.png" download>Download</a></figure>
+            <figure><img src="/partner-kit/story-1080x1920.png" alt="Story banner" loading="lazy"><figcaption>Story / Reel cover<small>1080 × 1920 · add a link sticker</small></figcaption><a class="btn btn-outline btn-sm" href="/partner-kit/story-1080x1920.png" download>Download</a></figure>
+            <figure><img src="/partner-kit/social-1200x628.png" alt="Link preview banner" loading="lazy"><figcaption>Facebook, LinkedIn, blog header<small>1200 × 628</small></figcaption><a class="btn btn-outline btn-sm" href="/partner-kit/social-1200x628.png" download>Download</a></figure>
+            <figure><img src="/partner-kit/mpu-300x250.png" alt="300 by 250 banner" loading="lazy"><figcaption>Blog sidebar<small>300 × 250</small></figcaption><button type="button" class="btn btn-outline btn-sm" data-html="mpu-300x250.png|300|250">Copy HTML</button></figure>
+            <figure><img src="/partner-kit/leaderboard-728x90.png" alt="728 by 90 banner" loading="lazy"><figcaption>Blog header or footer<small>728 × 90</small></figcaption><button type="button" class="btn btn-outline btn-sm" data-html="leaderboard-728x90.png|728|90">Copy HTML</button></figure>
+            <figure><img src="/partner-kit/skyscraper-160x600.png" alt="160 by 600 banner" loading="lazy" class="pd-sky"><figcaption>Blog sidebar, tall<small>160 × 600</small></figcaption><button type="button" class="btn btn-outline btn-sm" data-html="skyscraper-160x600.png|160|600">Copy HTML</button></figure>
+          </div>
+          <div class="pd-caps" id="pd-caps"></div>
+        </div>
+
+        <div class="card pd-table" id="pd-pay">
+          <div class="pd-th"><h3>How you'd like to be paid</h3><p class="pd-muted">We pay ready fees at the start of each month. Bank details are never collected here; we'll message you for them before your first bank payout.</p></div>
+          <form id="pd-payform" class="pd-payform" novalidate>
+            <fieldset class="mw-plan"><legend class="sr-only">Payout method</legend>
+              <label><input type="radio" name="pm" value="UK bank transfer"><span>UK bank transfer</span></label>
+              <label><input type="radio" name="pm" value="PayPal"><span>PayPal</span></label>
+              <label><input type="radio" name="pm" value="Wise"><span>Wise</span></label>
+            </fieldset>
+            <div class="mw-fields" style="grid-template-columns:1fr;margin:.9rem 0" id="pd-pc-wrap" hidden><label for="pd-pc"><span id="pd-pc-l">PayPal email</span><input id="pd-pc" type="email" autocomplete="email"></label></div>
+            <div class="pd-actions"><button type="submit" class="btn btn-primary btn-sm">Save</button><span class="pd-muted" id="pd-paymsg" aria-live="polite"></span></div>
+          </form>
+        </div>
+
         <div class="pd-foot">
-          <p><b>Payouts</b> We pay ready fees by bank transfer at the start of each month. Before your first payout we'll message you for your bank details. We never ask for them by email or on this page.</p>
+          <p><b>Rules</b> Say you earn a fee whenever you share your link, for example #ad or "affiliate link". Don't make health claims about Hijama on our behalf, and don't promise launch prices, which may have ended.</p>
           <p><b>Questions?</b> <a href="#wa" data-wa>Message us on WhatsApp</a>.</p>
         </div>
       </div>
@@ -231,7 +272,14 @@
   var fmt = function (t) { return new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); };
   var store = { get: function () { try { return localStorage.getItem(KEY); } catch (e) { return null; } }, set: function (v) { try { localStorage.setItem(KEY, v); } catch (e) {} }, del: function () { try { localStorage.removeItem(KEY); } catch (e) {} } };
   function view(name) { ['pd-login', 'pd-loading', 'pd-app'].forEach(function (v) { $(v).hidden = v !== name; }); }
-  var msg = '';
+  var msg = '', link = '';
+  function payUI(m) { $('pd-pc-wrap').hidden = !m || m === 'UK bank transfer'; $('pd-pc-l').textContent = m + ' email'; }
+  document.addEventListener('change', function (e) { if (e.target.name === 'pm') payUI(e.target.value); });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-html]'); if (!b) return;
+    var a = b.getAttribute('data-html').split('|');
+    copy(b, '<a href="' + link + '" rel="sponsored noopener" target="_blank"><img src="https://aafiyahdigital.com/partner-kit/' + a[0] + '" width="' + a[1] + '" height="' + a[2] + '" alt="Websites for Hijama therapists, with Sunnah-day booking"></a>', 'HTML copied');
+  });
 
   function load(session) {
     view('pd-loading');
@@ -258,6 +306,22 @@
           rows.appendChild(tr);
         });
         $('pd-empty').hidden = d.referrals.length > 0;
+        link = p.link;
+        var caps = [
+          ['Instagram / Facebook', "If you run a Hijama practice, this is worth a look. Aafiyah Digital builds websites with Sunnah-day booking and WhatsApp booking, made by a Hijama therapist. Demos and prices: " + p.link + " #ad"],
+          ['Short post', "Websites for Hijama therapists, with Sunnah-day booking built in. See the demos: " + p.link + " (affiliate link)"],
+          ['Blog / newsletter', "If you offer Hijama and still take bookings through DMs, Aafiyah Digital builds websites that show your next Sunnah days and send bookings straight to WhatsApp. You can click around their live demos here: " + p.link + ". This is an affiliate link, so I earn a small fee if you sign up."]
+        ];
+        var box = $('pd-caps'); box.textContent = '';
+        caps.forEach(function (c) {
+          var w = document.createElement('div'); w.className = 'pd-cap';
+          var h = document.createElement('b'); h.textContent = c[0];
+          var t = document.createElement('p'); t.textContent = c[1];
+          var b = document.createElement('button'); b.type = 'button'; b.className = 'text-link'; b.textContent = 'Copy caption';
+          b.addEventListener('click', function () { copy(b, c[1], 'Copied'); });
+          w.appendChild(h); w.appendChild(t); w.appendChild(b); box.appendChild(w);
+        });
+        if (p.payout) { var r = document.querySelector('input[name="pm"][value="' + p.payout + '"]'); if (r) r.checked = true; payUI(p.payout); $('pd-pc').value = p.payoutContact || ''; $('pd-paymsg').textContent = 'Saved: ' + p.payout + (p.payoutContact ? ' (' + p.payoutContact + ')' : ''); }
         view('pd-app');
       })
       .catch(function () { view('pd-login'); $('pd-err').textContent = 'We could not reach the server. Please try again.'; $('pd-err').hidden = false; });
@@ -282,6 +346,15 @@
     fetch(API + '/partners/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: em }) })
       .then(function () { $('pd-form').hidden = true; $('pd-sent').hidden = false; })
       .catch(function () { $('pd-go').disabled = false; $('pd-err').textContent = 'We could not reach the server. Please try again.'; $('pd-err').hidden = false; });
+  });
+  $('pd-payform').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var m = (document.querySelector('input[name="pm"]:checked') || {}).value;
+    if (!m) { $('pd-paymsg').textContent = 'Choose a payout method.'; return; }
+    fetch(API + '/partners/payout', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + store.get() }, body: JSON.stringify({ method: m, contact: $('pd-pc').value.trim() }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { $('pd-paymsg').textContent = d.ok ? 'Saved.' : (d.error || 'Could not save. Try again.'); })
+      .catch(function () { $('pd-paymsg').textContent = 'Could not reach the server.'; });
   });
   $('pd-out').addEventListener('click', function () { store.del(); location.reload(); });
   function copy(btn, text, done) {

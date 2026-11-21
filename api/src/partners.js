@@ -26,9 +26,11 @@ export async function handlePartners(request, env, url, cors) {
   if (m === "POST" && p === "/partners/session") return session(request, env, cors);
   if (m === "GET" && p === "/partners/me") return me(request, env, cors);
   if (m === "POST" && p === "/partners/click") return click(request, env, cors);
+  if (m === "POST" && p === "/partners/payout") return payout(request, env, cors);
   if (m === "POST" && p === "/stripe/webhook") return stripeWebhook(request, env);
   if (m === "GET" && p === "/partners/admin") return admin(request, env, cors);
   if (m === "POST" && p === "/partners/admin/update") return adminUpdate(request, env, cors);
+  if (m === "POST" && p === "/partners/admin/partner") return adminPartner(request, env, cors);
   return null;
 }
 
@@ -40,43 +42,62 @@ async function signup(request, env, cors) {
     name: clean(f.get("name"), 120), org: clean(f.get("org"), 160), email: clean(f.get("email"), 200).toLowerCase(),
     type: clean(f.get("type"), 80), students: clean(f.get("students"), 40), site: clean(f.get("site"), 200),
     option: clean(f.get("option"), 40) === "students" ? "students" : "commission",
+    kind: clean(f.get("kind"), 20) === "creator" ? "creator" : "trainer",
+    audience: clean(f.get("audience"), 300),
+    terms: clean(f.get("terms"), 10) === "yes",
   };
   if (!d.name || !d.org) return json({ ok: false, error: "Add your name and your academy or business." }, 400, cors);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) return json({ ok: false, error: "Please add a valid email so we can send your dashboard login." }, 400, cors);
+  if (d.kind === "creator" && !d.audience) return json({ ok: false, error: "Tell us where you post, so we can review your application." }, 400, cors);
+  if (!d.terms) return json({ ok: false, error: "Please accept the partner terms to continue." }, 400, cors);
 
-  const existing = await env.DB.prepare("SELECT slug FROM partners WHERE email = ?").bind(d.email).first();
+  const existing = await env.DB.prepare("SELECT slug, status FROM partners WHERE email = ?").bind(d.email).first();
   if (existing) {
+    if (existing.status === "pending") return json({ ok: true, pending: true, existing: true }, 200, cors);
+    if (existing.status !== "active") return json({ ok: false, error: "This email can't join the programme right now. Message us on WhatsApp if you think that's a mistake." }, 400, cors);
     await sendLoginLink(env, d.email);
     return json({ ok: true, existing: true, slug: existing.slug, link: refLink(existing.slug) }, 200, cors);
   }
 
   const slug = await uniqueSlug(env, d.org || d.name);
   const id = randomId();
-  await env.DB.prepare("INSERT INTO partners (id, slug, name, org, email, type, students, site, option, status, created_at) VALUES (?,?,?,?,?,?,?,?,?, 'active', ?)")
-    .bind(id, slug, d.name, d.org, d.email, d.type, d.students, d.site, d.option, Date.now()).run();
+  const status = d.kind === "creator" ? "pending" : "active";
+  await env.DB.prepare("INSERT INTO partners (id, slug, name, org, email, type, students, site, option, kind, audience, status, terms_at, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
+    .bind(id, slug, d.name, d.org, d.email, d.type, d.students, d.site, d.option, d.kind, d.audience, status, Date.now(), Date.now()).run();
 
   const link = refLink(slug);
-  const loginUrl = await createLoginLink(env, id);
-  const first = esc(d.name.split(" ")[0]);
+  if (status === "active") {
+    await sendWelcome(env, { id, slug, name: d.name, email: d.email, option: d.option });
+  } else {
+    try {
+      await env.SEND(env, { to: d.email, reply_to: env.TO_EMAIL, subject: "We've got your partner application", html: shell("Application received", `JazakAllah khair ${esc(d.name.split(" ")[0])}. We review every creator application by hand, usually within two working days. Once you're approved, we'll email your partner link, your banner kit and a login for your dashboard.`) });
+    } catch (e) { console.error("creator ack failed", e && e.message); }
+  }
   try {
     await env.SEND(env, {
-      to: d.email, reply_to: env.TO_EMAIL, subject: "Your Aafiyah Digital partner link",
-      html: shell("Welcome to the partner programme", `JazakAllah khair ${first}. Your link is live. Share it with your students, and every sign-up through it is logged to you.`,
-        `${box("Your partner link", `<a href="${esc(link)}" style="color:#ffd6ea;word-break:break-all">${esc(link)}</a>`)}
-         ${box("What you earn", d.option === "students" ? "You chose to pass your fee on: your students get 20% off when launch pricing ends." : "15% of what each student pays, paid monthly. At launch prices that's about £11 for Starter, £34 for Growth and £56 for Full System, rising to £30, £90 and £150 at full price.")}
-         ${box("Message to forward to students", esc(studentMessage(link)).replace(/\n/g, "<br>"))}
-         ${button(loginUrl, "Open my partner dashboard")}
-         <p style="margin:14px 0 0;color:#a1a1aa;font:13px/1.5 Arial,sans-serif">This login button works once, for 30 minutes. You can request a new one any time at ${SITE}/partner-dashboard</p>`),
-    });
-  } catch (e) { console.error("partner welcome failed", e && e.message); }
-  try {
-    await env.SEND(env, {
-      to: env.TO_EMAIL, reply_to: d.email, subject: `New partner: ${d.org} (${slug})`,
-      html: shell("New partner sign-up", `${esc(d.name)} from ${esc(d.org)} joined the partner programme.`,
-        rows({ Name: d.name, "Academy / business": d.org, Email: d.email, Type: d.type, "Students a year": d.students, "Website / Instagram": d.site, Option: d.option === "students" ? "Give it to students (20% off)" : "Earn commission", Link: link })),
+      to: env.TO_EMAIL, reply_to: d.email, subject: status === "pending" ? `Creator to approve: ${d.org} (${slug})` : `New partner: ${d.org} (${slug})`,
+      html: shell(status === "pending" ? "A creator wants to join" : "New partner sign-up", status === "pending" ? `${esc(d.name)} applied as a creator. Approve or reject them in your partner admin: ${SITE}/partner-admin` : `${esc(d.name)} from ${esc(d.org)} joined the partner programme.`,
+        rows({ Type: d.kind === "creator" ? "Creator" : "Trainer / business", Name: d.name, "Academy / business / brand": d.org, Email: d.email, "What they do": d.type, "Where they post": d.audience, "Students a year": d.students, "Website / Instagram": d.site, Option: d.option === "students" ? "Give it to students (20% off)" : "Earn commission", Link: link })),
     });
   } catch (e) { console.error("partner owner email failed", e && e.message); }
-  return json({ ok: true, slug, link }, 200, cors);
+  return status === "pending" ? json({ ok: true, pending: true }, 200, cors) : json({ ok: true, slug, link }, 200, cors);
+}
+
+async function sendWelcome(env, p) {
+  const link = refLink(p.slug);
+  const loginUrl = await createLoginLink(env, p.id);
+  try {
+    await env.SEND(env, {
+      to: p.email, reply_to: env.TO_EMAIL, subject: "Your Aafiyah Digital partner link",
+      html: shell("Welcome to the partner programme", `JazakAllah khair ${esc(String(p.name).split(" ")[0])}. Your link is live. Share it, and every sign-up through it is logged to you.`,
+        `${box("Your partner link", `<a href="${esc(link)}" style="color:#ffd6ea;word-break:break-all">${esc(link)}</a>`)}
+         ${box("What you earn", p.option === "students" ? "You chose to pass your fee on: your students get 20% off when launch pricing ends." : "15% of what each person pays, paid monthly. At launch prices that's about £11 for Starter, £34 for Growth and £56 for Full System, rising to £30, £90 and £150 at full price.")}
+         ${box("Message you can share", esc(studentMessage(link)).replace(/\n/g, "<br>"))}
+         ${box("Two rules", "Say you earn a fee when you share your link (for example #ad or \"affiliate link\"). Don't make health claims about Hijama on our behalf, such as saying it cures illness.")}
+         ${button(loginUrl, "Open my partner dashboard")}
+         <p style="margin:14px 0 0;color:#a1a1aa;font:13px/1.5 Arial,sans-serif">Your dashboard has banners, captions and your stats. This login button works once, for 30 minutes. You can request a new one any time at ${SITE}/partner-dashboard</p>`),
+    });
+  } catch (e) { console.error("partner welcome failed", e && e.message); }
 }
 
 async function uniqueSlug(env, base) {
@@ -148,7 +169,7 @@ async function me(request, env, cors) {
   const sum = (s) => refs.filter((r) => r.status === s).reduce((a, r) => a + r.fee, 0);
   return json({
     ok: true,
-    partner: { name: p.name, org: p.org, email: p.email, slug: p.slug, option: p.option, link: refLink(p.slug), since: p.created_at },
+    partner: { name: p.name, org: p.org, email: p.email, slug: p.slug, option: p.option, kind: p.kind, payout: p.payout, payoutContact: p.payout_contact, link: refLink(p.slug), since: p.created_at },
     stats: { clicks30: clicks30.n, clicksAll: clicksAll.n, signups: refs.filter((r) => r.status !== "void").length, pending: sum("pending"), ready: sum("ready"), paid: sum("paid") },
     referrals: refs.map((r) => ({ plan: PLAN_NAMES[r.plan] || r.plan, fee: r.fee, status: r.status, customer: r.customer, date: r.created_at, payableFrom: r.created_at + HOLD_DAYS * DAY, paidAt: r.paid_at })),
     message: studentMessage(refLink(p.slug)),
@@ -184,7 +205,7 @@ async function stripeWebhook(request, env) {
   const s = evt.data && evt.data.object;
   const slug = String((s && s.client_reference_id) || "").toLowerCase();
   if (!/^[a-z0-9-]{1,40}$/.test(slug)) return new Response("ok");
-  const p = await env.DB.prepare("SELECT * FROM partners WHERE slug = ?").bind(slug).first();
+  const p = await env.DB.prepare("SELECT * FROM partners WHERE slug = ? AND status IN ('active', 'paused')").bind(slug).first();
   if (!p) return new Response("ok");
 
   const listed = Number(s.amount_subtotal || s.amount_total || 0); // before discounts: identifies the plan
@@ -227,7 +248,7 @@ function isAdmin(request, env) {
 
 async function admin(request, env, cors) {
   if (!isAdmin(request, env)) return json({ ok: false, error: "Not allowed." }, 401, cors);
-  const partners = (await env.DB.prepare("SELECT p.slug, p.name, p.org, p.email, p.type, p.students, p.site, p.option, p.status, p.created_at, (SELECT COALESCE(SUM(count),0) FROM clicks c WHERE c.slug = p.slug) AS clicks FROM partners p ORDER BY p.created_at DESC").all()).results || [];
+  const partners = (await env.DB.prepare("SELECT p.slug, p.name, p.org, p.email, p.type, p.students, p.site, p.option, p.kind, p.audience, p.payout, p.payout_contact, p.status, p.created_at, (SELECT COALESCE(SUM(count),0) FROM clicks c WHERE c.slug = p.slug) AS clicks FROM partners p ORDER BY p.created_at DESC").all()).results || [];
   const refs = ((await env.DB.prepare("SELECT * FROM referrals ORDER BY created_at DESC LIMIT 500").all()).results || []).map((r) => ({ ...r, status: liveStatus(r), planName: PLAN_NAMES[r.plan] || r.plan }));
   return json({ ok: true, partners, referrals: refs }, 200, { ...cors, "cache-control": "no-store" });
 }
@@ -240,10 +261,36 @@ async function adminUpdate(request, env, cors) {
   return json({ ok: true }, 200, cors);
 }
 
+async function payout(request, env, cors) {
+  const p = await authPartner(request, env);
+  if (!p) return json({ ok: false, error: "Please log in again." }, 401, cors);
+  const { method, contact } = await readJson(request);
+  const m = ["UK bank transfer", "PayPal", "Wise"].includes(method) ? method : null;
+  if (!m) return json({ ok: false, error: "Choose how you'd like to be paid." }, 400, cors);
+  const c = clean(contact, 200).toLowerCase();
+  if (m !== "UK bank transfer" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c)) return json({ ok: false, error: `Add the email address for your ${m} account.` }, 400, cors);
+  await env.DB.prepare("UPDATE partners SET payout = ?, payout_contact = ? WHERE id = ?").bind(m, m === "UK bank transfer" ? null : c, p.id).run();
+  return json({ ok: true }, 200, cors);
+}
+
+async function adminPartner(request, env, cors) {
+  if (!isAdmin(request, env)) return json({ ok: false, error: "Not allowed." }, 401, cors);
+  const { slug, status } = await readJson(request);
+  if (!["active", "paused", "rejected"].includes(status)) return json({ ok: false, error: "Bad request." }, 400, cors);
+  const p = await env.DB.prepare("SELECT * FROM partners WHERE slug = ?").bind(String(slug || "")).first();
+  if (!p) return json({ ok: false, error: "Partner not found." }, 404, cors);
+  await env.DB.prepare("UPDATE partners SET status = ? WHERE id = ?").bind(status, p.id).run();
+  if (status === "active" && p.status === "pending") await sendWelcome(env, p);
+  if (status === "rejected" && p.status === "pending") {
+    try { await env.SEND(env, { to: p.email, reply_to: env.TO_EMAIL, subject: "Your partner application", html: shell("Thank you for applying", `JazakAllah khair ${esc(String(p.name).split(" ")[0])}. We're not able to add you to the partner programme right now. If anything changes we'll be in touch, in sha Allah.`) }); } catch (e) { console.error("reject email failed", e && e.message); }
+  }
+  return json({ ok: true }, 200, cors);
+}
+
 /* ---------- helpers ---------- */
 function refLink(slug) { return `${SITE}/?ref=${slug}`; }
 function studentMessage(link) {
-  return `Assalamu alaikum! If you're setting up your Hijama practice, Aafiyah Digital builds websites with Sunnah-day booking, WhatsApp booking and Google set-up, made for Hijama therapists.\n\nUse my link to see demos and prices:\n${link}\n\n(I earn a small fee if you sign up through my link.)`;
+  return `Assalamu alaikum! If you're running or starting a Hijama practice, Aafiyah Digital builds websites with Sunnah-day booking, WhatsApp booking and Google set-up, made for Hijama therapists.\n\nUse my link to see demos and prices:\n${link}\n\n(I earn a small fee if you sign up through my link.)`;
 }
 function gbp(p) { return "£" + (p / 100).toFixed(p % 100 ? 2 : 0); }
 async function readJson(request) { try { return await request.json(); } catch { return {}; } }

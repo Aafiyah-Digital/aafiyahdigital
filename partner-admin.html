@@ -193,9 +193,14 @@
           <div class="card pd-stat"><span>Paid out</span><b id="a-paid">£0</b><em>All time</em></div>
         </div>
 
+        <div class="card pd-table" id="ad-pend-card" hidden>
+          <div class="pd-th"><h3>Creators waiting for approval</h3><p class="pd-muted">Check their account before approving. Approving emails them their link, banner kit and dashboard login.</p></div>
+          <div class="pd-scroll"><table><thead><tr><th>Applied</th><th>Creator</th><th>Where they post</th><th>Website / Instagram</th><th></th></tr></thead><tbody id="ad-pend"></tbody></table></div>
+        </div>
+
         <div class="card pd-table">
           <div class="pd-th"><h3>Payouts due</h3><p class="pd-muted">Fees that have cleared the 14-day hold, grouped by partner. Pay by bank transfer, then mark them paid.</p></div>
-          <div class="pd-scroll"><table><thead><tr><th>Partner</th><th>Email</th><th>Sales</th><th>Owed</th><th></th></tr></thead><tbody id="ad-due"></tbody></table></div>
+          <div class="pd-scroll"><table><thead><tr><th>Partner</th><th>Pay by</th><th>Sales</th><th>Owed</th><th></th></tr></thead><tbody id="ad-due"></tbody></table></div>
           <p class="pd-empty" id="ad-due-empty" hidden>Nothing owed right now.</p>
         </div>
 
@@ -207,7 +212,7 @@
 
         <div class="card pd-table">
           <div class="pd-th"><h3>Partners</h3></div>
-          <div class="pd-scroll"><table><thead><tr><th>Joined</th><th>Partner</th><th>Type</th><th>Students/yr</th><th>Option</th><th>Visits</th><th>Link</th></tr></thead><tbody id="ad-partners"></tbody></table></div>
+          <div class="pd-scroll"><table><thead><tr><th>Joined</th><th>Partner</th><th>Type</th><th>Option</th><th>Visits</th><th>Link</th><th>Status</th></tr></thead><tbody id="ad-partners"></tbody></table></div>
           <p class="pd-empty" id="ad-partners-empty" hidden>No partners yet.</p>
         </div>
       </div>
@@ -232,6 +237,9 @@
     })).then(load);
   }
 
+  function setStatus(slug, status) {
+    return fetch(API + '/partners/admin/partner', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key() }, body: JSON.stringify({ slug: slug, status: status }) }).then(load);
+  }
   function load() {
     fetch(API + '/partners/admin', { headers: { Authorization: 'Bearer ' + key() } })
       .then(function (r) { return r.json(); })
@@ -240,7 +248,7 @@
         $('ad-login').hidden = true; $('ad-app').hidden = false;
         var byslug = {}; d.partners.forEach(function (p) { byslug[p.slug] = p; });
         var refs = d.referrals, sum = function (s) { return refs.filter(function (r) { return r.status === s; }).reduce(function (a, r) { return a + r.fee; }, 0); };
-        $('a-partners').textContent = d.partners.length;
+        $('a-partners').textContent = d.partners.filter(function (p) { return p.status === 'active'; }).length;
         $('a-clicks').textContent = d.partners.reduce(function (a, p) { return a + p.clicks; }, 0) + ' visits from links';
         var live = refs.filter(function (r) { return r.status !== 'void'; });
         $('a-sales').textContent = live.length;
@@ -251,7 +259,7 @@
         var tb = $('ad-due'); tb.textContent = '';
         Object.keys(due).forEach(function (slug) {
           var p = byslug[slug] || { name: slug, org: '', email: '' }, list = due[slug], tr = document.createElement('tr');
-          cell(tr, p.name + (p.org ? ', ' + p.org : '')); cell(tr, p.email); cell(tr, list.length); cell(tr, gbp(list.reduce(function (a, r) { return a + r.fee; }, 0)));
+          cell(tr, p.name + (p.org ? ', ' + p.org : '') + ' · ' + p.email); cell(tr, p.payout ? p.payout + (p.payout_contact ? ' · ' + p.payout_contact : '') : 'Not set yet'); cell(tr, list.length); cell(tr, gbp(list.reduce(function (a, r) { return a + r.fee; }, 0)));
           cell(tr, btn('Mark paid', 'btn-primary', function () { update(list.map(function (r) { return r.id; }), 'paid'); }));
           tb.appendChild(tr);
         });
@@ -269,10 +277,27 @@
         $('ad-refs-empty').hidden = refs.length > 0;
 
         tb = $('ad-partners'); tb.textContent = '';
-        d.partners.forEach(function (p) {
+        var pend = d.partners.filter(function (p) { return p.status === 'pending'; }), pb = $('ad-pend'); pb.textContent = '';
+        pend.forEach(function (p) {
           var tr = document.createElement('tr');
-          cell(tr, fmt(p.created_at)); cell(tr, p.name + ', ' + p.org + ' · ' + p.email + (p.site ? ' · ' + p.site : '')); cell(tr, p.type); cell(tr, p.students); cell(tr, p.option === 'students' ? 'Pass to students' : 'Commission'); cell(tr, p.clicks);
-          var c = document.createElement('code'); c.textContent = '?ref=' + p.slug; cell(tr, c); tb.appendChild(tr);
+          cell(tr, fmt(p.created_at)); cell(tr, p.name + ', ' + p.org + ' · ' + p.email); cell(tr, p.audience || ''); cell(tr, p.site || '');
+          var act = document.createElement('span'); act.className = 'pd-actions';
+          act.appendChild(btn('Approve', 'btn-primary', function () { setStatus(p.slug, 'active'); }));
+          act.appendChild(btn('Reject', 'btn-outline', function () { setStatus(p.slug, 'rejected'); }));
+          cell(tr, act); pb.appendChild(tr);
+        });
+        $('ad-pend-card').hidden = pend.length === 0;
+        tb = $('ad-partners'); tb.textContent = '';
+        d.partners.filter(function (p) { return p.status !== 'pending'; }).forEach(function (p) {
+          var tr = document.createElement('tr');
+          cell(tr, fmt(p.created_at)); cell(tr, p.name + ', ' + p.org + ' · ' + p.email + (p.audience ? ' · ' + p.audience : p.site ? ' · ' + p.site : ''));
+          cell(tr, p.kind === 'creator' ? 'Creator' : 'Trainer' + (p.students ? ' · ' + p.students + '/yr' : '')); cell(tr, p.option === 'students' ? 'Pass to students' : 'Commission'); cell(tr, p.clicks);
+          var c = document.createElement('code'); c.textContent = '?ref=' + p.slug; cell(tr, c);
+          var st = document.createElement('span'); st.className = 'pd-actions';
+          var pl = document.createElement('span'); pl.className = 'pd-pill pd-' + (p.status === 'active' ? 'paid' : 'void'); pl.textContent = p.status === 'active' ? 'Active' : p.status === 'paused' ? 'Paused' : 'Rejected'; st.appendChild(pl);
+          if (p.status === 'active') st.appendChild(btn('Pause', 'btn-outline', function () { setStatus(p.slug, 'paused'); }));
+          else st.appendChild(btn('Activate', 'btn-outline', function () { setStatus(p.slug, 'active'); }));
+          cell(tr, st); tb.appendChild(tr);
         });
         $('ad-partners-empty').hidden = d.partners.length > 0;
       })

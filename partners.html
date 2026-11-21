@@ -48,6 +48,15 @@
     .pt-form { padding: 1.75rem; }
     .pt-form .mw-fields { margin-top: 0; }
     .pt-login { margin-top: 1.5rem; color: rgba(255,255,255,.7); }
+    .pt-inline { color: #ff6ab8; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+    .pt-kinds { margin-bottom: 1.1rem; }
+    .pt-terms { display: flex !important; grid-template-columns: none; gap: .6rem !important; align-items: flex-start; font-weight: 400 !important; color: rgba(255,255,255,.75) !important; }
+    .pt-terms input { width: 1.1rem !important; height: 1.1rem; flex: none; margin-top: .15rem; accent-color: #ff1493; padding: 0 !important; }
+    .pt-terms a { color: #ff6ab8; }
+    .pt-kit { display: grid; grid-template-columns: 1.15fr .65fr; grid-template-rows: auto auto; gap: .8rem; align-items: start; }
+    .pt-kit img { width: 100%; height: auto; display: block; border: 1px solid rgba(255,255,255,.1); }
+    .pt-kit img:nth-child(2) { grid-row: span 2; }
+    .pt-kit img:nth-child(3) { grid-column: 1; }
     .pt-login a { color: #ff6ab8; font-weight: 600; }
     #pt-done h3 { font-size: 1.6rem; margin-top: .4rem; }
     .pt-link { display: flex; gap: .6rem; align-items: center; margin: 1.2rem 0 .9rem; padding: .7rem .7rem .7rem 1rem; border: 1px solid rgba(255,20,147,.45); background: rgba(255,20,147,.07); }
@@ -152,7 +161,7 @@
       <div class="hero-copy">
       <p class="label label-pink">Partner programme</p>
       <h1>Train Hijama therapists? <span class="accent">Earn when they launch.</span></h1>
-      <p class="lede">Every course you run turns out new therapists with no website, no booking system and no Google listing. Send them to us. Your students get a discount and a site built around the Sunnah days, and you earn 15% of what every one of them pays.</p>
+      <p class="lede">Every course you run turns out new therapists with no website, no booking system and no Google listing. Send them to us. Your students get a discount and a site built around the Sunnah days, and you earn 15% of what every one of them pays. Blogger or creator? <a href="#pt-creators" class="pt-inline">You can join too</a>.</p>
       <div class="actions"><a href="#pt-apply" class="btn btn-primary btn-lg">Become a partner <svg class="ico"><use href="#i-arrow"/></svg></a><a href="#pt-rates" class="text-link">See what you earn <svg class="ico"><use href="#i-arrow"/></svg></a></div>
       </div>
       <a href="#pt-apply" class="wk-art pt-art" aria-label="Become a partner">
@@ -238,6 +247,15 @@
     </div>
   </section>
 
+  <section class="section" id="pt-creators">
+    <div class="container split">
+      <div class="hs-left"><p class="label label-pink">For creators</p><h2>Bloggers and creators <span class="accent">welcome too.</span></h2><p class="hs-lede">Write about Islamic wellness, Prophetic medicine or Muslim small business? Share Aafiyah Digital with your audience and earn the same 15%. We review creator applications by hand, usually within two working days.</p>
+        <ul class="hs-ticks"><li>Ready-made banners in six sizes</li><li>Captions and text links to copy</li><li>Paid by UK bank transfer, PayPal or Wise</li></ul>
+        <div class="actions" style="margin-top:1.5rem"><a href="#pt-apply" class="btn btn-primary" data-pt-kind="creator">Apply as a creator <svg class="ico"><use href="#i-arrow"/></svg></a></div></div>
+      <div class="pt-kit" aria-label="Examples from the banner kit"><img src="/partner-kit/square-1080x1080.png" alt="Square banner: Websites for Hijama therapists, with Sunnah-day booking" width="1080" height="1080" loading="lazy"><img src="/partner-kit/story-1080x1920.png" alt="Story banner" width="1080" height="1920" loading="lazy"><img src="/partner-kit/leaderboard-728x90.png" alt="Blog banner, 728 by 90" width="728" height="90" loading="lazy"></div>
+    </div>
+  </section>
+
   <section class="section" id="pt-rates">
     <div class="container">
       <div class="sec-split">
@@ -284,13 +302,15 @@
   </section>
 
   <section class="section">
-    <div class="container faq-wrap pt-faq">
+    <div class="container faq-wrap pt-faq" id="pt-faq">
       <div class="fq-side"><div class="section-head"><p class="label label-pink">Partner FAQ</p><h2>The <span class="accent">fine print.</span></h2><p class="fq-lede">Kept simple and written down, so everyone knows where they stand.</p></div></div>
       <div class="fq-col"><div class="faq">
         <details open><summary>When do I get paid? <svg class="ico"><use href="#i-plus"/></svg></summary><p>Monthly, by bank transfer. A fee is paid once your student's payment has cleared and their 14-day revision period has passed.</p></details>
         <details><summary>How do you know a student came from me? <svg class="ico"><use href="#i-plus"/></svg></summary><p>Your link is remembered for 90 days and passed through to checkout, so when a student pays it's logged to you automatically and shows in your dashboard. If a student forgets to use it, they can tell us your name before their site goes live.</p></details>
         <details><summary>Do I have to tell students I earn a fee? <svg class="ico"><use href="#i-plus"/></svg></summary><p>Yes, please. A short line like "I earn a small fee if you sign up through my link" keeps it honest and builds trust. It's already in the message we give you.</p></details>
         <details><summary>Can I refer myself or my own business? <svg class="ico"><use href="#i-plus"/></svg></summary><p>No. The programme is for students and practitioners you recommend. If you want a site yourself, ask us and we'll look after you directly.</p></details>
+        <details><summary>What can't I say when I share it? <svg class="ico"><use href="#i-plus"/></svg></summary><p>Please don't make health claims about Hijama on our behalf, such as saying it cures illness, and don't promise prices or launch places that may have ended. Always say you earn a fee, for example with #ad or "affiliate link". UK advertising rules require this.</p></details>
+        <details><summary>How do creators get paid? <svg class="ico"><use href="#i-plus"/></svg></summary><p>Choose UK bank transfer, PayPal or Wise in your dashboard. We pay ready fees at the start of each month. We never ask for bank details on the website; we'll message you for them before your first bank payout.</p></details>
         <details><summary>Is there a contract? <svg class="ico"><use href="#i-plus"/></svg></summary><p>A one-page partner agreement that covers the fees, payment timing and disclosure. Either side can end it with 30 days' notice, and earned fees are always paid.</p></details>
         <details><summary>What if a student isn't happy? <svg class="ico"><use href="#i-plus"/></svg></summary><p>They get unlimited revisions during the build and 14 days after their first preview. If a student is refunded, no fee is due on that sign-up.</p></details>
       </div></div>
@@ -308,23 +328,34 @@
       </div>
       <div class="card pt-form">
       <form id="pt-form" novalidate>
+        <fieldset class="mw-plan pt-kinds"><legend>I'm a…</legend>
+          <label><input type="radio" name="kind" value="trainer" checked><span>Trainer, academy or business</span></label>
+          <label><input type="radio" name="kind" value="creator"><span>Blogger or creator</span></label>
+        </fieldset>
         <div class="mw-fields">
           <label for="pt-name">Your name<input id="pt-name" name="name" type="text" autocomplete="name" placeholder="Ustadh Yusuf"></label>
-          <label for="pt-org">Academy or business<input id="pt-org" name="org" type="text" autocomplete="organization" placeholder="Sunnah Hijama Academy"></label>
+          <label for="pt-org"><span data-kind-text data-trainer="Academy or business" data-creator="Brand or channel name">Academy or business</span><input id="pt-org" name="org" type="text" autocomplete="organization" placeholder="Sunnah Hijama Academy"></label>
           <label for="pt-email" class="full">Email <small>(for your dashboard login)</small><input id="pt-email" name="email" type="email" autocomplete="email" placeholder="you@youracademy.co.uk"></label>
-          <label for="pt-type">What do you do?<select id="pt-type" name="type"><option>Hijama trainer or academy</option><option>Cupping or supply seller</option><option>Islamic wellness educator</option><option>Something else</option></select></label>
-          <label for="pt-n">Students or customers a year<select id="pt-n" name="students"><option>Under 20</option><option>20 to 50</option><option>50 to 100</option><option>Over 100</option></select></label>
+          <label for="pt-type" data-for="trainer">What do you do?<select id="pt-type" name="type"><option>Hijama trainer or academy</option><option>Cupping or supply seller</option><option>Islamic wellness educator</option><option>Something else</option></select></label>
+          <label for="pt-aud" class="full" data-for="creator" hidden>Where do you post, and roughly how many followers?<input id="pt-aud" name="audience" type="text" placeholder="e.g. Instagram @sunnahwellness, 12k · blog sunnahwellness.co.uk"></label>
+          <label for="pt-n" data-for="trainer">Students or customers a year<select id="pt-n" name="students"><option>Under 20</option><option>20 to 50</option><option>50 to 100</option><option>Over 100</option></select></label>
           <label for="pt-site" class="full">Website or Instagram <small>(optional)</small><input id="pt-site" name="site" type="text" placeholder="@youracademy"></label>
           <fieldset class="full mw-plan"><legend>Which option?</legend>
             <label><input type="radio" name="option" value="commission" checked><span>Earn commission</span></label>
             <label><input type="radio" name="option" value="students"><span>Give it to students</span></label>
           </fieldset>
+          <label class="full pt-terms"><input type="checkbox" name="terms" value="yes"><span>I'll say I earn a fee when I share my link (for example #ad), and I won't make health claims about Hijama on Aafiyah Digital's behalf. <a href="#pt-faq">Partner terms</a></span></label>
           <div class="sq-hp" aria-hidden="true"><label>Leave this empty<input name="sq_trap" type="text" tabindex="-1" autocomplete="new-password" data-lpignore="true" data-1p-ignore></label></div>
         </div>
-        <p class="mw-err" id="pt-err" hidden>Add your name, your academy or business, and your email.</p>
+        <p class="mw-err" id="pt-err" hidden></p>
         <button type="submit" class="btn btn-primary btn-block btn-lg" id="pt-go"><svg class="ico"><use href="#i-key"/></svg><span>Get my partner link</span></button>
-        <p class="mw-fine">Free to join. By signing up you agree to tell students you earn a fee.</p>
+        <p class="mw-fine">Free to join. Creators are reviewed by hand, usually within two working days.</p>
       </form>
+      <div id="pt-pending" hidden>
+        <p class="mw-k">Application received</p>
+        <h3>JazakAllah khair, we'll review it soon.</h3>
+        <p class="pt-done-p">We review every creator by hand, usually within two working days. Once you're approved, we'll email your partner link, your banner kit and a login for your dashboard.</p>
+      </div>
       <div id="pt-done" hidden>
         <p class="mw-k">You're in</p>
         <h3 id="pt-done-h">Your partner link is ready.</h3>
@@ -352,16 +383,27 @@
     b.addEventListener('click', function () { var v = b.getAttribute('data-pt-pick') === 'Give it to students' ? 'students' : 'commission'; var r = f.querySelector('input[name="option"][value="' + v + '"]'); if (r) r.checked = true; });
   });
   var err = document.getElementById('pt-err'), go = document.getElementById('pt-go');
-  function fail(msg) { err.textContent = msg; err.hidden = false; go.disabled = false; go.querySelector('span').textContent = 'Get my partner link'; }
+  function setKind(k) {
+    f.querySelectorAll('[data-for]').forEach(function (el) { el.hidden = el.getAttribute('data-for') !== k; });
+    f.querySelectorAll('[data-kind-text]').forEach(function (el) { el.textContent = el.getAttribute('data-' + k); });
+    var r = f.querySelector('input[name="kind"][value="' + k + '"]'); if (r) r.checked = true;
+    go.querySelector('span').textContent = k === 'creator' ? 'Apply as a creator' : 'Get my partner link';
+  }
+  f.addEventListener('change', function (e) { if (e.target.name === 'kind') setKind(e.target.value); });
+  document.querySelectorAll('[data-pt-kind]').forEach(function (b) { b.addEventListener('click', function () { setKind(b.getAttribute('data-pt-kind')); }); });
+  function fail(msg) { err.textContent = msg; err.hidden = false; go.disabled = false; var k = (f.querySelector('input[name="kind"]:checked') || {}).value; go.querySelector('span').textContent = k === 'creator' ? 'Apply as a creator' : 'Get my partner link'; }
   f.addEventListener('submit', function (e) {
     e.preventDefault();
     var fd = new FormData(f);
-    if (!String(fd.get('name')).trim() || !String(fd.get('org')).trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(fd.get('email')).trim())) { fail('Add your name, your academy or business, and your email.'); return; }
+    if (!String(fd.get('name')).trim() || !String(fd.get('org')).trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(fd.get('email')).trim())) { fail('Add your name, your academy, business or brand, and your email.'); return; }
+    if (fd.get('kind') === 'creator' && !String(fd.get('audience') || '').trim()) { fail('Tell us where you post, so we can review your application.'); return; }
+    if (fd.get('terms') !== 'yes') { fail('Please tick the box to accept the partner terms.'); return; }
     err.hidden = true; go.disabled = true; go.querySelector('span').textContent = 'Creating your link…';
     fetch('https://api.aafiyahdigital.com/partners/signup', { method: 'POST', body: fd })
       .then(function (r) { return r.json(); })
       .then(function (d) {
         if (!d.ok) { fail(d.error || 'Something went wrong. Please try again.'); return; }
+        if (d.pending) { f.hidden = true; document.getElementById('pt-pending').hidden = false; return; }
         if (!d.link) { fail('Something went wrong. Please try again.'); return; }
         document.getElementById('pt-link').textContent = d.link;
         if (d.existing) { document.getElementById('pt-done-h').textContent = 'You already have a partner link.'; document.getElementById('pt-done-p').textContent = "Here it is again. We've emailed you a fresh login link for your dashboard."; }
