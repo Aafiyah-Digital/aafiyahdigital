@@ -3209,6 +3209,8 @@ body:not(.is-demo) .btn:focus-visible { outline: 2px solid #ffd6ea; outline-offs
 .xm-l h3 { font-size: 1.2rem; color: #fff; }
 .xm-l p { font-size: .92rem; color: rgba(255,255,255,.6); }
 .xm-note { justify-self: start; margin-top: .3rem; padding-left: .6rem; border-left: 2px solid var(--primary); font-size: .8rem; font-weight: 600; color: var(--primary-soft); }
+.xm-note { margin-top: .5rem; padding-left: .7rem; border-left-width: 3px; font-size: 1rem; }
+.xm-note b { font-size: 1.2rem; font-weight: 700; color: #fff; }
 .xm-dots { align-self: end; height: 1px; margin-bottom: .75rem; background-image: linear-gradient(90deg, rgba(255,20,147,.55) 50%, transparent 0); background-size: 7px 1px; }
 .xm-p { display: grid; justify-items: end; line-height: 1; }
 .xm-p small { font-size: .68rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.45); margin-bottom: .35rem; }
