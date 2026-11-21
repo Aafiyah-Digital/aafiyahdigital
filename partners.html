@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Poppins:wght@600;700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" /><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Poppins:wght@600;700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" media="print" onload="this.media=\'all\'" /><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Poppins:wght@600;700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" /></noscript>
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Amiri&amp;text=%EF%B7%BA&amp;display=swap" /><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&amp;text=%EF%B7%BA&amp;display=swap" media="print" onload="this.media=\'all\'" /><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&amp;text=%EF%B7%BA&amp;display=swap" /></noscript>
-  <link rel="stylesheet" href="/site.css?v=2026-11-21e" />
+  <link rel="stylesheet" href="/site.css?v=2026-11-21g" />
   <script>
     window.AAFIYAH_TRACKING = {
       ga4MeasurementId: "G-G6K5R3SBF4",
@@ -37,8 +37,6 @@
   <script src="/tracking.js" defer></script>
   <style>
     .pt-art svg { width: 100%; height: auto; }
-    .pt-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .pt-who .ab-ic { margin-bottom: .9rem; }
     .pt-xm .xm-p b { color: var(--pink, #ff1493); }
     .pt-choice { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 2.5rem; max-width: 56rem; margin-inline: auto; }
     .pt-ic { width: 1.4rem; height: 1.4rem; color: #ff6ab8; }
@@ -53,17 +51,20 @@
     .pt-terms { display: flex !important; grid-template-columns: none; gap: .6rem !important; align-items: flex-start; font-weight: 400 !important; color: rgba(255,255,255,.75) !important; }
     .pt-terms input { width: 1.1rem !important; height: 1.1rem; flex: none; margin-top: .15rem; accent-color: #ff1493; padding: 0 !important; }
     .pt-terms a { color: #ff6ab8; }
-    .pt-kit { display: grid; grid-template-columns: 1.15fr .65fr; grid-template-rows: auto auto; gap: .8rem; align-items: start; }
-    .pt-kit img { width: 100%; height: auto; display: block; border: 1px solid rgba(255,255,255,.1); }
-    .pt-kit img:nth-child(2) { grid-row: span 2; }
-    .pt-kit img:nth-child(3) { grid-column: 1; }
+    /* Square + social stack on the left matches the story's height on the right; leaderboard runs underneath */
+    .pt-kit { display: grid; grid-template-columns: 1.167fr 1fr; gap: .8rem; align-items: start; }
+    .pt-kit img { width: 100%; height: auto; display: block; border: 1px solid rgba(255,255,255,.1); box-shadow: 0 24px 50px -30px rgba(255,20,147,.5); }
+    .pt-kit img:nth-child(1) { grid-column: 1; grid-row: 1; }
+    .pt-kit img:nth-child(2) { grid-column: 2; grid-row: 1 / span 2; height: 100%; object-fit: cover; }
+    .pt-kit img:nth-child(3) { grid-column: 1; grid-row: 2; }
+    .pt-kit img:nth-child(4) { grid-column: 1 / -1; grid-row: 3; }
     .pt-login a { color: #ff6ab8; font-weight: 600; }
     #pt-done h3 { font-size: 1.6rem; margin-top: .4rem; }
     .pt-link { display: flex; gap: .6rem; align-items: center; margin: 1.2rem 0 .9rem; padding: .7rem .7rem .7rem 1rem; border: 1px solid rgba(255,20,147,.45); background: rgba(255,20,147,.07); }
     .pt-link code { flex: 1; min-width: 0; overflow-wrap: anywhere; font: 600 .95rem ui-monospace, Menlo, monospace; color: #fff; }
     .pt-done-p { color: rgba(255,255,255,.7); }
     .pt-done-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin-top: 1.3rem; }
-    @media (max-width: 900px) { .pt-steps, .pt-choice, .pt-apply { grid-template-columns: 1fr; } }
+    @media (max-width: 900px) { .pt-choice, .pt-apply { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -228,31 +229,31 @@
   <section class="section hw-steps">
     <div class="container">
       <div class="section-head"><p class="label label-pink">How it works</p><h2>Three steps. <span class="accent">No admin for you.</span></h2><p class="fw-lede">You recommend us once. We handle everything after that, from the first message to the live site.</p></div>
-      <div class="ab-pr hw-grid pt-steps">
-        <div><span class="ab-n">Step 01</span><span class="ab-ic"><svg class="ico"><use href="#i-key"/></svg></span><h3>Get your link</h3><p>Sign up below and your personal link appears straight away. We email it to you with a ready-made message for students and a login for your partner dashboard.</p></div>
-        <div><span class="ab-n">Step 02</span><span class="ab-ic"><svg class="ico"><use href="#i-send"/></svg></span><h3>Share it with students</h3><p>Mention it on graduation day, add the QR card to certificate packs, or forward the WhatsApp message to your student group.</p></div>
-        <div><span class="ab-n">Step 03</span><span class="ab-ic"><svg class="ico"><use href="#i-card"/></svg></span><h3>Track it and get paid</h3><p>When a student pays through your link, it's logged to you automatically. Your dashboard shows visits, sign-ups and what you're owed, and we pay by bank transfer every month.</p></div>
-      </div>
+      <ol class="pt-steps">
+        <li><span class="pt-num" aria-hidden="true">01</span><span class="ab-ic"><svg class="ico"><use href="#i-key"/></svg></span><p class="pt-k">Step one</p><h3>Get your link</h3><p>Sign up below and your personal link appears straight away. We email it to you with a ready-made message for students and a login for your partner dashboard.</p><ul class="pt-tags"><li>Free</li><li>Instant</li></ul></li>
+        <li><span class="pt-num" aria-hidden="true">02</span><span class="ab-ic"><svg class="ico"><use href="#i-send"/></svg></span><p class="pt-k">Step two</p><h3>Share it with students</h3><p>Mention it on graduation day, add the QR card to certificate packs, or forward the WhatsApp message to your student group.</p><ul class="pt-tags"><li>QR card</li><li>WhatsApp text</li><li>Banners</li></ul></li>
+        <li><span class="pt-num" aria-hidden="true">03</span><span class="ab-ic"><svg class="ico"><use href="#i-card"/></svg></span><p class="pt-k">Step three</p><h3>Track it and get paid</h3><p>Every student who pays through your link is logged to you automatically. Your dashboard shows visits, sign-ups and what you're owed, and we pay you monthly.</p><ul class="pt-tags"><li>15% of every sign-up</li><li>Bank, PayPal or Wise</li></ul></li>
+      </ol>
     </div>
   </section>
 
   <section class="section">
     <div class="container">
       <div class="section-head"><p class="label">Who it's for</p><h2>For anyone new Hijama therapists <span class="accent">already trust.</span></h2></div>
-      <div class="promise-row pt-who">
-        <div><span class="ab-ic"><svg class="ico"><use href="#i-target"/></svg></span><h3>Hijama trainers and academies</h3><p>Your graduates need a way to take bookings the week they qualify. A website with Sunnah-day booking helps them start strong, and reflects well on your course.</p></div>
-        <div><span class="ab-ic"><svg class="ico"><use href="#i-tag"/></svg></span><h3>Cupping and supply sellers</h3><p>You already reach practitioners with every order. Add our card to your parcels or your checkout page and earn on every site.</p></div>
-        <div><span class="ab-ic"><svg class="ico"><use href="#i-heart"/></svg></span><h3>Islamic wellness educators</h3><p>Ruqyah, Prophetic medicine and wellness course runners whose students go on to practise and need to be found on Google.</p></div>
-      </div>
+      <ul class="pt-steps pt-who">
+        <li><span class="ab-ic"><svg class="ico"><use href="#i-target"/></svg></span><p class="pt-k">Trainers</p><h3>Hijama trainers and academies</h3><p>Your graduates need a way to take bookings the week they qualify. A website with Sunnah-day booking helps them start strong, and reflects well on your course.</p><ul class="pt-tags"><li>Graduation day</li><li>Certificate packs</li></ul></li>
+        <li><span class="ab-ic"><svg class="ico"><use href="#i-tag"/></svg></span><p class="pt-k">Sellers</p><h3>Cupping and supply sellers</h3><p>You already reach practitioners with every order. Add our card to your parcels or your checkout page and earn on every site.</p><ul class="pt-tags"><li>Parcel inserts</li><li>Checkout page</li></ul></li>
+        <li><span class="ab-ic"><svg class="ico"><use href="#i-heart"/></svg></span><p class="pt-k">Educators</p><h3>Islamic wellness educators</h3><p>Ruqyah, Prophetic medicine and wellness course runners whose students go on to practise and need to be found on Google.</p><ul class="pt-tags"><li>Course pages</li><li>Student groups</li></ul></li>
+      </ul>
     </div>
   </section>
 
   <section class="section" id="pt-creators">
     <div class="container split">
       <div class="hs-left"><p class="label label-pink">For creators</p><h2>Bloggers and creators <span class="accent">welcome too.</span></h2><p class="hs-lede">Write about Islamic wellness, Prophetic medicine or Muslim small business? Share Aafiyah Digital with your audience and earn the same 15%. We review creator applications by hand, usually within two working days.</p>
-        <ul class="hs-ticks"><li>Ready-made banners in six sizes</li><li>Captions and text links to copy</li><li>Paid by UK bank transfer, PayPal or Wise</li></ul>
+        <ul class="hs-ticks"><li>Ready-made banners in six sizes</li><li>Captions and text links to copy</li><li>Paid by Stripe, PayPal or Wise</li></ul>
         <div class="actions" style="margin-top:1.5rem"><a href="#pt-apply" class="btn btn-primary" data-pt-kind="creator">Apply as a creator <svg class="ico"><use href="#i-arrow"/></svg></a></div></div>
-      <div class="pt-kit" aria-label="Examples from the banner kit"><img src="/partner-kit/square-1080x1080.png" alt="Square banner: Websites for Hijama therapists, with Sunnah-day booking" width="1080" height="1080" loading="lazy"><img src="/partner-kit/story-1080x1920.png" alt="Story banner" width="1080" height="1920" loading="lazy"><img src="/partner-kit/leaderboard-728x90.png" alt="Blog banner, 728 by 90" width="728" height="90" loading="lazy"></div>
+      <div class="pt-kit" aria-label="Examples from the banner kit"><img src="/partner-kit/square-1080x1080.png" alt="Square banner: Websites for Hijama therapists, with Sunnah-day booking" width="1080" height="1080" loading="lazy"><img src="/partner-kit/story-1080x1920.png" alt="Story banner" width="1080" height="1920" loading="lazy"><img src="/partner-kit/social-1200x628.png" alt="Social banner, 1200 by 628" width="1200" height="628" loading="lazy"><img src="/partner-kit/leaderboard-728x90.png" alt="Blog banner, 728 by 90" width="728" height="90" loading="lazy"></div>
     </div>
   </section>
 
@@ -274,7 +275,7 @@
           <span class="ibadge" aria-hidden="true"><svg class="ico"><use href="#i-card"/></svg></span><h3>Earn commission</h3><p class="tier-sub">The standard partner option</p>
           <div class="price"><span class="from">Of every sign-up</span><span class="amt">15%</span></div>
           <p class="desc">You earn 15% of what every student pays through your link. When launch pricing ends, your students also get 10% off.</p>
-          <ul class="checklist"><li><svg class="ico"><use href="#i-check"/></svg>Paid monthly by bank transfer</li><li><svg class="ico"><use href="#i-check"/></svg>Monthly statement of sign-ups</li><li><svg class="ico"><use href="#i-check"/></svg>Students save 10%</li></ul>
+          <ul class="checklist"><li><svg class="ico"><use href="#i-check"/></svg>Paid monthly by Stripe, PayPal or Wise</li><li><svg class="ico"><use href="#i-check"/></svg>Monthly statement of sign-ups</li><li><svg class="ico"><use href="#i-check"/></svg>Students save 10%</li></ul>
           <a href="#pt-apply" class="btn btn-primary btn-block" data-pt-pick="Earn commission">Choose this</a>
         </div>
         <div class="tier featured">
@@ -291,7 +292,7 @@
   <section class="section">
     <div class="container split">
       <div class="hs-left"><p class="label label-pink">Partner pack</p><h2>Everything you need <span class="accent">to share it.</span></h2><p class="hs-lede">As soon as you sign up, you get a ready-made pack with your link built in. Use what suits your course.</p>
-        <ul class="hs-ticks"><li>Every pack carries your own link</li><li>Branded to match your academy</li><li>Updated free whenever prices change</li></ul></div>
+        <ul class="hs-ticks"><li>Every pack carries your own link</li><li>Banners in six sizes, ready to post</li><li>Updated free whenever prices change</li></ul></div>
       <div class="card table">
         <div class="tr"><div><b>WhatsApp message</b><span>A short message to forward to your student group, with your link and code.</span></div><span class="tp"><svg class="ico pt-ic"><use href="#i-wa"/></svg></span></div>
         <div class="tr"><div><b>QR card</b><span>A printable card for certificate packs and graduation day.</span></div><span class="tp"><svg class="ico pt-ic"><use href="#i-tag"/></svg></span></div>
@@ -305,12 +306,12 @@
     <div class="container faq-wrap pt-faq" id="pt-faq">
       <div class="fq-side"><div class="section-head"><p class="label label-pink">Partner FAQ</p><h2>The <span class="accent">fine print.</span></h2><p class="fq-lede">Kept simple and written down, so everyone knows where they stand.</p></div></div>
       <div class="fq-col"><div class="faq">
-        <details open><summary>When do I get paid? <svg class="ico"><use href="#i-plus"/></svg></summary><p>Monthly, by bank transfer. A fee is paid once your student has paid in full and their 14-day revision period has passed. Growth and Full System are paid half upfront and half on approval, and your fee is worked out on the full price.</p></details>
+        <details open><summary>When do I get paid? <svg class="ico"><use href="#i-plus"/></svg></summary><p>Monthly, by Stripe, PayPal or Wise. A fee is paid once your student has paid in full and their 14-day revision period has passed. Growth and Full System are paid half upfront and half on approval, and your fee is worked out on the full price.</p></details>
         <details><summary>How do you know a student came from me? <svg class="ico"><use href="#i-plus"/></svg></summary><p>Your link is remembered for 90 days and passed through to checkout, so when a student pays it's logged to you automatically and shows in your dashboard. If a student forgets to use it, they can tell us your name before their site goes live.</p></details>
         <details><summary>Do I have to tell students I earn a fee? <svg class="ico"><use href="#i-plus"/></svg></summary><p>Yes, please. A short line like "I earn a small fee if you sign up through my link" keeps it honest and builds trust. It's already in the message we give you.</p></details>
         <details><summary>Can I refer myself or my own business? <svg class="ico"><use href="#i-plus"/></svg></summary><p>No. The programme is for students and practitioners you recommend. If you want a site yourself, ask us and we'll look after you directly.</p></details>
         <details><summary>What can't I say when I share it? <svg class="ico"><use href="#i-plus"/></svg></summary><p>Please don't make health claims about Hijama on our behalf, such as saying it cures illness, and don't promise prices or launch places that may have ended. Always say you earn a fee, for example with #ad or "affiliate link". UK advertising rules require this.</p></details>
-        <details><summary>How do creators get paid? <svg class="ico"><use href="#i-plus"/></svg></summary><p>Choose UK bank transfer, PayPal or Wise in your dashboard. We pay ready fees at the start of each month. We never ask for bank details on the website; we'll message you for them before your first bank payout.</p></details>
+        <details><summary>How do creators get paid? <svg class="ico"><use href="#i-plus"/></svg></summary><p>Choose Stripe, PayPal or Wise in your dashboard. We pay ready fees at the start of each month. We never ask for bank details on the website; we'll message you for them before your first bank payout.</p></details>
         <details><summary>Is there a contract? <svg class="ico"><use href="#i-plus"/></svg></summary><p>A one-page partner agreement that covers the fees, payment timing and disclosure. Either side can end it with 30 days' notice, and earned fees are always paid.</p></details>
         <details><summary>What if a student isn't happy? <svg class="ico"><use href="#i-plus"/></svg></summary><p>They get unlimited revisions during the build and 14 days after their first preview. If a student is refunded, no fee is due on that sign-up.</p></details>
       </div></div>

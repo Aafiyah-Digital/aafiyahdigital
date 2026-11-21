@@ -1,13 +1,13 @@
 # Aafiyah Digital: master roadmap
 
-Written 21 November 2026. This is the one page that ties everything together: the main website, the partner programme, Stripe, the clinic dashboard, hijama.bio (comment-to-DM) and WhatsApp. Each part has its own detailed plan in [plans/](plans/). **Every plan lives in this repo**; code lives in each part's own repo. Work on each part in **its own chat, opened in its own repo**, and point that chat at its plan here.
+Written 21 November 2026. This is the one page that ties everything together: the main website, the partner programme, Stripe, the clinic dashboard, hijama.bio (comment-to-DM) and WhatsApp. Each part has its own detailed plan in [plans/](plans/). Business details, prices, the client tracker and onboarding are in [business/](business/). **Every plan lives in this repo**; code lives in each part's own repo. Work on each part in **its own chat, opened in its own repo**, and point that chat at its plan here.
 
 | Part | Repo | Detailed plan |
 |---|---|---|
 | Main site, partner programme, sales Stripe links | `~/Repositories/aafiyahdigital` (this repo: site, and `api/` for api.aafiyahdigital.com) | This file, section 2 |
 | Clinic dashboard (Full System) | `~/Repositories/aafiyah-clinic-dashboard` | [plans/clinic-dashboard.md](plans/clinic-dashboard.md) |
 | hijama.bio: biolink, comment-to-DM, Meta App Review | `~/Repositories/aafiyah-platform/hijama-frontend` and `aafiyah-backend` | [plans/hijama-bio.md](plans/hijama-bio.md) |
-| Client sites | `~/Repositories/aafiyah-clients` | `docs/onboarding.md` there |
+| Client sites | `~/Repositories/aafiyah-clients` | [business/onboarding.md](business/onboarding.md), tracker [business/CLIENTS.md](business/CLIENTS.md) |
 
 ---
 
@@ -90,7 +90,7 @@ npx wrangler d1 execute aafiyah-partners --remote --file=schema.sql
 ### 2f. Running it each month
 
 - When a Growth or Full System client pays the balance, click **Balance paid** on their row in `/partner-admin`.
-- At the start of each month, open `/partner-admin`, pay every fee marked **owed** (by UK bank transfer, PayPal or Wise, as each partner chose), then mark it paid.
+- At the start of each month, open `/partner-admin`, pay every fee marked **owed** (by Stripe, PayPal or Wise, as each partner chose), then mark it paid.
 - If a client gets a refund, mark that referral **void** before paying.
 - When launch pricing ends: swap the Payment Links (6–10 links, then full price), regenerate the partner banners (they say "£74 limited time"), and turn on the student discount with `prefilled_promo_code`.
 
@@ -103,7 +103,7 @@ npx wrangler d1 execute aafiyah-partners --remote --file=schema.sql
 | Selling plans: Starter in full, Growth and Full System deposits | Aafiyah's | **Live.** Payment Links limited to 5 payments each |
 | Balances (other 50%) for Growth and Full System | Aafiyah's | Send a Stripe **invoice** when the client approves the site |
 | Partner tracking | Aafiyah's (webhook) | Section 2 |
-| Partner payouts | Not Stripe | Paid by hand. Bank details never collected or stored |
+| Partner payouts | Aafiyah's (Stripe option), or PayPal / Wise | Partner picks Stripe, PayPal or Wise. **Stripe payouts need Stripe Connect (Express)**: you invite the partner by email, Stripe collects and keeps their bank details, and you send each fee as a transfer. Stripe charges a small fee per connected account and payout; check Connect pricing. Until it's set up, pay Stripe-choosing partners by hand. We never collect or store bank details |
 | Hosting and care plans (monthly) | Aafiyah's | To do: a **subscription** Payment Link per care plan, before the first client's free hosting year ends |
 | Clinic deposits (dashboard) | **Each clinic's own** | Version 1: clinic pastes its own Payment Link, plus "mark paid" by hand. Version 2: **Stripe Connect (Standard)**, so a clinic clicks "Connect Stripe" and paid deposits update the dashboard automatically |
 

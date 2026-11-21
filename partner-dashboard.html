@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Poppins:wght@600;700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" /><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Poppins:wght@600;700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" media="print" onload="this.media=\'all\'" /><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Poppins:wght@600;700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" /></noscript>
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Amiri&amp;text=%EF%B7%BA&amp;display=swap" /><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&amp;text=%EF%B7%BA&amp;display=swap" media="print" onload="this.media=\'all\'" /><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&amp;text=%EF%B7%BA&amp;display=swap" /></noscript>
-  <link rel="stylesheet" href="/site.css?v=2026-11-21e" />
+  <link rel="stylesheet" href="/site.css?v=2026-11-21g" />
   <script>
     window.AAFIYAH_TRACKING = {
       ga4MeasurementId: "G-G6K5R3SBF4",
@@ -242,10 +242,10 @@
         </div>
 
         <div class="card pd-table" id="pd-pay">
-          <div class="pd-th"><h3>How you'd like to be paid</h3><p class="pd-muted">We pay ready fees at the start of each month. Bank details are never collected here; we'll message you for them before your first bank payout.</p></div>
+          <div class="pd-th"><h3>How you'd like to be paid</h3><p class="pd-muted">We pay ready fees at the start of each month. Bank details are never collected here. For Stripe, we email you a secure Stripe link to set up payouts, and Stripe keeps your bank details.</p></div>
           <form id="pd-payform" class="pd-payform" novalidate>
             <fieldset class="mw-plan"><legend class="sr-only">Payout method</legend>
-              <label><input type="radio" name="pm" value="UK bank transfer"><span>UK bank transfer</span></label>
+              <label><input type="radio" name="pm" value="Stripe"><span>Stripe</span></label>
               <label><input type="radio" name="pm" value="PayPal"><span>PayPal</span></label>
               <label><input type="radio" name="pm" value="Wise"><span>Wise</span></label>
             </fieldset>
@@ -273,7 +273,7 @@
   var store = { get: function () { try { return localStorage.getItem(KEY); } catch (e) { return null; } }, set: function (v) { try { localStorage.setItem(KEY, v); } catch (e) {} }, del: function () { try { localStorage.removeItem(KEY); } catch (e) {} } };
   function view(name) { ['pd-login', 'pd-loading', 'pd-app'].forEach(function (v) { $(v).hidden = v !== name; }); }
   var msg = '', link = '';
-  function payUI(m) { $('pd-pc-wrap').hidden = !m || m === 'UK bank transfer'; $('pd-pc-l').textContent = m + ' email'; }
+  function payUI(m) { $('pd-pc-wrap').hidden = !m; $('pd-pc-l').textContent = m + ' email'; }
   document.addEventListener('change', function (e) { if (e.target.name === 'pm') payUI(e.target.value); });
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-html]'); if (!b) return;
