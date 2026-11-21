@@ -4393,3 +4393,7 @@ a.gm-btn, a.gm-row { text-decoration: none; cursor: pointer; box-sizing: border-
 .hm-bro a, .of-bro { color: #3fe0a8; font-weight: 600; text-decoration: underline; text-decoration-color: rgba(63,224,168,.45); text-underline-offset: 3px; }
 .hm-bro-dot { width: .55rem; height: .55rem; flex: none; background: #0fc28b; box-shadow: 0 0 0 3px rgba(15,194,139,.2); }
 .of-bro-band { margin: 2rem 0 2.5rem; }
+/* Waitlist card: beat .cdm-foot .card.early flex so copy sits left, form fills right */
+.cdm-foot .card.early.wl { display: grid !important; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 1.25rem 2.5rem; align-items: center; }
+.cdm-foot .card.early.wl .wl-form { width: 100%; }
+@media (max-width: 960px) { .cdm-foot .card.early.wl { grid-template-columns: 1fr; text-align: left; } }
