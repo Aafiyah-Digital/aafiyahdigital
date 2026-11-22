@@ -4421,3 +4421,10 @@ a.gm-btn, a.gm-row { text-decoration: none; cursor: pointer; box-sizing: border-
 @media (prefers-reduced-motion: reduce) { .pt-steps > li { transition: none; } .pt-steps > li:hover { transform: none; } }
 .pt-who::before { display: none; }
 .pt-who { margin-top: 2.25rem; }
+
+/* ===== SunnaHealing directory perk band (gold) ===== */
+.dir-band { border-color: rgba(216,180,106,.5); background: linear-gradient(110deg, rgba(216,180,106,.14), rgba(255,20,147,.05) 55%, transparent), #0d0b0e; box-shadow: inset 0 -2px 0 #ff1493; }
+.dir-band .bro-k { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; color: #e9c77f; }
+.dir-band .bro-actions .btn-primary { background: linear-gradient(180deg, #ff3aa5, #ff1493); border-color: #ff1493; box-shadow: 0 10px 26px -12px rgba(255,20,147,.6); }
+.dir-band .bro-actions .btn-outline:hover { border-color: #d8b46a; }
+.of-dir-band { margin: -1rem 0 2.5rem; }
