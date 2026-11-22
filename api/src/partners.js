@@ -106,7 +106,7 @@ async function sendWelcome(env, p) {
         `${box("Your partner link", `<a href="${esc(link)}" style="color:#ffd6ea;word-break:break-all">${esc(link)}</a>`)}
          ${box("What you earn", p.option === "students" ? "You chose to pass your fee on: your students get 20% off when launch pricing ends." : "15% of what each person pays, paid monthly. At launch prices that's about £11 for Starter, £34 for Growth and £56 for Full System, rising to £30, £90 and £150 at full price.")}
          ${box("Message you can share", esc(studentMessage(link)).replace(/\n/g, "<br>"))}
-         ${box("Two rules", "Say you earn a fee when you share your link (for example #ad or \"affiliate link\"). Don't make health claims about Hijama on our behalf, such as saying it cures illness.")}
+         ${box("One rule", "Say you earn a fee when you share your link, for example #ad or \"affiliate link\". UK advertising rules require this. You're an independent partner, so what you post is your own and your responsibility.")}
          ${button(loginUrl, "Open my partner dashboard")}
          <p style="margin:14px 0 0;color:#a1a1aa;font:13px/1.5 Arial,sans-serif">Your dashboard has banners, captions and your stats. This login button works once, for 30 minutes. You can request a new one any time at ${SITE}/partner-dashboard</p>`),
     });
