@@ -223,6 +223,8 @@ async function stripeWebhook(request, env) {
   const evt = JSON.parse(body);
   if (evt.type !== "checkout.session.completed") return new Response("ok");
   const s = evt.data && evt.data.object;
+  // Partner fees are only for one-off website plans. Hosting and care-plan subscriptions never earn a fee.
+  if (!s || s.mode !== "payment") return new Response("ok");
   const slug = String((s && s.client_reference_id) || "").toLowerCase();
   if (!/^[a-z0-9-]{1,40}$/.test(slug)) return new Response("ok");
   const p = await env.DB.prepare("SELECT * FROM partners WHERE slug = ? AND status IN ('active', 'paused')").bind(slug).first();
