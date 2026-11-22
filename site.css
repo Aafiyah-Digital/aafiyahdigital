@@ -4433,14 +4433,35 @@ a.gm-btn, a.gm-row { text-decoration: none; cursor: pointer; box-sizing: border-
 body:not(.is-demo) .btn-primary, body:not(.is-demo) .of-cta, body:not(.is-demo) .nav-claim, body:not(.is-demo) [data-page="offers"] .tier.featured .btn { box-shadow: 0 6px 16px -10px rgba(255,20,147,.7), inset 0 1px 0 rgba(255,255,255,.4) !important; }
 body:not(.is-demo) .btn-primary:hover, body:not(.is-demo) .of-cta:hover, body:not(.is-demo) .nav-claim:hover, body:not(.is-demo) [data-page="offers"] .tier.featured .btn:hover { box-shadow: 0 8px 20px -10px rgba(255,20,147,.85), inset 0 1px 0 rgba(255,255,255,.5) !important; }
 
-/* Services add-ons: extras enquiry form under the cards */
-.ao-ask { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 2.5rem; margin-top: 2rem; padding: 2.25rem; border: 1px solid rgba(255,255,255,.1); border-top: 2px solid var(--primary); background: linear-gradient(180deg, #141015, #0a090b); scroll-margin-top: 6rem; }
-.ao-ask-copy h3 { margin-top: .35rem; font-family: var(--head); font-weight: 700; font-size: 1.6rem; letter-spacing: -.02em; text-wrap: balance; }
-.ao-ask-list { display: grid; gap: .9rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
-.ao-ask-list li { padding-left: 1rem; border-left: 2px solid rgba(255,20,147,.5); color: rgba(255,255,255,.62); font-size: .92rem; line-height: 1.55; }
-.ao-ask-list b { display: block; color: #fff; font-weight: 600; }
-.ao-ask-form .mw-fields { margin-top: 0; }
-.ao-ask-form .mw-plan legend small { font-weight: 400; color: rgba(255,255,255,.45); }
-.ao-ask-form #ao-step2 h3 { margin-top: .35rem; font-family: var(--head); font-weight: 700; font-size: 1.4rem; }
-@media (max-width: 900px) { .ao-ask { grid-template-columns: 1fr; gap: 1.75rem; padding: 1.75rem 1.25rem; } }
-@media (max-width: 520px) { .ao-ask-form .mw-fields { grid-template-columns: 1fr; } }
+/* ===== Popup forms: premium branded panel (WhatsApp enquiry + extras) ===== */
+.mw-panel { background: radial-gradient(30rem 18rem at 100% 0%, rgba(255,20,147,.16), transparent 70%), radial-gradient(22rem 14rem at 0% 100%, rgba(216,180,106,.08), transparent 70%), linear-gradient(180deg, #141015, #0a090b); box-shadow: inset 0 0 0 1px rgba(216,180,106,.22), 0 40px 100px -30px rgba(255,20,147,.55); }
+.mw-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: -.25rem 2.5rem 1.4rem 0; padding-bottom: .9rem; border-bottom: 1px solid transparent; border-image: linear-gradient(90deg, rgba(216,180,106,.6), rgba(255,20,147,.5), transparent) 1; }
+.mw-logo { font-family: var(--head); font-weight: 700; font-size: 1.05rem; letter-spacing: -.01em; color: #fff; }
+.mw-logo b { color: var(--primary); font-weight: 700; }
+.mw-steps { display: flex; gap: .3rem; }
+.mw-steps i { width: 1.6rem; height: 3px; background: rgba(255,255,255,.15); }
+.mw-steps i.on { background: linear-gradient(90deg, #ff1493, #e9c77f); }
+.mw-panel .mw-k { color: #e9c77f; }
+.mw-plan legend small { font-weight: 400; color: rgba(255,255,255,.45); }
+.mw-plan span { background: rgba(255,255,255,.02); }
+.mw-plan input:checked + span { box-shadow: inset 0 -2px 0 var(--primary), 0 0 0 1px rgba(255,20,147,.35); }
+.mw-fields label > span { display: block; }
+.mw-chat { margin: 1.25rem 0; border: 1px solid rgba(255,255,255,.1); background: repeating-linear-gradient(135deg, rgba(255,255,255,.015) 0 10px, transparent 10px 20px), #0c0b0d; }
+.mw-chat-top { display: flex; align-items: center; gap: .7rem; padding: .7rem .9rem; border-bottom: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.03); }
+.mw-chat-top b { display: block; font-size: .9rem; color: #fff; }
+.mw-chat-top small { display: block; font-size: .75rem; color: rgba(255,255,255,.5); }
+.mw-chat .mw-preview { position: relative; margin: 1rem .9rem 1.1rem 2.5rem; border: 1px solid rgba(255,20,147,.35); border-left: 1px solid rgba(255,20,147,.35); background: linear-gradient(180deg, rgba(255,20,147,.16), rgba(255,20,147,.08)); }
+.mw-chat .mw-preview::after { content: ""; position: absolute; right: -1px; bottom: -8px; border-left: 9px solid transparent; border-top: 8px solid rgba(255,20,147,.35); }
+.mw-trust { display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem 1.1rem; margin: 1rem 0 0; padding: 0; list-style: none; font-size: .78rem; color: rgba(255,255,255,.5); }
+.mw-trust li { display: flex; align-items: center; gap: .45rem; }
+.mw-trust li::before { content: ""; width: .4rem; height: .4rem; background: #d8b46a; transform: rotate(45deg); }
+@media (max-width: 520px) { .mw-head { margin-right: 2.25rem; } .mw-chat .mw-preview { margin-left: 1.25rem; } }
+
+/* ===== Mobile: buttons size to their text, never stretch edge to edge (popups keep full-width submit) ===== */
+@media (max-width: 640px) {
+  body:not(.is-demo) main .btn { width: auto !important; max-width: 100% !important; flex: 0 0 auto !important; }
+  body:not(.is-demo) main .tier > .btn { align-self: flex-start; }
+  body:not(.is-demo) main :is(.actions:not(:has(.text-link)), .bro-actions) { width: max-content !important; max-width: 100%; }
+  body:not(.is-demo) main .dx-actions { flex-wrap: wrap; }
+  body:not(.is-demo) main .wl-form .btn { align-self: flex-start; }
+}
