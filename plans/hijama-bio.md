@@ -88,5 +88,5 @@ Do this with care. It touches the webhook, and needs the owner's OK before any `
 
 ## Related
 
-- Aafiyah Digital business details, prices and what is promised to clients: `~/Repositories/aafiyah-clients/BUSINESS.md`
+- Aafiyah Digital business details, prices and what is promised to clients: `~/Repositories/aafiyahdigital/business/BUSINESS.md`
 - Marketing site and client demo (dashboard.aafiyahdigital.com): `~/Repositories/aafiyahdigital`
