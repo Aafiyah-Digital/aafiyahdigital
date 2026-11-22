@@ -1579,17 +1579,26 @@
 
 ;
 
-// Services: extras enquiry form (inline, opens WhatsApp with a ready message)
+// Services: extras enquiry popup (opens WhatsApp with a ready message)
 (function () {
-  var f = document.getElementById('ao-form'); if (!f) return;
-  var s1 = document.getElementById('ao-step1'), s2 = document.getElementById('ao-step2'), NUM = '447581047296';
-  document.querySelectorAll('[data-ao]').forEach(function (a) {
-    a.addEventListener('click', function () {
-      var box = f.querySelector('input[name="ao-need"][value="' + a.getAttribute('data-ao') + '"]');
-      if (box) box.checked = true;
-      s2.hidden = true; s1.hidden = false;
-    });
-  });
+  var m = document.getElementById('ao-modal'); if (!m) return;
+  var f = document.getElementById('ao-form'), s1 = document.getElementById('ao-step1'), s2 = document.getElementById('ao-step2'), last = null, NUM = '447581047296';
+  function open(extra) {
+    last = document.activeElement;
+    s1.hidden = false; s2.hidden = true; document.getElementById('ao-err').hidden = true;
+    if (extra) { var box = f.querySelector('input[name="ao-need"][value="' + extra + '"]'); if (box) box.checked = true; }
+    m.hidden = false; document.body.style.overflow = 'hidden';
+    setTimeout(function () { document.getElementById('ao-name').focus(); }, 30);
+  }
+  function close() { m.hidden = true; document.body.style.overflow = ''; if (last && last.focus) last.focus(); }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('[data-ao]');
+    if (!a) return;
+    e.preventDefault(); e.stopPropagation();
+    open(a.getAttribute('data-ao'));
+  }, true);
+  m.querySelectorAll('[data-ao-close]').forEach(function (b) { b.addEventListener('click', close); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !m.hidden) close(); });
   f.addEventListener('submit', function (e) {
     e.preventDefault();
     var v = function (id) { return document.getElementById(id).value.trim(); };
