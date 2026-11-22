@@ -83,8 +83,8 @@ npx wrangler d1 execute aafiyah-partners --remote --file=schema.sql
 ### 2e. Switch to live
 
 1. In Stripe **live mode**, add the same webhook endpoint, copy its live signing secret, and run `npx wrangler secret put STRIPE_WEBHOOK_SECRET` again.
-2. Delete the test partner rows (Claude gives the exact command).
-3. Revert the hide commit in the site repo (`git revert e5a71f1`), check the preview, then deploy the site.
+2. Delete the test data: `npx wrangler d1 execute aafiyah-partners --remote --command "DELETE FROM referrals; DELETE FROM clicks; DELETE FROM tokens; DELETE FROM partners;"`
+3. Launch the pages: everything partner-related (pages, footer link, homepage section, sitemap, llms.txt) sits on the `partners-preview` branch. From the repo root: `git switch site-redesign`, `git merge partners-preview`, then `npx wrangler deploy`.
 4. Turn on **Allow promotion codes** on each live Payment Link if partners' students get a discount later.
 
 ### 2f. Running it each month
