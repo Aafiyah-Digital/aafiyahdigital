@@ -405,9 +405,14 @@
       .then(function (d) {
         if (!d.ok) { fail(d.error || 'Something went wrong. Please try again.'); return; }
         if (d.pending) { f.hidden = true; document.getElementById('pt-pending').hidden = false; return; }
+        if (d.existing) {
+          document.getElementById('pt-done-h').textContent = 'You already have a partner link.';
+          document.getElementById('pt-done-p').textContent = "We've emailed a fresh login link to that address. Your partner link is in your dashboard.";
+          document.querySelector('#pt-done .pt-link').hidden = true; document.getElementById('pt-share').hidden = true;
+          f.hidden = true; document.getElementById('pt-done').hidden = false; return;
+        }
         if (!d.link) { fail('Something went wrong. Please try again.'); return; }
         document.getElementById('pt-link').textContent = d.link;
-        if (d.existing) { document.getElementById('pt-done-h').textContent = 'You already have a partner link.'; document.getElementById('pt-done-p').textContent = "Here it is again. We've emailed you a fresh login link for your dashboard."; }
         var msg = "Assalamu alaikum! If you're setting up your Hijama practice, Aafiyah Digital builds websites with Sunnah-day booking, WhatsApp booking and Google set-up, made for Hijama therapists.\n\nUse my link to see demos and prices:\n" + d.link + "\n\n(I earn a small fee if you sign up through my link.)";
         document.getElementById('pt-share').href = 'https://wa.me/?text=' + encodeURIComponent(msg);
         f.hidden = true; document.getElementById('pt-done').hidden = false;
