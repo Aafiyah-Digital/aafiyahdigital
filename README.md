@@ -10,6 +10,7 @@ The master repo for Aafiyah Digital: the live website (aafiyahdigital.com), the 
 
 - [plans/clinic-dashboard.md](plans/clinic-dashboard.md): the Full System clinic dashboard (code in `~/Repositories/aafiyah-clinic-dashboard`).
 - [plans/hijama-bio.md](plans/hijama-bio.md): hijama.bio, comment-to-DM and Meta App Review (code in `~/Repositories/aafiyah-platform`).
+- [plans/sunnahealing-directory.md](plans/sunnahealing-directory.md): SunnaHealing UK Hijama directory perk, open decisions, paste-in prompt for that repo
 
 ## Business
 

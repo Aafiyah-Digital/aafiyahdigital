@@ -1576,3 +1576,34 @@
     try { var u = new URL(a.href); u.searchParams.set('client_reference_id', s.v); a.href = u.toString(); } catch (err) {}
   }, true);
 })();
+
+;
+
+// Services: extras enquiry form (inline, opens WhatsApp with a ready message)
+(function () {
+  var f = document.getElementById('ao-form'); if (!f) return;
+  var s1 = document.getElementById('ao-step1'), s2 = document.getElementById('ao-step2'), NUM = '447581047296';
+  document.querySelectorAll('[data-ao]').forEach(function (a) {
+    a.addEventListener('click', function () {
+      var box = f.querySelector('input[name="ao-need"][value="' + a.getAttribute('data-ao') + '"]');
+      if (box) box.checked = true;
+      s2.hidden = true; s1.hidden = false;
+    });
+  });
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = function (id) { return document.getElementById(id).value.trim(); };
+    var need = [].map.call(f.querySelectorAll('input[name="ao-need"]:checked'), function (x) { return x.value; });
+    if (!need.length || !v('ao-name') || !v('ao-biz')) { document.getElementById('ao-err').hidden = false; return; }
+    document.getElementById('ao-err').hidden = true;
+    var kind = (f.querySelector('input[name="ao-site-kind"]:checked') || {}).value || '';
+    var lines = ['Assalamu alaikum, I\'m ' + v('ao-name') + ' from ' + v('ao-biz') + '.', 'Extras I need: ' + need.join(', '), 'Website: ' + kind];
+    if (v('ao-site')) lines.push('Current site / Instagram: ' + v('ao-site'));
+    if (v('ao-msg')) lines.push('', v('ao-msg'));
+    var msg = lines.join('\n');
+    document.getElementById('ao-preview').textContent = msg;
+    document.getElementById('ao-go').href = 'https://wa.me/' + NUM + '?text=' + encodeURIComponent(msg);
+    s1.hidden = true; s2.hidden = false;
+  });
+  document.getElementById('ao-back').addEventListener('click', function () { s2.hidden = true; s1.hidden = false; });
+})();
