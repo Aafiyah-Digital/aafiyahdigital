@@ -21,8 +21,3 @@ consulting.html
 api
 brand
 templates
-# Partner programme hidden until API is set up (revert this commit to launch)
-partners.html
-partner-dashboard.html
-partner-admin.html
-partner-kit
