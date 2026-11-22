@@ -26,7 +26,7 @@ We broaden to all Islamic wellness practices once there are 3 to 5 real client s
 
 ## Why clients pick us
 
-- **The founder knows the trade.** She was a mobile Hijama therapist and teacher. For over 13 years she ran SunnaHealing UK, selling Prophetic medicine worldwide through Amazon, Etsy, eBay and its own store. She is also a full-stack developer and marketer, and AWS certified.
+- **The founder knows the trade.** They were a mobile Hijama therapist and teacher. For over 13 years they ran SunnaHealing UK, selling Prophetic medicine worldwide through Amazon, Etsy, eBay and its own store. SunnaHealing UK now makes Hijama content (blog, social media, digital products) and is building a worldwide Hijama directory. They are also a full-stack developer and marketer, and AWS certified.
 - **Sunnah-day booking.** Booking is built around the 17th, 19th and 21st of the Hijri month. Dates are worked out from the Umm al-Qura calendar, and the site shows the current Hijri month only, because moon sighting decides the next one.
 - **Bookings arrive ready.** A WhatsApp booking form opens WhatsApp with the client's name, treatment, Sunnah day, time and health notes already written.
 - **Their brand, not a template.** Their colours, fonts and photos. Brothers' sites and sisters' sites are styled differently.
@@ -45,6 +45,7 @@ We broaden to all Islamic wellness practices once there are 3 to 5 real client s
 - **Revisions.** Unlimited on the agreed pages, during the build and for 14 days after the first preview.
 - **Turnaround** starts when we have the client's content.
 - **Biolink** is always included with a website. It is never sold on its own.
+- **SunnaHealing UK directory:** every website client gets their first year as a Featured listing (founding price £69 a year) in the SunnaHealing UK Hijama directory. Featured listings show first. SunnaHealing UK posts the directory and the Sunnah dates all month on its blog and socials. Shown as "Coming soon" on the site until the directory opens. Still to decide: the Zaytoon freebie, and the price after year one.
 - **Google Business setup** is free with Growth and Full System, and £49 with Starter.
 
 ### Stripe payment links (first-5 prices)
