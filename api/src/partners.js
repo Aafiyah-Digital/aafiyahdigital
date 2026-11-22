@@ -5,6 +5,7 @@
 // POST /partners/login      json: { email }            -> emails a one-time login link
 // POST /partners/session    json: { token }            -> swaps login link token for a 30-day session
 // GET  /partners/me         Authorization: Bearer <session>
+// POST /partners/logout     Authorization: Bearer <session>  -> ends that session on the server
 // POST /partners/click      json: { ref }
 // POST /stripe/webhook      Stripe checkout.session.completed (client_reference_id = partner slug)
 // GET  /partners/admin      Authorization: Bearer <ADMIN_TOKEN>
@@ -35,6 +36,7 @@ export async function handlePartners(request, env, url, cors) {
   if (m === "POST" && p === "/partners/login") return login(request, env, cors);
   if (m === "POST" && p === "/partners/session") return session(request, env, cors);
   if (m === "GET" && p === "/partners/me") return me(request, env, cors);
+  if (m === "POST" && p === "/partners/logout") return logout(request, env, cors);
   if (m === "POST" && p === "/partners/click") return click(request, env, cors);
   if (m === "POST" && p === "/partners/payout") return payout(request, env, cors);
   if (m === "POST" && p === "/stripe/webhook") return stripeWebhook(request, env);
@@ -66,7 +68,8 @@ async function signup(request, env, cors) {
     if (existing.status === "pending") return json({ ok: true, pending: true, existing: true }, 200, cors);
     if (existing.status !== "active") return json({ ok: false, error: "This email can't join the programme right now. Message us on WhatsApp if you think that's a mistake." }, 400, cors);
     await sendLoginLink(env, d.email);
-    return json({ ok: true, existing: true, slug: existing.slug, link: refLink(existing.slug) }, 200, cors);
+    // Never return the existing partner's link here: anyone could type their email. The link is in their dashboard.
+    return json({ ok: true, existing: true }, 200, cors);
   }
 
   const slug = await uniqueSlug(env, d.org || d.name);
@@ -165,6 +168,12 @@ async function authPartner(request, env) {
   if (!/^[a-f0-9]{64}$/.test(t)) return null;
   const row = await env.DB.prepare("SELECT p.* FROM tokens t JOIN partners p ON p.id = t.partner_id WHERE t.hash = ? AND t.kind = 'session' AND t.expires_at > ? AND p.status = 'active'").bind(await sha256(t), Date.now()).first();
   return row || null;
+}
+
+async function logout(request, env, cors) {
+  const t = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+  if (/^[a-f0-9]{64}$/.test(t)) await env.DB.prepare("DELETE FROM tokens WHERE hash = ? AND kind = 'session'").bind(await sha256(t)).run();
+  return json({ ok: true }, 200, cors);
 }
 
 /* ---------- dashboard data ---------- */

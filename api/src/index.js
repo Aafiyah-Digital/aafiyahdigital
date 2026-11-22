@@ -19,11 +19,29 @@ const FIELDS = [
   ["google", "Google Business Profile"], ["payments", "How clients can pay"], ["notes", "Anything else"],
 ];
 
+const STRICT_ROUTES = new Set(["/start", "/waitlist", "/partners/signup", "/partners/login", "/partners/session", "/partners/payout"]);
+
+async function isLimited(limiter, key) {
+  if (!limiter) return false; // binding missing (local dev): don't block
+  try { const { success } = await limiter.limit({ key }); return !success; } catch { return false; }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const cors = corsHeaders(request, env);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+
+    // Rate limits per visitor IP (Workers Rate Limiting bindings in wrangler.jsonc).
+    // Strict: anything that sends email, stores files or creates accounts. Loose: everything else except Stripe.
+    if (request.method === "POST" || url.pathname.startsWith("/partners/")) {
+      const ip = request.headers.get("cf-connecting-ip") || "unknown";
+      const strict = STRICT_ROUTES.has(url.pathname);
+      const skip = url.pathname === "/stripe/webhook"; // Stripe retries and signs its own requests
+      if (!skip && (await isLimited(strict ? env.RL_STRICT : env.RL_LOOSE, `${url.pathname}:${ip}`))) {
+        return json({ ok: false, error: "Too many attempts. Please wait a minute and try again." }, 429, { ...cors, "retry-after": "60" });
+      }
+    }
 
     if (request.method === "POST" && url.pathname === "/start") {
       try {

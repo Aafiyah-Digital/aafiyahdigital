@@ -33,7 +33,6 @@
       metaPixelId: "1456797512598276"
     };
   </script>
-    <script src="/tracking.js" defer></script>
   <style>
     .pd-sec { padding-top: clamp(2.5rem, 6vw, 4.5rem); }
     .pd-narrow { max-width: 34rem; margin-inline: auto; }
@@ -356,7 +355,7 @@
       .then(function (d) { $('pd-paymsg').textContent = d.ok ? 'Saved.' : (d.error || 'Could not save. Try again.'); })
       .catch(function () { $('pd-paymsg').textContent = 'Could not reach the server.'; });
   });
-  $('pd-out').addEventListener('click', function () { store.del(); location.reload(); });
+  $('pd-out').addEventListener('click', function () { var s = store.get(); store.del(); var done = function () { location.reload(); }; if (!s) return done(); fetch(API + '/partners/logout', { method: 'POST', headers: { Authorization: 'Bearer ' + s } }).then(done, done); });
   function copy(btn, text, done) {
     (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { var o = btn.innerHTML; btn.textContent = done; setTimeout(function () { btn.innerHTML = o; }, 1800); }, function () {});
   }
