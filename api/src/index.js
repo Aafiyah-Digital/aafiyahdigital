@@ -124,16 +124,23 @@ async function handleStart(request, env, cors) {
   });
 
   const waLink = `https://wa.me/${env.WHATSAPP}?text=${encodeURIComponent(waText(data, uploaded, id))}`;
-  const ownerHtml = emailHtml("New website questionnaire", `${esc(data.name)} from ${esc(data.business)} sent their answers.`, data, uploaded, null);
+  const ownerHtml = emailHtml("New website questionnaire", `${esc(data.name)} from ${esc(data.business)} sent their answers.${data.plan ? ` Build start date: ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" })}. They were emailed that their build has started.` : ""}`, data, uploaded, null);
+  // Paid clients arrive from the Stripe redirect with ?plan=, so their questionnaire marks the start of the build
+  // (terms section 5). Without a plan it is just an enquiry, so they get the plain "we've got your answers" copy.
+  const started = Boolean(data.plan);
+  const today = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" });
+  const first = esc(data.name.split(" ")[0]);
   const clientHtml = emailHtml(
-    "We've got your answers",
-    `Thank you ${esc(data.name.split(" ")[0])}. Here's a copy of what you sent. We'll be in touch within one business day with your preview plan.`,
+    started ? "Alhamdulillah, your build has started" : "We've got your answers",
+    started
+      ? `Thank you ${first}. We've received your questionnaire, and your build started today, ${today} (ref ${id.slice(0, 8)}). We'll be in touch within one business day with your preview plan. As your build has now begun, your payment is no longer refundable, as set out in our <a href="https://aafiyahdigital.com/terms/#refunds" style="color:#ff6ab8">terms</a>. Here's a copy of what you sent.`
+      : `Thank you ${first}. Here's a copy of what you sent. We'll be in touch within one business day with your preview plan.`,
     data, uploaded, `https://wa.me/${env.WHATSAPP}?text=${encodeURIComponent(`Assalamu alaikum, it's ${data.name} from ${data.business} (ref ${id.slice(0, 8)}). I have a question:`)}`
   );
 
   await sendEmail(env, { to: env.TO_EMAIL, reply_to: data.email, subject: `New questionnaire: ${data.business} (${data.plan || "plan not set"})`, html: ownerHtml });
   try {
-    await sendEmail(env, { to: data.email, reply_to: env.TO_EMAIL, subject: "Your Aafiyah Digital questionnaire", html: clientHtml });
+    await sendEmail(env, { to: data.email, reply_to: env.TO_EMAIL, subject: started ? `Your build has started (ref ${id.slice(0, 8)})` : "Your Aafiyah Digital questionnaire", html: clientHtml });
   } catch (e) {
     console.error("client copy failed", e && e.message);
   }
