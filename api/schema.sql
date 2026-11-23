@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS partners (
   kind TEXT NOT NULL DEFAULT 'trainer',       -- 'trainer' | 'creator'
   audience TEXT,                              -- creators: where they post and roughly how many followers
   status TEXT NOT NULL DEFAULT 'active',      -- 'active' | 'pending' (creator awaiting approval) | 'paused' | 'rejected'
-  payout TEXT,                                -- 'UK bank transfer' | 'PayPal' | 'Wise'
+  payout TEXT,                                -- 'PayPal' | 'Wise'
   payout_contact TEXT,                        -- PayPal/Wise email; bank details are never stored
   terms_at INTEGER,                           -- when they accepted the partner terms
   created_at INTEGER NOT NULL
