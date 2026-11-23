@@ -198,7 +198,8 @@
         </div>
 
         <div class="card pd-table">
-          <div class="pd-th"><h3>Payouts due</h3><p class="pd-muted">Fees that are owed (paid in full and past the 14-day hold), grouped by partner. Pay each by Stripe, PayPal or Wise, as they chose, then mark paid.</p></div>
+          <div class="pd-th"><h3>Payouts due</h3><p class="pd-muted">Fees that are owed (paid in full and past the 14-day hold), grouped by partner. Download the file for PayPal or Wise, upload it there to pay everyone at once, then mark all paid.</p></div>
+          <div class="pd-actions ad-bulk" id="ad-bulk" hidden><button type="button" class="btn btn-outline btn-sm" id="ad-csv-wise">Download Wise file</button><button type="button" class="btn btn-outline btn-sm" id="ad-csv-pp">Download PayPal file</button><button type="button" class="btn btn-primary btn-sm" id="ad-allpaid">Mark all paid</button><span class="pd-muted" id="ad-bulkmsg" aria-live="polite"></span></div>
           <div class="pd-scroll"><table><thead><tr><th>Partner</th><th>Pay by</th><th>Sales</th><th>Owed</th><th></th></tr></thead><tbody id="ad-due"></tbody></table></div>
           <p class="pd-empty" id="ad-due-empty" hidden>Nothing owed right now.</p>
         </div>
@@ -230,6 +231,24 @@
   function btn(text, cls, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-sm ' + cls; b.textContent = text; b.addEventListener('click', fn); return b; }
   function pill(s) { var p = document.createElement('span'); p.className = 'pd-pill pd-' + s; p.textContent = { pending: 'Pending', ready: 'Owed', paid: 'Paid', void: 'Void' }[s] || s; return p; }
 
+  var dueRows = [], armed = false;
+  function csvCell(v) { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+  function download(name, lines) {
+    var blob = new Blob([lines.map(function (l) { return l.map(csvCell).join(','); }).join('\r\n') + '\r\n'], { type: 'text/csv' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
+  function month() { return new Date().toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }); }
+  function payFile(method) {
+    var rows = dueRows.filter(function (r) { return r.method === method && r.email; });
+    var missing = dueRows.filter(function (r) { return r.method !== 'PayPal' && r.method !== 'Wise' || !r.email; });
+    var note = missing.length ? ' Not included, no payout method set: ' + missing.map(function (r) { return r.name; }).join(', ') + '.' : '';
+    if (!rows.length) { $('ad-bulkmsg').textContent = 'No one owed has chosen ' + method + '.' + note; return; }
+    var ref = 'Aafiyah partner fee ' + month(), stamp = new Date().toISOString().slice(0, 10);
+    if (method === 'Wise') download('wise-payouts-' + stamp + '.csv', [['name', 'recipientEmail', 'paymentReference', 'receiverType', 'amountCurrency', 'amount', 'sourceCurrency', 'targetCurrency']].concat(rows.map(function (r) { return [r.name, r.email, ref, 'PERSON', 'source', (r.fee / 100).toFixed(2), 'GBP', 'GBP']; })));
+    else download('paypal-payouts-' + stamp + '.csv', rows.map(function (r) { return [r.email, (r.fee / 100).toFixed(2), 'GBP', r.slug + '-' + stamp, ref + '. JazakAllah khair for sharing.', 'PayPal']; }));
+    $('ad-bulkmsg').textContent = rows.length + ' ' + method + ' payment' + (rows.length > 1 ? 's' : '') + ', ' + gbp(rows.reduce(function (a, r) { return a + r.fee; }, 0)) + ' in total.' + note;
+  }
   function update(ids, status) {
     return Promise.all(ids.map(function (id) {
       return fetch(API + '/partners/admin/update', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key() }, body: JSON.stringify({ id: id, status: status }) });
@@ -263,6 +282,9 @@
           tb.appendChild(tr);
         });
         $('ad-due-empty').hidden = Object.keys(due).length > 0;
+        $('ad-bulk').hidden = Object.keys(due).length === 0;
+        dueRows = Object.keys(due).map(function (slug) { var p = byslug[slug] || {}, list = due[slug]; return { slug: slug, name: p.name || slug, method: p.payout, email: p.payout_contact, ids: list.map(function (r) { return r.id; }), fee: list.reduce(function (a, r) { return a + r.fee; }, 0) }; });
+        armed = false; $('ad-allpaid').textContent = 'Mark all paid'; $('ad-bulkmsg').textContent = '';
 
         tb = $('ad-refs'); tb.textContent = '';
         refs.forEach(function (r) {
@@ -306,6 +328,13 @@
 
   $('ad-form').addEventListener('submit', function (e) { e.preventDefault(); try { sessionStorage.setItem(KEY, $('ad-key').value.trim()); } catch (err) {} $('ad-key').value = ''; load(); });
   $('ad-refresh').addEventListener('click', load);
+  $('ad-csv-wise').addEventListener('click', function () { payFile('Wise'); });
+  $('ad-csv-pp').addEventListener('click', function () { payFile('PayPal'); });
+  $('ad-allpaid').addEventListener('click', function () {
+    var total = dueRows.reduce(function (a, r) { return a + r.fee; }, 0);
+    if (!armed) { armed = true; this.textContent = 'Yes, mark ' + gbp(total) + ' paid'; $('ad-bulkmsg').textContent = 'Only do this once the payments have gone out.'; return; }
+    update([].concat.apply([], dueRows.map(function (r) { return r.ids; })), 'paid');
+  });
   $('ad-out').addEventListener('click', function () { try { sessionStorage.removeItem(KEY); } catch (e) {} location.reload(); });
   if (key()) load();
 })();

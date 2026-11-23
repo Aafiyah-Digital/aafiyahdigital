@@ -90,7 +90,7 @@ npx wrangler d1 execute aafiyah-partners --remote --file=schema.sql
 ### 2f. Running it each month
 
 - When a Growth or Full System client pays the balance, click **Balance paid** on their row in `/partner-admin`.
-- At the start of each month, open `/partner-admin`, pay every fee marked **owed** (by Stripe, PayPal or Wise, as each partner chose), then mark it paid.
+- At the start of each month, open `/partner-admin`, download the Wise or PayPal payout file, upload it there to pay every owed fee at once, then click **Mark all paid**. Partners choose PayPal or Wise (Stripe payouts removed until Stripe Connect is set up).
 - If a client gets a refund, mark that referral **void** before paying.
 - When launch pricing ends: swap the Payment Links (6–10 links, then full price), regenerate the partner banners (they say "£74 limited time"), and turn on the student discount with `prefilled_promo_code`.
 

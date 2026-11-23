@@ -51,7 +51,7 @@
     .pt-link code { flex: 1; min-width: 0; overflow-wrap: anywhere; font: 600 .95rem ui-monospace, Menlo, monospace; color: #fff; }
     .pd-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.2rem; }
     .pd-actions .text-link { background: none; border: 0; cursor: pointer; font: inherit; }
-    .pd-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .9rem; margin: 1.2rem 0; }
+    .pd-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .9rem; margin: 1.2rem 0; }
     .pd-stat { padding: 1.1rem 1.2rem; display: grid; gap: .25rem; }
     .pd-stat span { font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.6); }
     .pd-stat small { text-transform: none; letter-spacing: 0; font-weight: 500; }
@@ -90,7 +90,39 @@
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
     @media (max-width: 900px) { .pd-banners { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 520px) { .pd-banners { grid-template-columns: 1fr; } }
-    @media (max-width: 1000px) { .pd-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pd-hot { grid-column: 1 / -1; } }
+    @media (max-width: 1000px) { .pd-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    /* Premium dashboard */
+    .pd-hero { position: relative; display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); border: 1px solid rgba(255,20,147,.35); background: radial-gradient(120% 140% at 0% 0%, rgba(255,20,147,.16), transparent 55%), radial-gradient(90% 120% at 100% 100%, rgba(216,180,106,.12), transparent 60%), linear-gradient(180deg, #141015, #0a090b); box-shadow: inset 0 0 0 1px rgba(216,180,106,.18), 0 30px 80px -40px rgba(255,20,147,.55); }
+    .pd-hero::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: linear-gradient(90deg, #ff1493, #ff74bf, #d8b46a); }
+    .pd-hero-main { padding: 1.7rem 1.8rem 1.5rem; min-width: 0; }
+    .pd-hero-side { padding: 1.7rem 1.8rem 1.5rem; border-left: 1px solid rgba(216,180,106,.2); display: grid; align-content: start; gap: .35rem; background: rgba(0,0,0,.25); }
+    .pd-hero-side .mw-k { color: #ecd59c; }
+    .pd-hero-side b { font: 700 2.6rem/1.05 var(--head, Poppins, sans-serif); color: #fff; font-variant-numeric: tabular-nums; }
+    .pd-hero-side em { font-style: normal; color: rgba(255,255,255,.7); font-size: .92rem; }
+    .pd-hero .pt-link { margin: 1rem 0 1.1rem; padding: .55rem .55rem .55rem 1.1rem; background: rgba(0,0,0,.4); }
+    .pd-hero .pt-link code { font-size: 1.05rem; }
+    .pd-hint { margin-top: 1rem; font-size: .84rem; color: rgba(255,255,255,.55); display: flex; gap: .5rem; align-items: flex-start; }
+    .pd-hint .ico, .pd-paystate .ico { flex: 0 0 auto; width: 1rem; height: 1rem; margin-top: .15rem; }
+    .pd-paystate { margin-top: .9rem; display: flex; gap: .5rem; align-items: flex-start; font-size: .86rem; line-height: 1.45; padding: .7rem .8rem; border: 1px solid rgba(126,226,168,.35); color: #b9f0cf; background: rgba(126,226,168,.06); }
+    .pd-paystate.is-warn { border-color: rgba(236,213,156,.5); color: #ecd59c; background: rgba(236,213,156,.07); }
+    .pd-paystate a { color: inherit; font-weight: 700; }
+    .pd-steps { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .9rem; counter-reset: st; }
+    .pd-steps li { counter-increment: st; padding: 1rem 1.1rem; border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.02); font-size: .86rem; color: rgba(255,255,255,.62); }
+    .pd-steps li::before { content: counter(st); display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; margin-bottom: .55rem; border: 1px solid rgba(216,180,106,.55); color: #ecd59c; font-weight: 700; font-size: .8rem; }
+    .pd-steps b { display: block; color: #fff; font-size: .95rem; margin-bottom: .2rem; }
+    .pd-track { display: flex; gap: 3px; margin-top: .45rem; width: 7.5rem; }
+    .pd-track i { flex: 1; height: 3px; background: rgba(255,255,255,.12); }
+    .pd-track i.on { background: linear-gradient(90deg, #ff1493, #d8b46a); }
+    .pd-payopts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; border: 0; padding: 0; margin: 0; }
+    .pd-payopts label { display: block; }
+    .pd-payopts input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .pd-payopts span { display: grid; gap: .2rem; padding: .9rem 1rem; border: 1px solid rgba(255,255,255,.14); cursor: pointer; transition: border-color .2s, background .2s; }
+    .pd-payopts span b { color: #fff; font-size: 1rem; }
+    .pd-payopts span small { color: rgba(255,255,255,.55); font-size: .8rem; }
+    .pd-payopts input:checked + span { border-color: #ff1493; background: rgba(255,20,147,.1); box-shadow: inset 0 -2px 0 #ff1493; }
+    .pd-payopts input:focus-visible + span { outline: 2px solid #ffa6d5; outline-offset: 2px; }
+    @media (max-width: 860px) { .pd-hero { grid-template-columns: 1fr; } .pd-hero-side { border-left: 0; border-top: 1px solid rgba(216,180,106,.2); } .pd-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 480px) { .pd-hero-main, .pd-hero-side { padding: 1.3rem 1.1rem; } .pd-hero .pt-link { flex-wrap: wrap; } .pd-hero .pt-link code { flex-basis: 100%; } .pd-payopts { grid-template-columns: 1fr; } .pd-steps { grid-template-columns: 1fr; gap: .5rem; } .pd-steps li { display: grid; grid-template-columns: 1.6rem 1fr; column-gap: .8rem; padding: .8rem .9rem; } .pd-steps li::before { margin: 0; grid-row: span 2; } .pd-stat b { font-size: 1.6rem; } }
   </style>
 </head>
 <body>
@@ -207,17 +239,32 @@
           <button type="button" class="btn btn-outline btn-sm" id="pd-out">Log out</button>
         </div>
 
-        <div class="card pd-linkcard">
-          <div class="pd-linkrow"><span class="mw-k">Your partner link</span><span class="pd-opt" id="pd-opt"></span></div>
-          <div class="pt-link"><code id="pd-link"></code><button type="button" class="btn btn-primary btn-sm" id="pd-copy">Copy</button></div>
-          <div class="pd-actions"><a class="btn btn-outline btn-sm" id="pd-share" target="_blank" rel="noopener" href="#"><svg class="ico"><use href="#i-wa"/></svg>Share on WhatsApp</a><button type="button" class="text-link" id="pd-copymsg">Copy student message <svg class="ico"><use href="#i-arrow"/></svg></button></div>
+        <div class="pd-hero">
+          <div class="pd-hero-main">
+            <div class="pd-linkrow"><span class="mw-k">Your partner link</span><span class="pd-opt" id="pd-opt"></span></div>
+            <div class="pt-link"><code id="pd-link"></code><button type="button" class="btn btn-primary btn-sm" id="pd-copy"><svg class="ico"><use href="#i-link"/></svg>Copy link</button></div>
+            <div class="pd-actions"><a class="btn btn-outline btn-sm" id="pd-share" target="_blank" rel="noopener" href="#"><svg class="ico"><use href="#i-wa"/></svg>Share on WhatsApp</a><button type="button" class="btn btn-outline btn-sm" id="pd-native" hidden><svg class="ico"><use href="#i-send"/></svg>Share</button><button type="button" class="text-link" id="pd-copymsg">Copy student message <svg class="ico"><use href="#i-arrow"/></svg></button></div>
+            <p class="pd-hint"><svg class="ico"><use href="#i-clock"/></svg><span>Anyone who opens your link is remembered for 90 days, so the sign-up still counts if they buy later from any page.</span></p>
+          </div>
+          <div class="pd-hero-side">
+            <span class="mw-k">Next payout</span>
+            <b id="pd-next-amt">£0</b>
+            <em id="pd-next-date"></em>
+            <div class="pd-paystate" id="pd-paystate"></div>
+          </div>
         </div>
+
+        <ol class="pd-steps" aria-label="How you get paid">
+          <li><b>Share your link</b>With students, on social or on your blog.</li>
+          <li><b>They sign up</b>The sale shows here, and we email you.</li>
+          <li><b>14-day hold</b>Their revision period. Deposits wait until paid in full.</li>
+          <li><b>You're paid</b>On the 1st of the month, by PayPal or Wise.</li>
+        </ol>
 
         <div class="pd-stats">
           <div class="card pd-stat"><span>Visits <small>last 30 days</small></span><b id="s-clicks">0</b><em id="s-clicks-all"></em></div>
           <div class="card pd-stat"><span>Sign-ups</span><b id="s-signups">0</b><em>All time</em></div>
           <div class="card pd-stat"><span>Pending</span><b id="s-pending">£0</b><em>In the 14-day hold</em></div>
-          <div class="card pd-stat pd-hot"><span>Ready to pay</span><b id="s-ready">£0</b><em>Paid in the next payout</em></div>
           <div class="card pd-stat"><span>Paid to you</span><b id="s-paid">£0</b><em>All time</em></div>
         </div>
 
@@ -241,12 +288,11 @@
         </div>
 
         <div class="card pd-table" id="pd-pay">
-          <div class="pd-th"><h3>How you'd like to be paid</h3><p class="pd-muted">We pay ready fees at the start of each month. Bank details are never collected here. For Stripe, we email you a secure Stripe link to set up payouts, and Stripe keeps your bank details.</p></div>
+          <div class="pd-th"><h3>How you'd like to be paid</h3><p class="pd-muted">We pay fees that are ready on the 1st of each month, to the email you add here. We never ask for bank details. Wise asks you for them itself when the money arrives.</p></div>
           <form id="pd-payform" class="pd-payform" novalidate>
-            <fieldset class="mw-plan"><legend class="sr-only">Payout method</legend>
-              <label><input type="radio" name="pm" value="Stripe"><span>Stripe</span></label>
-              <label><input type="radio" name="pm" value="PayPal"><span>PayPal</span></label>
-              <label><input type="radio" name="pm" value="Wise"><span>Wise</span></label>
+            <fieldset class="pd-payopts"><legend class="sr-only">Payout method</legend>
+              <label><input type="radio" name="pm" value="PayPal"><span><b>PayPal</b><small>Paid to your PayPal email</small></span></label>
+              <label><input type="radio" name="pm" value="Wise"><span><b>Wise</b><small>Paid to your bank through Wise</small></span></label>
             </fieldset>
             <div class="mw-fields" style="grid-template-columns:1fr;margin:.9rem 0" id="pd-pc-wrap" hidden><label for="pd-pc"><span id="pd-pc-l">PayPal email</span><input id="pd-pc" type="email" autocomplete="email"></label></div>
             <div class="pd-actions"><button type="submit" class="btn btn-primary btn-sm">Save</button><span class="pd-muted" id="pd-paymsg" aria-live="polite"></span></div>
@@ -272,7 +318,18 @@
   var store = { get: function () { try { return localStorage.getItem(KEY); } catch (e) { return null; } }, set: function (v) { try { localStorage.setItem(KEY, v); } catch (e) {} }, del: function () { try { localStorage.removeItem(KEY); } catch (e) {} } };
   function view(name) { ['pd-login', 'pd-loading', 'pd-app'].forEach(function (v) { $(v).hidden = v !== name; }); }
   var msg = '', link = '';
-  function payUI(m) { $('pd-pc-wrap').hidden = !m; $('pd-pc-l').textContent = m + ' email'; }
+  function payUI(m) { $('pd-pc-wrap').hidden = !m; $('pd-pc-l').textContent = m + (m === 'Wise' ? ' account email' : ' email'); }
+  function payState(method, contact) {
+    var el = $('pd-paystate'), ok = method === 'PayPal' || method === 'Wise';
+    el.className = 'pd-paystate' + (ok ? '' : ' is-warn'); el.textContent = '';
+    var i = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); i.setAttribute('class', 'ico');
+    var u = document.createElementNS('http://www.w3.org/2000/svg', 'use'); u.setAttribute('href', ok ? '#i-check' : '#i-key'); i.appendChild(u); el.appendChild(i);
+    var t = document.createElement('span');
+    if (ok) t.textContent = 'Paid by ' + method + ' to ' + contact;
+    else { t.appendChild(document.createTextNode('Add how you\'d like to be paid. ')); var a = document.createElement('a'); a.href = '#pd-pay'; a.textContent = 'Add it now'; t.appendChild(a); }
+    el.appendChild(t);
+  }
+  function nextFirst() { var d = new Date(); return new Date(d.getFullYear(), d.getMonth() + 1, 1).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }); }
   document.addEventListener('change', function (e) { if (e.target.name === 'pm') payUI(e.target.value); });
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-html]'); if (!b) return;
@@ -294,14 +351,19 @@
         $('pd-share').href = 'https://wa.me/?text=' + encodeURIComponent(msg);
         $('s-clicks').textContent = s.clicks30; $('s-clicks-all').textContent = s.clicksAll + ' all time';
         $('s-signups').textContent = s.signups;
-        $('s-pending').textContent = gbp(s.pending); $('s-ready').textContent = gbp(s.ready); $('s-paid').textContent = gbp(s.paid);
+        $('s-pending').textContent = gbp(s.pending); $('s-paid').textContent = gbp(s.paid);
+        $('pd-next-amt').textContent = gbp(s.ready);
+        $('pd-next-date').textContent = s.ready ? 'Paid on ' + nextFirst() : s.pending ? 'Nothing ready yet. ' + gbp(s.pending) + ' is in the 14-day hold.' : 'Your first fee will show here.';
+        payState(p.payout, p.payoutContact);
         var rows = $('pd-rows'); rows.textContent = '';
         var label = { pending: 'Pending', ready: 'Ready to pay', paid: 'Paid', void: 'Cancelled' };
         d.referrals.forEach(function (r) {
           var tr = document.createElement('tr');
           var st = r.status === 'pending' && r.awaitingBalance ? 'Pending until they pay in full' : r.status === 'pending' ? 'Pending until ' + fmt(r.payableFrom) : r.status === 'paid' && r.paidAt ? 'Paid ' + fmt(r.paidAt) : label[r.status] || r.status;
           [fmt(r.date), r.customer, r.plan, r.fee ? gbp(r.fee) : '—'].forEach(function (v) { var td = document.createElement('td'); td.textContent = v; tr.appendChild(td); });
-          var td = document.createElement('td'), pill = document.createElement('span'); pill.className = 'pd-pill pd-' + r.status; pill.textContent = st; td.appendChild(pill); tr.appendChild(td);
+          var td = document.createElement('td'), pill = document.createElement('span'); pill.className = 'pd-pill pd-' + r.status; pill.textContent = st; td.appendChild(pill);
+          if (r.status !== 'void') { var step = { pending: 1, ready: 2, paid: 3 }[r.status] || 0, tk = document.createElement('span'); tk.className = 'pd-track'; tk.setAttribute('aria-hidden', 'true'); for (var k = 1; k <= 3; k++) { var seg = document.createElement('i'); if (k <= step) seg.className = 'on'; tk.appendChild(seg); } td.appendChild(tk); }
+          tr.appendChild(td);
           rows.appendChild(tr);
         });
         $('pd-empty').hidden = d.referrals.length > 0;
@@ -352,7 +414,7 @@
     if (!m) { $('pd-paymsg').textContent = 'Choose a payout method.'; return; }
     fetch(API + '/partners/payout', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + store.get() }, body: JSON.stringify({ method: m, contact: $('pd-pc').value.trim() }) })
       .then(function (r) { return r.json(); })
-      .then(function (d) { $('pd-paymsg').textContent = d.ok ? 'Saved.' : (d.error || 'Could not save. Try again.'); })
+      .then(function (d) { $('pd-paymsg').textContent = d.ok ? 'Saved.' : (d.error || 'Could not save. Try again.'); if (d.ok) payState(m, $('pd-pc').value.trim().toLowerCase()); })
       .catch(function () { $('pd-paymsg').textContent = 'Could not reach the server.'; });
   });
   $('pd-out').addEventListener('click', function () { var s = store.get(); store.del(); var done = function () { location.reload(); }; if (!s) return done(); fetch(API + '/partners/logout', { method: 'POST', headers: { Authorization: 'Bearer ' + s } }).then(done, done); });
@@ -361,6 +423,7 @@
   }
   $('pd-copy').addEventListener('click', function () { copy(this, $('pd-link').textContent, 'Copied'); });
   $('pd-copymsg').addEventListener('click', function () { copy(this, msg, 'Message copied'); });
+  if (navigator.share) { $('pd-native').hidden = false; $('pd-native').addEventListener('click', function () { navigator.share({ text: msg }).catch(function () {}); }); }
 })();
 </script>
 
