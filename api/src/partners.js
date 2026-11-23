@@ -295,7 +295,7 @@ async function payout(request, env, cors) {
   const p = await authPartner(request, env);
   if (!p) return json({ ok: false, error: "Please log in again." }, 401, cors);
   const { method, contact } = await readJson(request);
-  const m = ["Stripe", "PayPal", "Wise"].includes(method) ? method : null;
+  const m = ["PayPal", "Wise"].includes(method) ? method : null;
   if (!m) return json({ ok: false, error: "Choose how you'd like to be paid." }, 400, cors);
   const c = clean(contact, 200).toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c)) return json({ ok: false, error: `Add the email address for your ${m} account.` }, 400, cors);
