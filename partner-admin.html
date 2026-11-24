@@ -76,6 +76,13 @@
     .pd-foot { display: grid; gap: .6rem; margin-top: 1.4rem; color: rgba(255,255,255,.66); font-size: .9rem; max-width: 46rem; }
     .pd-foot b { color: #fff; margin-right: .3rem; }
     @media (max-width: 1000px) { .pd-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pd-hot { grid-column: 1 / -1; } }
+    .pd-th-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem; }
+    .pd-select { background: #0b0a0c; color: #fff; border: 1px solid rgba(255,255,255,.2); padding: .5rem .7rem; font: inherit; font-size: .85rem; }
+    .pd-select:focus-visible { outline: 2px solid #ffa6d5; outline-offset: 2px; }
+    .ad-plink { background: none; border: 0; padding: 0; font: inherit; color: #fff; text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(255,20,147,.5); text-underline-offset: 3px; }
+    .ad-plink:hover { color: #ff6ab8; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    #ad-partners code { white-space: nowrap; }
   </style>
 </head>
 <body>
@@ -205,14 +212,14 @@
         </div>
 
         <div class="card pd-table">
-          <div class="pd-th"><h3>All referred sales</h3></div>
+          <div class="pd-th pd-th-row"><div><h3>All referred sales</h3><p class="pd-muted" id="ad-refs-sum"></p></div><div class="pd-actions"><label class="sr-only" for="ad-f-partner">Partner</label><select id="ad-f-partner" class="pd-select"><option value="">All partners</option></select><label class="sr-only" for="ad-f-month">Month</label><select id="ad-f-month" class="pd-select"><option value="">All months</option></select><button type="button" class="btn btn-outline btn-sm" id="ad-refs-csv">Download sales</button></div></div>
           <div class="pd-scroll"><table><thead><tr><th>Date</th><th>Partner</th><th>Client</th><th>Plan</th><th>Paid</th><th>Fee</th><th>Status</th><th></th></tr></thead><tbody id="ad-refs"></tbody></table></div>
           <p class="pd-empty" id="ad-refs-empty" hidden>No referred sales yet.</p>
         </div>
 
         <div class="card pd-table">
-          <div class="pd-th"><h3>Partners</h3></div>
-          <div class="pd-scroll"><table><thead><tr><th>Joined</th><th>Partner</th><th>Type</th><th>Option</th><th>Visits</th><th>Link</th><th>Status</th></tr></thead><tbody id="ad-partners"></tbody></table></div>
+          <div class="pd-th pd-th-row"><div><h3>Partners</h3><p class="pd-muted">Best performers first. Click a partner to see their sales.</p></div><button type="button" class="btn btn-outline btn-sm" id="ad-partners-csv">Download partners</button></div>
+          <div class="pd-scroll"><table><thead><tr><th>Joined</th><th>Partner</th><th>Type</th><th>Option</th><th>Visits</th><th>Sign-ups</th><th>Earned</th><th>Owed</th><th>Last sale</th><th>Link</th><th>Status</th></tr></thead><tbody id="ad-partners"></tbody></table></div>
           <p class="pd-empty" id="ad-partners-empty" hidden>No partners yet.</p>
         </div>
       </div>
@@ -233,8 +240,8 @@
 
   var dueRows = [], armed = false;
   function csvCell(v) { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
-  function download(name, lines) {
-    var blob = new Blob([lines.map(function (l) { return l.map(csvCell).join(','); }).join('\r\n') + '\r\n'], { type: 'text/csv' });
+  function download(name, lines, bom) {
+    var blob = new Blob([(bom ? '\ufeff' : '') + lines.map(function (l) { return l.map(csvCell).join(','); }).join('\r\n') + '\r\n'], { type: 'text/csv' });
     var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
   }
@@ -248,6 +255,26 @@
     if (method === 'Wise') download('wise-payouts-' + stamp + '.csv', [['name', 'recipientEmail', 'paymentReference', 'receiverType', 'amountCurrency', 'amount', 'sourceCurrency', 'targetCurrency']].concat(rows.map(function (r) { return [r.name, r.email, ref, 'PERSON', 'source', (r.fee / 100).toFixed(2), 'GBP', 'GBP']; })));
     else download('paypal-payouts-' + stamp + '.csv', rows.map(function (r) { return [r.email, (r.fee / 100).toFixed(2), 'GBP', r.slug + '-' + stamp, ref + '. JazakAllah khair for sharing.', 'PayPal']; }));
     $('ad-bulkmsg').textContent = rows.length + ' ' + method + ' payment' + (rows.length > 1 ? 's' : '') + ', ' + gbp(rows.reduce(function (a, r) { return a + r.fee; }, 0)) + ' in total.' + note;
+  }
+  var allRefs = [], partnersBy = {}, partnerStats = {};
+  function monthKey(t) { var d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
+  function monthName(k) { var p = k.split('-'); return new Date(+p[0], +p[1] - 1, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }); }
+  function filtered() { var p = $('ad-f-partner').value, m = $('ad-f-month').value; return allRefs.filter(function (r) { return (!p || r.slug === p) && (!m || monthKey(r.created_at) === m); }); }
+  function renderRefs() {
+    var tb = $('ad-refs'); tb.textContent = '';
+    var refs = filtered(), byslug = partnersBy;
+    refs.forEach(function (r) {
+          var p = byslug[r.slug] || { org: r.slug }, tr = document.createElement('tr');
+          cell(tr, fmt(r.created_at)); cell(tr, p.org); cell(tr, (r.customer || '') + (r.customer_email ? ' · ' + r.customer_email : '')); cell(tr, r.planName + (r.balance_due ? (r.balance_paid_at ? ' · paid in full' : ' · deposit') : '')); cell(tr, gbp(r.amount)); cell(tr, r.fee ? gbp(r.fee) : '—'); cell(tr, pill(r.status));
+          var act = document.createElement('span'); act.className = 'pd-actions';
+          if (r.balance_due && !r.balance_paid_at && r.status === 'pending') act.appendChild(btn('Balance paid', 'btn-primary', function () { update([r.id], 'balance'); }));
+          if (r.status !== 'void') act.appendChild(btn('Void', 'btn-outline', function () { update([r.id], 'void'); }));
+          if (r.status === 'void' || r.status === 'paid') act.appendChild(btn('Reset', 'btn-outline', function () { update([r.id], 'pending'); }));
+          cell(tr, act); tb.appendChild(tr);
+        });
+        $('ad-refs-empty').hidden = refs.length > 0;
+    var live = refs.filter(function (r) { return r.status !== 'void'; });
+    $('ad-refs-sum').textContent = live.length + ' sale' + (live.length === 1 ? '' : 's') + ', ' + gbp(live.reduce(function (a, r) { return a + r.amount; }, 0)) + ' paid by clients, ' + gbp(live.reduce(function (a, r) { return a + r.fee; }, 0)) + ' in partner fees';
   }
   function update(ids, status) {
     return Promise.all(ids.map(function (id) {
@@ -286,17 +313,16 @@
         dueRows = Object.keys(due).map(function (slug) { var p = byslug[slug] || {}, list = due[slug]; return { slug: slug, name: p.name || slug, method: p.payout, email: p.payout_contact, ids: list.map(function (r) { return r.id; }), fee: list.reduce(function (a, r) { return a + r.fee; }, 0) }; });
         armed = false; $('ad-allpaid').textContent = 'Mark all paid'; $('ad-bulkmsg').textContent = '';
 
-        tb = $('ad-refs'); tb.textContent = '';
-        refs.forEach(function (r) {
-          var p = byslug[r.slug] || { org: r.slug }, tr = document.createElement('tr');
-          cell(tr, fmt(r.created_at)); cell(tr, p.org); cell(tr, (r.customer || '') + (r.customer_email ? ' · ' + r.customer_email : '')); cell(tr, r.planName + (r.balance_due ? (r.balance_paid_at ? ' · paid in full' : ' · deposit') : '')); cell(tr, gbp(r.amount)); cell(tr, r.fee ? gbp(r.fee) : '—'); cell(tr, pill(r.status));
-          var act = document.createElement('span'); act.className = 'pd-actions';
-          if (r.balance_due && !r.balance_paid_at && r.status === 'pending') act.appendChild(btn('Balance paid', 'btn-primary', function () { update([r.id], 'balance'); }));
-          if (r.status !== 'void') act.appendChild(btn('Void', 'btn-outline', function () { update([r.id], 'void'); }));
-          if (r.status === 'void' || r.status === 'paid') act.appendChild(btn('Reset', 'btn-outline', function () { update([r.id], 'pending'); }));
-          cell(tr, act); tb.appendChild(tr);
-        });
-        $('ad-refs-empty').hidden = refs.length > 0;
+        allRefs = refs; partnersBy = byslug;
+        var fp = $('ad-f-partner'), keep = fp.value; fp.length = 1;
+        d.partners.forEach(function (p) { var o = document.createElement('option'); o.value = p.slug; o.textContent = p.org || p.name; fp.appendChild(o); }); fp.value = keep;
+        var fm = $('ad-f-month'), keepM = fm.value; fm.length = 1;
+        refs.map(function (r) { return monthKey(r.created_at); }).filter(function (k, i, a) { return a.indexOf(k) === i; }).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = monthName(k); fm.appendChild(o); }); fm.value = keepM;
+        renderRefs();
+
+        var stat = {}; refs.forEach(function (r) { if (r.status === 'void') return; var t = stat[r.slug] = stat[r.slug] || { n: 0, earned: 0, owed: 0, last: 0 }; t.n++; t.earned += r.fee; if (r.status === 'ready') t.owed += r.fee; t.last = Math.max(t.last, r.created_at); });
+        partnerStats = stat;
+        tb = $('ad-partners');
 
         tb = $('ad-partners'); tb.textContent = '';
         var pend = d.partners.filter(function (p) { return p.status === 'pending'; }), pb = $('ad-pend'); pb.textContent = '';
@@ -310,10 +336,13 @@
         });
         $('ad-pend-card').hidden = pend.length === 0;
         tb = $('ad-partners'); tb.textContent = '';
-        d.partners.filter(function (p) { return p.status !== 'pending'; }).forEach(function (p) {
-          var tr = document.createElement('tr');
-          cell(tr, fmt(p.created_at)); cell(tr, p.name + ', ' + p.org + ' · ' + p.email + (p.audience ? ' · ' + p.audience : p.site ? ' · ' + p.site : ''));
+        d.partners.filter(function (p) { return p.status !== 'pending'; }).sort(function (x, y) { var a = stat[x.slug] || { earned: 0, n: 0 }, b2 = stat[y.slug] || { earned: 0, n: 0 }; return b2.earned - a.earned || b2.n - a.n || y.clicks - x.clicks; }).forEach(function (p) {
+          var tr = document.createElement('tr'), t = stat[p.slug] || { n: 0, earned: 0, owed: 0, last: 0 };
+          cell(tr, fmt(p.created_at));
+          var nb = document.createElement('button'); nb.type = 'button'; nb.className = 'ad-plink'; nb.textContent = p.name + ', ' + p.org; nb.addEventListener('click', function () { $('ad-f-partner').value = p.slug; $('ad-f-month').value = ''; renderRefs(); $('ad-refs').closest('.card').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+          var who = document.createElement('span'); who.appendChild(nb); who.appendChild(document.createTextNode(' · ' + p.email + (p.audience ? ' · ' + p.audience : p.site ? ' · ' + p.site : ''))); cell(tr, who);
           cell(tr, p.kind === 'creator' ? 'Creator' : 'Trainer' + (p.students ? ' · ' + p.students + '/yr' : '')); cell(tr, p.option === 'students' ? 'Pass to students' : 'Commission'); cell(tr, p.clicks);
+          cell(tr, t.n); cell(tr, gbp(t.earned)); cell(tr, t.owed ? gbp(t.owed) : '—'); cell(tr, t.last ? fmt(t.last) : '—');
           var c = document.createElement('code'); c.textContent = '?ref=' + p.slug; cell(tr, c);
           var st = document.createElement('span'); st.className = 'pd-actions';
           var pl = document.createElement('span'); pl.className = 'pd-pill pd-' + (p.status === 'active' ? 'paid' : 'void'); pl.textContent = p.status === 'active' ? 'Active' : p.status === 'paused' ? 'Paused' : 'Rejected'; st.appendChild(pl);
@@ -328,6 +357,22 @@
 
   $('ad-form').addEventListener('submit', function (e) { e.preventDefault(); try { sessionStorage.setItem(KEY, $('ad-key').value.trim()); } catch (err) {} $('ad-key').value = ''; load(); });
   $('ad-refresh').addEventListener('click', load);
+  $('ad-f-partner').addEventListener('change', renderRefs);
+  $('ad-f-month').addEventListener('change', renderRefs);
+  $('ad-refs-csv').addEventListener('click', function () {
+    var list = filtered(), st = { pending: 'Pending', ready: 'Owed', paid: 'Paid out', void: 'Void' };
+    var rows = [['Date', 'Partner', 'Partner code', 'Partner email', 'Client', 'Client email', 'Plan', 'Payment', 'Client paid (GBP)', 'Partner fee (GBP)', 'Fee status', 'Fee paid on', 'Stripe session']].concat(list.map(function (r) {
+      var p = partnersBy[r.slug] || {};
+      return [fmt(r.created_at), p.org || p.name || r.slug, r.slug, p.email || '', r.customer, r.customer_email, r.planName, r.balance_due ? (r.balance_paid_at ? 'Deposit, balance paid' : 'Deposit') : 'Paid in full', (r.amount / 100).toFixed(2), (r.fee / 100).toFixed(2), st[r.status] || r.status, r.paid_at ? fmt(r.paid_at) : '', r.id];
+    }));
+    var p = $('ad-f-partner').value, m = $('ad-f-month').value;
+    download('aafiyah-partner-sales-' + (p || 'all') + '-' + (m || 'all-time') + '.csv', rows, true);
+  });
+  $('ad-partners-csv').addEventListener('click', function () {
+    var rows = [['Joined', 'Name', 'Organisation', 'Email', 'Code', 'Type', 'Option', 'Status', 'Visits', 'Sign-ups', 'Earned (GBP)', 'Owed now (GBP)', 'Last sale', 'Paid by', 'Payout email']];
+    Object.keys(partnersBy).forEach(function (k) { var p = partnersBy[k], t = partnerStats[k] || { n: 0, earned: 0, owed: 0, last: 0 }; rows.push([fmt(p.created_at), p.name, p.org, p.email, p.slug, p.kind, p.option, p.status, p.clicks, t.n, (t.earned / 100).toFixed(2), (t.owed / 100).toFixed(2), t.last ? fmt(t.last) : '', p.payout || '', p.payout_contact || '']); });
+    download('aafiyah-partners-' + new Date().toISOString().slice(0, 10) + '.csv', rows, true);
+  });
   $('ad-csv-wise').addEventListener('click', function () { payFile('Wise'); });
   $('ad-csv-pp').addEventListener('click', function () { payFile('PayPal'); });
   $('ad-allpaid').addEventListener('click', function () {

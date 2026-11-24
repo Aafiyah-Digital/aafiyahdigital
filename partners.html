@@ -65,6 +65,40 @@
     .pt-done-p { color: rgba(255,255,255,.7); }
     .pt-done-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin-top: 1.3rem; }
     @media (max-width: 900px) { .pt-choice, .pt-apply { grid-template-columns: 1fr; } }
+    /* Premium pass: fewer boxes, hairlines and gold detail */
+    .page.main[data-page="partners"] > section + section:not(.off-tick) { border-image: linear-gradient(90deg, transparent, rgba(255,20,147,.55) 25%, rgba(216,180,106,.55) 75%, transparent) 1 !important; border-top-width: 1px !important; box-shadow: none !important; }
+    [data-page="partners"] .pt-steps { counter-reset: pts; gap: 2.5rem; margin-top: 3.25rem; }
+    [data-page="partners"] .pt-steps::before { top: 1.1rem; left: 1.1rem; right: 0; }
+    [data-page="partners"] .pt-steps > li { counter-increment: pts; padding: 3.4rem 0 0; background: none; border: 0; box-shadow: none; overflow: visible; transform: none; gap: .6rem; }
+    [data-page="partners"] .pt-steps > li::after { display: none; }
+    [data-page="partners"] .pt-steps > li::before { content: counter(pts); position: absolute; top: 0; left: 0; width: 2.2rem; height: 2.2rem; display: grid; place-items: center; background: #0b0a0c; border: 1px solid #d8b46a; color: #ecd59c; font: 700 .9rem var(--head, Poppins, sans-serif); box-shadow: 0 0 0 6px #0b0a0c, 0 0 24px -4px rgba(216,180,106,.45); }
+    [data-page="partners"] .pt-steps .pt-num, [data-page="partners"] .pt-steps .ab-ic { display: none; }
+    [data-page="partners"] .pt-steps h3 { font-size: 1.45rem; }
+    [data-page="partners"] .pt-tags { border: 0; padding: .4rem 0 0; gap: .35rem 1.1rem; }
+    [data-page="partners"] .pt-tags li { padding: 0; background: none; border: 0; color: #d8b46a; font-size: .82rem; letter-spacing: .02em; }
+    [data-page="partners"] .pt-tags li { display: inline-flex; align-items: center; gap: .45rem; }
+    [data-page="partners"] .pt-tags li::before { content: ""; width: .32rem; height: .32rem; background: #d8b46a; transform: rotate(45deg); opacity: .7; }
+    [data-page="partners"] .pt-who { gap: 0; margin-top: 2.5rem; border-top: 1px solid rgba(216,180,106,.3); }
+    [data-page="partners"] .pt-who::before { display: none; }
+    [data-page="partners"] .pt-who > li { counter-increment: none; padding: 2rem 2rem 0 0; }
+    [data-page="partners"] .pt-who > li + li { padding-left: 2rem; border-left: 1px solid rgba(255,255,255,.08); }
+    [data-page="partners"] .pt-who > li::before { display: none; }
+    [data-page="partners"] .pt-who .pt-k { color: #d8b46a; }
+    [data-page="partners"] .pt-choice { border: 0; background: radial-gradient(90% 120% at 0% 0%, rgba(255,20,147,.12), transparent 60%), radial-gradient(80% 120% at 100% 100%, rgba(216,180,106,.1), transparent 60%), linear-gradient(180deg, #141015, #0a090b); box-shadow: inset 0 0 0 1px rgba(216,180,106,.28), 0 40px 90px -50px rgba(255,20,147,.6); position: relative; }
+    [data-page="partners"] .pt-choice::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: linear-gradient(90deg, #ff1493, #ff74bf, #d8b46a); }
+    [data-page="partners"] .pt-choice .tier { padding: 2.4rem 2.4rem 2.2rem; }
+    [data-page="partners"] .pt-choice .tier.featured { background: none; box-shadow: none; }
+    [data-page="partners"] .pt-choice .tier + .tier { border-left: 1px solid rgba(216,180,106,.22); }
+    [data-page="partners"] .pt-choice .ibadge { display: none; }
+    [data-page="partners"] .pt-choice .badge { background: none; border-color: rgba(216,180,106,.5); color: #ecd59c; }
+    [data-page="partners"] .pt-choice .amt { color: #fff; }
+    [data-page="partners"] .pt-choice .tier.featured .amt { color: #ecd59c; }
+    [data-page="partners"] .pt-pack { background: none; border: 0; border-top: 1px solid rgba(216,180,106,.3); box-shadow: none; }
+    [data-page="partners"] .pt-pack .tr { padding: 1.2rem 0; border-bottom: 1px solid rgba(255,255,255,.08); }
+    [data-page="partners"] .pt-pack .pt-ic { color: #d8b46a; }
+    [data-page="partners"] .xm-row.pt-soon .xm-p b { color: #ecd59c; font-size: 1.1rem; letter-spacing: .04em; }
+    @media (max-width: 960px) { [data-page="partners"] .pt-steps { gap: 2rem; } [data-page="partners"] .pt-steps::before { left: 1.1rem; top: 1.1rem; bottom: 1rem; } [data-page="partners"] .pt-steps > li { padding: 0 0 0 3.6rem; } [data-page="partners"] .pt-who > li, [data-page="partners"] .pt-who > li + li { padding: 1.6rem 0; border-left: 0; border-bottom: 1px solid rgba(255,255,255,.08); } }
+    @media (max-width: 900px) { [data-page="partners"] .pt-choice .tier + .tier { border-left: 0; border-top: 1px solid rgba(216,180,106,.22); } }
   </style>
 </head>
 <body>
@@ -247,8 +281,8 @@
       <div class="section-head"><p class="label label-pink">How it works</p><h2>Three steps. <span class="accent">No admin for you.</span></h2><p class="fw-lede">You recommend us once. We handle everything after that, from the first message to the live site.</p></div>
       <ol class="pt-steps">
         <li><span class="pt-num" aria-hidden="true">01</span><span class="ab-ic"><svg class="ico"><use href="#i-key"/></svg></span><p class="pt-k">Step one</p><h3>Get your link</h3><p>Sign up below and your personal link appears straight away. We email it to you with a ready-made message for students and a login for your partner dashboard.</p><ul class="pt-tags"><li>Free</li><li>Instant</li></ul></li>
-        <li><span class="pt-num" aria-hidden="true">02</span><span class="ab-ic"><svg class="ico"><use href="#i-send"/></svg></span><p class="pt-k">Step two</p><h3>Share it with students</h3><p>Mention it on graduation day, add the QR card to certificate packs, or forward the WhatsApp message to your student group.</p><ul class="pt-tags"><li>QR card</li><li>WhatsApp text</li><li>Banners</li></ul></li>
-        <li><span class="pt-num" aria-hidden="true">03</span><span class="ab-ic"><svg class="ico"><use href="#i-card"/></svg></span><p class="pt-k">Step three</p><h3>Track it and get paid</h3><p>Every student who pays through your link is logged to you automatically. Your dashboard shows visits, sign-ups and what you're owed, and we pay you monthly.</p><ul class="pt-tags"><li>15% of every sign-up</li><li>Bank, PayPal or Wise</li></ul></li>
+        <li><span class="pt-num" aria-hidden="true">02</span><span class="ab-ic"><svg class="ico"><use href="#i-send"/></svg></span><p class="pt-k">Step two</p><h3>Share it with students</h3><p>Mention it on graduation day, add it to your course page, or forward the WhatsApp message to your student group.</p><ul class="pt-tags"><li>Course page</li><li>WhatsApp text</li><li>Banners</li></ul></li>
+        <li><span class="pt-num" aria-hidden="true">03</span><span class="ab-ic"><svg class="ico"><use href="#i-card"/></svg></span><p class="pt-k">Step three</p><h3>Track it and get paid</h3><p>Every student who pays through your link is logged to you automatically. Your dashboard shows visits, sign-ups and what you're owed, and we pay you monthly.</p><ul class="pt-tags"><li>15% of every sign-up</li><li>PayPal or Wise</li></ul></li>
       </ol>
     </div>
   </section>
@@ -282,6 +316,7 @@
         <div class="xm-row"><div class="xm-l"><h3>Starter</h3><p>One-page site with WhatsApp booking and a branded biolink.</p><span class="xm-note">Rises to <b>£30</b> at full price</span></div><span class="xm-dots" aria-hidden="true"></span><div class="xm-p"><small>you earn now</small><b>£11</b></div></div>
         <div class="xm-row"><div class="xm-l"><h3>Growth</h3><p>Multi-page site with calendar booking and Google Business setup.</p><span class="xm-note">Rises to <b>£90</b> at full price</span></div><span class="xm-dots" aria-hidden="true"></span><div class="xm-p"><small>you earn now</small><b>£34</b></div></div>
         <div class="xm-row"><div class="xm-l"><h3>Full System</h3><p>Site, booking, automatic reminders and a clinic dashboard.</p><span class="xm-note">Rises to <b>£150</b> at full price</span></div><span class="xm-dots" aria-hidden="true"></span><div class="xm-p"><small>you earn now</small><b>£56</b></div></div>
+        <div class="xm-row pt-soon"><div class="xm-l"><h3>Directory listings</h3><p>Earn when someone you refer buys a SunnaHealing UK Hijama directory listing on its own, without a website.</p><span class="xm-note">Directory payments open soon</span></div><span class="xm-dots" aria-hidden="true"></span><div class="xm-p"><small>status</small><b>Coming soon</b></div></div>
         <div class="xm-row"><div class="xm-l"><h3>Your students</h3><p>10% off any plan through your link, plus free Google Business setup on Starter.</p><span class="xm-note">Starts when launch pricing ends</span></div><span class="xm-dots" aria-hidden="true"></span><div class="xm-p"><small>they save</small><b>10%</b></div></div>
       </div>
       <p class="fine pay-note">Launch prices are already half price, so student discounts begin once launch pricing ends. You earn 15% at every stage: about £11, £34 or £56 at launch prices, £15, £45 or £75 at half price, and £30, £90 or £150 at full price.</p>
@@ -309,11 +344,11 @@
     <div class="container split">
       <div class="hs-left"><p class="label label-pink">Partner pack</p><h2>Everything you need <span class="accent">to share it.</span></h2><p class="hs-lede">As soon as you sign up, you get a ready-made pack with your link built in. Use what suits your course.</p>
         <ul class="hs-ticks"><li>Every pack carries your own link</li><li>Banners in six sizes, ready to post</li><li>Updated free whenever prices change</li></ul></div>
-      <div class="card table">
+      <div class="card table pt-pack">
         <div class="tr"><div><b>WhatsApp message</b><span>A short message to forward to your student group, with your link and code.</span></div><span class="tp"><svg class="ico pt-ic"><use href="#i-wa"/></svg></span></div>
-        <div class="tr"><div><b>QR card</b><span>A printable card for certificate packs and graduation day.</span></div><span class="tp"><svg class="ico pt-ic"><use href="#i-tag"/></svg></span></div>
+        <div class="tr"><div><b>Banners in six sizes</b><span>For Instagram, Facebook, stories and blogs, with HTML to paste into your site.</span></div><span class="tp"><svg class="ico pt-ic"><use href="#i-layout"/></svg></span></div>
         <div class="tr"><div><b>Course page line</b><span>One sentence and a link for your website or booking page.</span></div><span class="tp"><svg class="ico pt-ic"><use href="#i-link"/></svg></span></div>
-        <div class="tr"><div><b>One-page guide</b><span>What students get, prices and demos, to send to anyone who asks.</span></div><span class="tp"><svg class="ico pt-ic"><use href="#i-form"/></svg></span></div>
+        <div class="tr"><div><b>Monthly statement</b><span>Download your sign-ups and fees for any month from your dashboard.</span></div><span class="tp"><svg class="ico pt-ic"><use href="#i-chart"/></svg></span></div>
       </div>
     </div>
   </section>

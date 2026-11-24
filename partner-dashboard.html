@@ -92,6 +92,9 @@
     @media (max-width: 520px) { .pd-banners { grid-template-columns: 1fr; } }
     @media (max-width: 1000px) { .pd-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     /* Premium dashboard */
+    .pd-th-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem; }
+    .pd-select { background: #0b0a0c; color: #fff; border: 1px solid rgba(255,255,255,.2); padding: .5rem .7rem; font: inherit; font-size: .85rem; }
+    .pd-select:focus-visible { outline: 2px solid #ffa6d5; outline-offset: 2px; }
     .pd-hero { position: relative; display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); border: 1px solid rgba(255,20,147,.35); background: radial-gradient(120% 140% at 0% 0%, rgba(255,20,147,.16), transparent 55%), radial-gradient(90% 120% at 100% 100%, rgba(216,180,106,.12), transparent 60%), linear-gradient(180deg, #141015, #0a090b); box-shadow: inset 0 0 0 1px rgba(216,180,106,.18), 0 30px 80px -40px rgba(255,20,147,.55); }
     .pd-hero::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: linear-gradient(90deg, #ff1493, #ff74bf, #d8b46a); }
     .pd-hero-main { padding: 1.7rem 1.8rem 1.5rem; min-width: 0; }
@@ -269,7 +272,7 @@
         </div>
 
         <div class="card pd-table">
-          <div class="pd-th"><h3>Your sign-ups</h3><p class="pd-muted">Fees become ready 14 days after payment, once the client's revision period ends.</p></div>
+          <div class="pd-th pd-th-row"><div><h3>Your sign-ups</h3><p class="pd-muted">Fees become ready 14 days after payment, once the client's revision period ends.</p></div><div class="pd-actions pd-dl"><label class="sr-only" for="pd-month">Statement month</label><select id="pd-month" class="pd-select"><option value="">All time</option></select><button type="button" class="btn btn-outline btn-sm" id="pd-csv">Download statement</button></div></div>
           <div class="pd-scroll"><table><thead><tr><th>Date</th><th>Client</th><th>Plan</th><th>Your fee</th><th>Status</th></tr></thead><tbody id="pd-rows"></tbody></table></div>
           <p class="pd-empty" id="pd-empty" hidden>No sign-ups yet. Share your link with your next class or in your student group, and they'll appear here as soon as someone pays.</p>
         </div>
@@ -317,7 +320,16 @@
   var fmt = function (t) { return new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); };
   var store = { get: function () { try { return localStorage.getItem(KEY); } catch (e) { return null; } }, set: function (v) { try { localStorage.setItem(KEY, v); } catch (e) {} }, del: function () { try { localStorage.removeItem(KEY); } catch (e) {} } };
   function view(name) { ['pd-login', 'pd-loading', 'pd-app'].forEach(function (v) { $(v).hidden = v !== name; }); }
-  var msg = '', link = '';
+  var msg = '', link = '', refs = [], slugName = '';
+  function monthKey(t) { var d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
+  function monthName(k) { var p = k.split('-'); return new Date(+p[0], +p[1] - 1, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }); }
+  function csvCell(v) { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+  function downloadCsv(name, lines) {
+    var blob = new Blob(['\ufeff' + lines.map(function (l) { return l.map(csvCell).join(','); }).join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
+  var statusText = { pending: 'Pending', ready: 'Ready to pay', paid: 'Paid', void: 'Cancelled' };
   function payUI(m) { $('pd-pc-wrap').hidden = !m; $('pd-pc-l').textContent = m + (m === 'Wise' ? ' account email' : ' email'); }
   function payState(method, contact) {
     var el = $('pd-paystate'), ok = method === 'PayPal' || method === 'Wise';
@@ -367,6 +379,10 @@
           rows.appendChild(tr);
         });
         $('pd-empty').hidden = d.referrals.length > 0;
+        refs = d.referrals; slugName = p.org || p.name;
+        var ms = $('pd-month'); ms.length = 1;
+        refs.map(function (r) { return monthKey(r.date); }).filter(function (k, i, a) { return a.indexOf(k) === i; }).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = monthName(k); ms.appendChild(o); });
+        $('pd-csv').disabled = !refs.length;
         link = p.link;
         var caps = [
           ['Instagram / Facebook', "If you run a Hijama practice, this is worth a look. Aafiyah Digital builds websites with Sunnah-day booking and WhatsApp booking, made by a Hijama therapist. Demos and prices: " + p.link + " #ad"],
@@ -423,6 +439,14 @@
   }
   $('pd-copy').addEventListener('click', function () { copy(this, $('pd-link').textContent, 'Copied'); });
   $('pd-copymsg').addEventListener('click', function () { copy(this, msg, 'Message copied'); });
+  $('pd-csv').addEventListener('click', function () {
+    var m = $('pd-month').value, list = refs.filter(function (r) { return !m || monthKey(r.date) === m; });
+    var total = list.filter(function (r) { return r.status !== 'void'; }).reduce(function (a, r) { return a + r.fee; }, 0);
+    var rows = [['Date', 'Client', 'Plan', 'Your fee (GBP)', 'Status', 'Paid to you on']].concat(list.map(function (r) {
+      return [fmt(r.date), r.customer, r.plan, (r.fee / 100).toFixed(2), r.status === 'pending' && r.awaitingBalance ? 'Pending until paid in full' : statusText[r.status] || r.status, r.paidAt ? fmt(r.paidAt) : ''];
+    })).concat([[], ['Total fees (excluding cancelled)', '', '', (total / 100).toFixed(2)]]);
+    downloadCsv('aafiyah-partner-statement-' + (m || 'all-time') + '.csv', rows);
+  });
   if (navigator.share) { $('pd-native').hidden = false; $('pd-native').addEventListener('click', function () { navigator.share({ text: msg }).catch(function () {}); }); }
 })();
 </script>
