@@ -54,7 +54,8 @@ export default {
 
     if (request.method === "GET" && url.pathname.startsWith("/f/")) {
       const key = decodeURIComponent(url.pathname.slice(3));
-      if (!/^[a-f0-9]{32}\/[^/]+$/.test(key)) return new Response("Not found", { status: 404 });
+      // Only uploaded files (named "1-photo.jpg" etc.). answers.json holds the client's details and is never served.
+      if (!/^[a-f0-9]{32}\/\d+-[^/]+$/.test(key)) return new Response("Not found", { status: 404 });
       const obj = await env.UPLOADS.get(key);
       if (!obj) return new Response("Not found", { status: 404 });
       const h = new Headers();
@@ -204,7 +205,7 @@ function corsHeaders(request, env) {
   const ok = allowed.includes(origin) || /^https:\/\/[a-z0-9-]+-aafiyahdigital\.invoice-7d6\.workers\.dev$/.test(origin) || /^http:\/\/localhost:\d+$/.test(origin);
   return { "Access-Control-Allow-Origin": ok ? origin : allowed[0], "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, Authorization", Vary: "Origin" };
 }
-function json(obj, status, headers) { return new Response(JSON.stringify(obj), { status, headers: { ...headers, "content-type": "application/json" } }); }
+function json(obj, status, headers) { return new Response(JSON.stringify(obj), { status, headers: { ...headers, "content-type": "application/json", "x-content-type-options": "nosniff", "strict-transport-security": "max-age=31536000" } }); }
 function clean(v, max) { return String(v == null ? "" : v).replace(/\r\n/g, "\n").trim().slice(0, max); }
 function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 function safeName(n) { const base = String(n || "file").split(/[\\/]/).pop().replace(/[^\w.\- ]+/g, "").replace(/\s+/g, "-").slice(-80); return base || "file"; }

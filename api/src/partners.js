@@ -300,6 +300,12 @@ async function payout(request, env, cors) {
   const c = clean(contact, 200).toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c)) return json({ ok: false, error: `Add the email address for your ${m} account.` }, 400, cors);
   await env.DB.prepare("UPDATE partners SET payout = ?, payout_contact = ? WHERE id = ?").bind(m, c, p.id).run();
+  // Tell the partner (at their login email) whenever payout details change, so a stolen session can't quietly redirect fees.
+  if (p.payout !== m || p.payout_contact !== c) {
+    try {
+      await env.SEND(env, { to: p.email, reply_to: env.TO_EMAIL, subject: "Your payout details were changed", html: shell("Payout details changed", `Assalamu alaikum ${esc(String(p.name).split(" ")[0])}. Your partner fees will now be paid by ${esc(m)} to ${esc(c)}. If you didn't make this change, reply to this email straight away and we'll hold your payouts.`) });
+    } catch (e) { console.error("payout change email failed", e && e.message); }
+  }
   return json({ ok: true }, 200, cors);
 }
 
@@ -326,7 +332,7 @@ function gbp(p) { return "£" + (p / 100).toFixed(p % 100 ? 2 : 0); }
 async function readJson(request) { try { return await request.json(); } catch { return {}; } }
 async function sha256(s) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join(""); }
 function safeEqual(a, b) { if (a.length !== b.length) return false; let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0; }
-function json(obj, status, headers) { return new Response(JSON.stringify(obj), { status, headers: { ...headers, "content-type": "application/json" } }); }
+function json(obj, status, headers) { return new Response(JSON.stringify(obj), { status, headers: { ...headers, "content-type": "application/json", "x-content-type-options": "nosniff", "strict-transport-security": "max-age=31536000" } }); }
 function clean(v, max) { return String(v == null ? "" : v).replace(/\r\n/g, "\n").trim().slice(0, max); }
 function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 function randomId() { const b = new Uint8Array(16); crypto.getRandomValues(b); return [...b].map((x) => x.toString(16).padStart(2, "0")).join(""); }

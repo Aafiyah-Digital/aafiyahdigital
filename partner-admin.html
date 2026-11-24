@@ -239,7 +239,7 @@
   function pill(s) { var p = document.createElement('span'); p.className = 'pd-pill pd-' + s; p.textContent = { pending: 'Pending', ready: 'Owed', paid: 'Paid', void: 'Void' }[s] || s; return p; }
 
   var dueRows = [], armed = false;
-  function csvCell(v) { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+  function csvCell(v) { v = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(v) && !/^-?\d+(\.\d+)?$/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
   function download(name, lines, bom) {
     var blob = new Blob([(bom ? '\ufeff' : '') + lines.map(function (l) { return l.map(csvCell).join(','); }).join('\r\n') + '\r\n'], { type: 'text/csv' });
     var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
