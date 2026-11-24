@@ -86,7 +86,13 @@
     .pd-cap b { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: #ff6ab8; }
     .pd-cap p { margin: .4rem 0 .5rem; color: rgba(255,255,255,.82); font-size: .92rem; }
     .pd-cap .text-link { background: none; border: 0; cursor: pointer; font: inherit; font-size: .85rem; padding: 0; }
-    .pd-payform { margin-top: 1rem; max-width: 34rem; }
+    .pd-payform { margin-top: 1.2rem; max-width: 36rem; display: grid; gap: 1.2rem; }
+    .pd-payform .mw-fields { margin: 0 !important; }
+    .pd-payform .pd-actions { margin: 0; }
+    .pd-payform .btn { box-shadow: none; }
+    #pd-paymsg { font-size: .88rem; }
+    .pd-foot { padding: 1.4rem 1.6rem 0; margin-top: 2rem; border-top: 1px solid rgba(216,180,106,.2); max-width: none; }
+    @media (max-width: 480px) { .pd-foot { padding-inline: 0; } }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
     @media (max-width: 900px) { .pd-banners { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 520px) { .pd-banners { grid-template-columns: 1fr; } }
