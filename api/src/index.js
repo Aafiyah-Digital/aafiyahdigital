@@ -189,13 +189,13 @@ function emailHtml(title, intro, d, files, waLink) {
     `<tr><td style="padding:10px 12px;border-bottom:1px solid #2a1f26;color:#ff6ab8;font:600 12px/1.4 Arial,sans-serif;text-transform:uppercase;letter-spacing:.08em;vertical-align:top;width:34%">${esc(label)}</td><td style="padding:10px 12px;border-bottom:1px solid #2a1f26;color:#f4f4f5;font:14px/1.6 Arial,sans-serif;white-space:pre-wrap">${esc(d[k])}</td></tr>`).join("");
   const fileList = files.length
     ? `<p style="color:#ff6ab8;font:700 12px Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;margin:24px 0 8px">Uploads</p><ul style="padding-left:18px;margin:0">${files.map((f) => `<li style="margin:4px 0"><a style="color:#ffd6ea" href="${esc(f.url)}">${esc(f.name)}</a></li>`).join("")}</ul>` : "";
-  const wa = waLink ? `<p style="margin:28px 0 0"><a href="${esc(waLink)}" style="display:inline-block;background:#ff1493;color:#fff;text-decoration:none;font:700 15px Arial,sans-serif;padding:14px 22px">Message us on WhatsApp</a></p>` : "";
-  return `<div style="background:#0b0a0c;padding:32px 16px"><div style="max-width:620px;margin:0 auto;background:#120d11;border-top:3px solid #ff1493;padding:28px 24px">
+  const wa = waLink ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 0"><tr><td bgcolor="#ff1493" style="background:#ff1493"><a class="ad-btn" href="${esc(waLink)}" style="display:inline-block;padding:14px 22px;font:700 15px Arial,sans-serif;color:#ffffff;text-decoration:none"><span style="color:#ffffff">Message us on WhatsApp</span></a></td></tr></table>` : "";
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"><style>:root{color-scheme:dark;supported-color-schemes:dark}a.ad-btn,a.ad-btn span{color:#ffffff!important;-webkit-text-fill-color:#ffffff!important}</style></head><body style="margin:0;padding:0;background:#0b0a0c" bgcolor="#0b0a0c"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#0b0a0c" style="background:#0b0a0c"><tr><td align="center" style="padding:32px 16px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#120d11" style="max-width:620px;background:#120d11;border-top:3px solid #ff1493"><tr><td style="padding:28px 24px;background:#120d11" bgcolor="#120d11">
 <p style="margin:0 0 6px;font:700 20px Arial,sans-serif;color:#fff"><span style="color:#ff1493">Aafiyah</span> Digital</p>
 <h1 style="margin:18px 0 8px;font:700 24px/1.25 Arial,sans-serif;color:#fff">${esc(title)}</h1>
 <p style="margin:0 0 20px;color:#c4c4cc;font:15px/1.6 Arial,sans-serif">${intro}</p>
 <table role="presentation" style="width:100%;border-collapse:collapse;background:#0d0a0c">${rows}</table>${fileList}${wa}
-<p style="margin:28px 0 0;color:#71717a;font:12px Arial,sans-serif">Aafiyah Digital · hello@aafiyahdigital.com</p></div></div>`;
+<p style="margin:28px 0 0;color:#71717a;font:12px Arial,sans-serif">Aafiyah Digital · hello@aafiyahdigital.com</p></td></tr></table></td></tr></table></body></html>`;
 }
 
 function corsHeaders(request, env) {
