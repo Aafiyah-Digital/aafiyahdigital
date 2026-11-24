@@ -50,6 +50,7 @@ export async function handlePartners(request, env, url, cors) {
 async function signup(request, env, cors) {
   const f = await request.formData();
   if (String(f.get("sq_trap") || "").trim()) return json({ ok: true, slug: "", link: "" }, 200, cors);
+  if (!(await env.HUMAN(request, env, f.get("cf-turnstile-response")))) return json({ ok: false, error: "Please wait for the security check to finish, then try again." }, 400, cors);
   const d = {
     name: clean(f.get("name"), 120), org: clean(f.get("org"), 160), email: clean(f.get("email"), 200).toLowerCase(),
     type: clean(f.get("type"), 80), students: clean(f.get("students"), 40), site: clean(f.get("site"), 200),
@@ -126,7 +127,8 @@ async function uniqueSlug(env, base) {
 
 /* ---------- login ---------- */
 async function login(request, env, cors) {
-  const { email } = await readJson(request);
+  const { email, cf } = await readJson(request);
+  if (!(await env.HUMAN(request, env, cf))) return json({ ok: false, error: "Please wait for the security check to finish, then try again." }, 400, cors);
   const e = clean(email, 200).toLowerCase();
   if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) await sendLoginLink(env, e);
   // Same answer either way, so the form can't be used to discover who is a partner.

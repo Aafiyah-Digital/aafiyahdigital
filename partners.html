@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Poppins:wght@600;700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" /><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Poppins:wght@600;700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" media="print" onload="this.media=\'all\'" /><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Poppins:wght@600;700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" /></noscript>
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Amiri&amp;text=%EF%B7%BA&amp;display=swap" /><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&amp;text=%EF%B7%BA&amp;display=swap" media="print" onload="this.media=\'all\'" /><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&amp;text=%EF%B7%BA&amp;display=swap" /></noscript>
-  <link rel="stylesheet" href="/site.css?v=2026-11-22d" />
+  <link rel="stylesheet" href="/site.css?v=2026-11-24t" />
   <script>
     window.AAFIYAH_TRACKING = {
       ga4MeasurementId: "G-G6K5R3SBF4",
@@ -100,6 +100,7 @@
     @media (max-width: 960px) { [data-page="partners"] .pt-steps { gap: 2rem; } [data-page="partners"] .pt-steps::before { left: 1.1rem; top: 1.1rem; bottom: 1rem; } [data-page="partners"] .pt-steps > li { padding: 0 0 0 3.6rem; } [data-page="partners"] .pt-who > li, [data-page="partners"] .pt-who > li + li { padding: 1.6rem 0; border-left: 0; border-bottom: 1px solid rgba(255,255,255,.08); } }
     @media (max-width: 900px) { [data-page="partners"] .pt-choice .tier + .tier { border-left: 0; border-top: 1px solid rgba(216,180,106,.22); } }
   </style>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body>
 <script>window.__PAGE="partners";</script>
@@ -399,6 +400,7 @@
           <label class="full pt-terms"><input type="checkbox" name="terms" value="yes"><span>I'll say I earn a fee when I share my link (for example #ad). I'm an independent partner and responsible for what I post. <a href="#pt-faq">Partner terms</a></span></label>
           <div class="sq-hp" aria-hidden="true"><label>Leave this empty<input name="sq_trap" type="text" tabindex="-1" autocomplete="new-password" data-lpignore="true" data-1p-ignore></label></div>
         </div>
+        <div class="cf-turnstile" data-sitekey="0x4AAAAAAGRBpbQs_u2YdkNG" data-theme="dark" data-appearance="interaction-only" data-size="flexible"></div>
         <p class="mw-err" id="pt-err" hidden></p>
         <button type="submit" class="btn btn-primary btn-block btn-lg" id="pt-go"><svg class="ico"><use href="#i-key"/></svg><span>Get my partner link</span></button>
         <p class="mw-fine">Free to join. Creators are reviewed by hand, usually within two working days.</p>
@@ -443,7 +445,7 @@
   }
   f.addEventListener('change', function (e) { if (e.target.name === 'kind') setKind(e.target.value); });
   document.querySelectorAll('[data-pt-kind]').forEach(function (b) { b.addEventListener('click', function () { setKind(b.getAttribute('data-pt-kind')); }); });
-  function fail(msg) { err.textContent = msg; err.hidden = false; go.disabled = false; var k = (f.querySelector('input[name="kind"]:checked') || {}).value; go.querySelector('span').textContent = k === 'creator' ? 'Apply as a creator' : 'Get my partner link'; }
+  function fail(msg) { err.textContent = msg; err.hidden = false; go.disabled = false; if (window.turnstile) turnstile.reset(f.querySelector('.cf-turnstile')); var k = (f.querySelector('input[name="kind"]:checked') || {}).value; go.querySelector('span').textContent = k === 'creator' ? 'Apply as a creator' : 'Get my partner link'; }
   f.addEventListener('submit', function (e) {
     e.preventDefault();
     var fd = new FormData(f);
@@ -730,7 +732,7 @@
 </div>
 
 
-<script src="/site.js?v=2026-11-22d"></script>
+<script src="/site.js?v=2026-11-24t"></script>
 
 </body>
 </html>

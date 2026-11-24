@@ -4484,3 +4484,8 @@ body:not(.is-demo) .btn-primary:hover, body:not(.is-demo) .of-cta:hover, body:no
   body:not(.is-demo) main .dx-actions { flex-wrap: wrap; }
   body:not(.is-demo) main .wl-form .btn { align-self: flex-start; }
 }
+
+/* Cloudflare Turnstile bot check: invisible unless a challenge is needed */
+.cf-turnstile { width: 100%; max-width: 100%; }
+.cf-turnstile:empty { display: none; }
+.wl-form .cf-turnstile { flex: 1 1 100%; }

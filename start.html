@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Poppins:wght@600;700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" /><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Poppins:wght@600;700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" media="print" onload="this.media=\'all\'" /><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Poppins:wght@600;700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" /></noscript>
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Amiri&amp;text=%EF%B7%BA&amp;display=swap" /><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&amp;text=%EF%B7%BA&amp;display=swap" media="print" onload="this.media=\'all\'" /><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&amp;text=%EF%B7%BA&amp;display=swap" /></noscript>
-  <link rel="stylesheet" href="/site.css?v=2026-11-22d" />
+  <link rel="stylesheet" href="/site.css?v=2026-11-24t" />
   <script>
     window.AAFIYAH_TRACKING = {
       ga4MeasurementId: "G-G6K5R3SBF4",
@@ -35,6 +35,7 @@
   </script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://aafiyahdigital.com/#org", "name": "Aafiyah Digital", "url": "https://aafiyahdigital.com/", "logo": "https://aafiyahdigital.com/aafiyah-digital-logo.png", "email": "hello@aafiyahdigital.com", "sameAs": ["https://www.instagram.com/aafiyahdigital", "https://www.facebook.com/aafiyahdigital", "https://www.linkedin.com/company/aafiyah-digital/"]}]}</script>
   <script src="/tracking.js" defer></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body>
 <script>window.__PAGE="start";</script>
@@ -143,6 +144,7 @@ Dry cupping £40…"></textarea></label><label for="hours" class="">Days and hou
 Brands, shops or salons whose style you love, and what you like about each.
 Websites, Instagram, TikTok or Pinterest links you like.
 Anything you don't want."></textarea></label><div class="sq-drop full" id="sq-drop"><input id="files" name="files" type="file" multiple accept="image/*,application/pdf"><div class="sq-drop-in"><span class="sq-ic"><svg class="ico"><use href="#i-plus"/></svg></span><b>Upload your logo, photos and inspiration</b><small>Images or PDF · up to 12 files · 10 MB each</small></div><ul class="sq-files" id="sq-files"></ul></div></div></fieldset><fieldset class="sq-step" data-step="3" hidden><legend><span class="sq-n">Step 4 of 4</span>Online</legend><p class="sq-sub">Where people find you.</p><div class="mw-fields"><label for="domain" class="">Domain<input id="domain" name="domain" type="text" placeholder="yourclinic.co.uk, or &quot;help me get one&quot;"></label><label for="socials" class="">Social links<input id="socials" name="socials" type="text" placeholder="@yourclinic on Instagram, TikTok…"></label><label for="google" class="">Google Business Profile?<select id="google" name="google"><option>I have one</option><option>I need one set up</option><option>Not sure</option></select></label><label for="notes" class="full">Anything else?<textarea id="notes" name="notes" rows="4" placeholder="Anything we should know: questions, must-haves, dates…"></textarea></label></div></fieldset>
+      <div class="cf-turnstile" data-sitekey="0x4AAAAAAGRBpbQs_u2YdkNG" data-theme="dark" data-appearance="interaction-only" data-size="flexible"></div>
       <p class="mw-err" id="sq-err" hidden></p>
       <div class="sq-nav"><button type="button" class="btn btn-outline btn-lg" id="sq-back" hidden>Back</button><button type="button" class="btn btn-primary btn-lg" id="sq-next">Next <svg class="ico"><use href="#i-arrow"/></svg></button><button type="submit" class="btn btn-primary btn-lg" id="sq-send" hidden>Send my answers <svg class="ico"><use href="#i-arrow"/></svg></button></div>
     </form>
@@ -494,7 +496,7 @@ Anything you don't want."></textarea></label><div class="sq-drop full" id="sq-dr
 </div>
 
 
-<script src="/site.js?v=2026-11-22d"></script>
+<script src="/site.js?v=2026-11-24t"></script>
 
 <script>
 (function(){
@@ -529,7 +531,7 @@ Anything you don't want."></textarea></label><div class="sq-drop full" id="sq-dr
       f.hidden=true;document.getElementById('sq-dots').hidden=true;
       document.getElementById('sq-ref').textContent=d.id||'';document.getElementById('sq-wa').href=d.wa||waLink();document.getElementById('sq-done').hidden=false;
       window.scrollTo({top:0,behavior:'smooth'});
-    }).catch(function(x){err.innerHTML='';err.appendChild(document.createTextNode(x.message+' You can send your details on WhatsApp instead: '));var a=document.createElement('a');a.href=waLink();a.target='_blank';a.rel='noopener';a.textContent='Open WhatsApp';a.style.color='#ff6ab8';err.appendChild(a);err.hidden=false;send.disabled=false;send.innerHTML='Send my answers';});
+    }).catch(function(x){err.innerHTML='';err.appendChild(document.createTextNode(x.message+' You can send your details on WhatsApp instead: '));var a=document.createElement('a');a.href=waLink();a.target='_blank';a.rel='noopener';a.textContent='Open WhatsApp';a.style.color='#ff6ab8';err.appendChild(a);err.hidden=false;send.disabled=false;send.innerHTML='Send my answers';if(window.turnstile)turnstile.reset(f.querySelector('.cf-turnstile'));});
   });
 })();
 </script>

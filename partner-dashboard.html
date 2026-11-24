@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Poppins:wght@600;700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" /><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Poppins:wght@600;700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" media="print" onload="this.media=\'all\'" /><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Poppins:wght@600;700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" /></noscript>
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Amiri&amp;text=%EF%B7%BA&amp;display=swap" /><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&amp;text=%EF%B7%BA&amp;display=swap" media="print" onload="this.media=\'all\'" /><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&amp;text=%EF%B7%BA&amp;display=swap" /></noscript>
-  <link rel="stylesheet" href="/site.css?v=2026-11-22d" />
+  <link rel="stylesheet" href="/site.css?v=2026-11-24t" />
   <script>
     window.AAFIYAH_TRACKING = {
       ga4MeasurementId: "G-G6K5R3SBF4",
@@ -139,6 +139,7 @@
     @media (max-width: 860px) { .pd-hero { grid-template-columns: 1fr; } .pd-hero-side { border-left: 0; border-top: 1px solid rgba(216,180,106,.2); } .pd-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 480px) { .pd-hero-main, .pd-hero-side { padding: 1.3rem 1.1rem; } .pd-hero .pt-link { flex-wrap: wrap; } .pd-hero .pt-link code { flex-basis: 100%; } .pd-payopts { grid-template-columns: 1fr; } .pd-steps { grid-template-columns: 1fr; gap: .5rem; } .pd-steps li { display: grid; grid-template-columns: 1.6rem 1fr; column-gap: .8rem; padding: .8rem .9rem; } .pd-steps li::before { margin: 0; grid-row: span 2; } .pd-stat b { font-size: 1.6rem; } }
   </style>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body>
 <script>window.__PAGE="partner-dashboard";</script>
@@ -240,6 +241,7 @@
         <p class="pd-lede">Enter the email you signed up with. We'll send you a login link that works once, for 30 minutes.</p>
         <form id="pd-form" class="card pd-card" novalidate>
           <div class="mw-fields" style="grid-template-columns:1fr;margin:0 0 1rem"><label for="pd-email">Email<input id="pd-email" type="email" autocomplete="email" placeholder="you@youracademy.co.uk"></label></div>
+          <div class="cf-turnstile" style="margin:0 0 1rem" data-sitekey="0x4AAAAAAGRBpbQs_u2YdkNG" data-theme="dark" data-appearance="interaction-only" data-size="flexible"></div>
           <p class="mw-err" id="pd-err" hidden></p>
           <button type="submit" class="btn btn-primary btn-block btn-lg" id="pd-go"><svg class="ico"><use href="#i-mail"/></svg><span>Email me a login link</span></button>
         </form>
@@ -433,9 +435,12 @@
     var em = $('pd-email').value.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { $('pd-err').textContent = 'Enter the email you signed up with.'; $('pd-err').hidden = false; return; }
     $('pd-go').disabled = true;
-    fetch(API + '/partners/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: em }) })
-      .then(function () { $('pd-form').hidden = true; $('pd-sent').hidden = false; })
-      .catch(function () { $('pd-go').disabled = false; $('pd-err').textContent = 'We could not reach the server. Please try again.'; $('pd-err').hidden = false; });
+    var tk = $('pd-form').querySelector('[name="cf-turnstile-response"]');
+    var again = function (msg) { $('pd-go').disabled = false; $('pd-err').textContent = msg; $('pd-err').hidden = false; if (window.turnstile) turnstile.reset($('pd-form').querySelector('.cf-turnstile')); };
+    fetch(API + '/partners/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: em, cf: tk ? tk.value : '' }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { if (d && d.ok === false) { again(d.error || 'Something went wrong. Please try again.'); return; } $('pd-form').hidden = true; $('pd-sent').hidden = false; })
+      .catch(function () { again('We could not reach the server. Please try again.'); });
   });
   $('pd-payform').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -801,7 +806,7 @@
 </div>
 
 
-<script src="/site.js?v=2026-11-22d"></script>
+<script src="/site.js?v=2026-11-24t"></script>
 
 </body>
 </html>

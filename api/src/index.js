@@ -78,7 +78,7 @@ export default {
 
     if (url.pathname.startsWith("/partners/") || url.pathname === "/stripe/webhook") {
       try {
-        const res = await handlePartners(request, { ...env, SEND: sendEmail }, url, cors);
+        const res = await handlePartners(request, { ...env, SEND: sendEmail, HUMAN: humanCheck }, url, cors);
         if (res) return res;
       } catch (err) {
         console.error("partners failed", err && err.stack ? err.stack : err);
@@ -99,6 +99,7 @@ async function handleStart(request, env, cors) {
 
   const form = await request.formData();
   if (String(form.get("sq_trap") || "").trim()) return json({ ok: true, id: "x", wa: "" }, 200, cors); // honeypot
+  if (!(await humanCheck(request, env, form.get("cf-turnstile-response")))) return json({ ok: false, error: BOT_MSG }, 400, cors);
 
   const data = {};
   for (const [k] of FIELDS) data[k] = clean(form.getAll(k).map(String).join(", "), k === "treatments" || k === "notes" || k === "inspo" ? 4000 : 500);
@@ -152,6 +153,7 @@ async function handleStart(request, env, cors) {
 async function handleWaitlist(request, env, cors) {
   const form = await request.formData();
   if (String(form.get("sq_trap") || "").trim()) return json({ ok: true }, 200, cors);
+  if (!(await humanCheck(request, env, form.get("cf-turnstile-response")))) return json({ ok: false, error: BOT_MSG }, 400, cors);
   const d = { name: clean(form.get("name"), 120), email: clean(form.get("email"), 200), business: clean(form.get("business"), 200), instagram: clean(form.get("instagram"), 200), feature: clean(form.get("feature"), 80) || "Comment-to-DM" };
   if (!d.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) return json({ ok: false, error: "Please add a valid email." }, 400, cors);
   const id = randomId();
@@ -162,6 +164,30 @@ async function handleWaitlist(request, env, cors) {
     await sendEmail(env, { to: d.email, reply_to: env.TO_EMAIL, subject: `You're on the ${d.feature} waitlist`, html: emailHtml("You're on the list", `JazakAllah khair${d.name ? " " + esc(d.name.split(" ")[0]) : ""}. We'll email you as soon as ${esc(d.feature)} automation opens, and launch-pricing clients get it switched on first.`, {}, [], `https://wa.me/${env.WHATSAPP}?text=${encodeURIComponent("Assalamu alaikum, I joined the comment-to-DM waitlist and have a question:")}`) });
   } catch (e) { console.error("waitlist copy failed", e && e.message); }
   return json({ ok: true }, 200, cors);
+}
+
+// Cloudflare Turnstile: every public form that sends email or stores data carries a token from the widget.
+// No TURNSTILE_SECRET (local dev) = skip. Siteverify down = let the form through rather than lose a paying client.
+const BOT_MSG = "Please wait for the security check to finish, then try again.";
+export async function humanCheck(request, env, token) {
+  if (!env.TURNSTILE_SECRET) return true;
+  const t = String(token || "");
+  if (!t || t.length > 2048) return false;
+  const body = new FormData();
+  body.append("secret", env.TURNSTILE_SECRET);
+  body.append("response", t);
+  const ip = request.headers.get("cf-connecting-ip");
+  if (ip) body.append("remoteip", ip);
+  try {
+    const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body });
+    if (!res.ok) { console.error("turnstile siteverify", res.status); return true; }
+    const d = await res.json();
+    if (!d.success) console.warn("turnstile failed", JSON.stringify(d["error-codes"] || []));
+    return !!d.success;
+  } catch (e) {
+    console.error("turnstile unreachable", e && e.message);
+    return true;
+  }
 }
 
 async function sendEmail(env, { to, reply_to, subject, html }) {
