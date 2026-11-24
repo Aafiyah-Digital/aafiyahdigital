@@ -77,6 +77,25 @@
     .pd-foot b { color: #fff; margin-right: .3rem; }
     @media (max-width: 1000px) { .pd-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pd-hot { grid-column: 1 / -1; } }
     .pd-th-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem; }
+    .ad-cl td { vertical-align: top; }
+    .ad-cl small { display: block; color: rgba(255,255,255,.55); font-size: .8rem; margin-top: .15rem; overflow-wrap: anywhere; }
+    .cl-building { color: rgba(255,255,255,.75); border-color: rgba(255,255,255,.3); }
+    .cl-review { color: #ecd59c; border-color: rgba(236,213,156,.5); }
+    .cl-approved { color: #ecd59c; border-color: #d8b46a; background: rgba(216,180,106,.12); }
+    .cl-ready { color: #ff6ab8; border-color: #ff1493; background: rgba(255,20,147,.12); }
+    .cl-live { color: #7ee2a8; border-color: rgba(126,226,168,.5); }
+    .cl-closed { color: rgba(255,255,255,.45); border-color: rgba(255,255,255,.2); }
+    .cl-late { color: #ff8a8a; font-weight: 700; }
+    .cl-panel td { background: rgba(255,255,255,.025); padding: 1.1rem 1rem 1.3rem; }
+    .cl-form { display: grid; gap: .9rem; max-width: 44rem; }
+    .cl-form label { display: grid; gap: .35rem; font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.6); }
+    .cl-form input { padding: .65rem .8rem; border: 1px solid rgba(255,255,255,.18); background: rgba(0,0,0,.35); color: #fff; font: inherit; font-size: .9rem; text-transform: none; letter-spacing: 0; font-weight: 400; }
+    .cl-form input:focus { outline: none; border-color: #ff1493; }
+    .cl-form .hint { font-size: .8rem; color: rgba(255,255,255,.5); text-transform: none; letter-spacing: 0; font-weight: 400; }
+    .cl-link { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
+    .cl-link code { flex: 1 1 16rem; min-width: 0; overflow-wrap: anywhere; font-size: .8rem; color: #ffd6ea; }
+    .cl-quote { font-size: .88rem; color: rgba(255,255,255,.75); border-left: 2px solid rgba(255,20,147,.6); padding-left: .8rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .cl-msg { font-size: .85rem; color: #ffb3da; margin: 0; }
     .pd-select { background: #0b0a0c; color: #fff; border: 1px solid rgba(255,255,255,.2); padding: .5rem .7rem; font: inherit; font-size: .85rem; }
     .pd-select:focus-visible { outline: 2px solid #ffa6d5; outline-offset: 2px; }
     .ad-plink { background: none; border: 0; padding: 0; font: inherit; color: #fff; text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(255,20,147,.5); text-underline-offset: 3px; }
@@ -189,7 +208,7 @@
       </div>
 
       <div id="ad-app" hidden>
-        <div class="pd-top"><div><p class="label label-pink">Admin</p><h1 class="pd-h1">Partner <span class="accent">admin.</span></h1></div><div class="pd-actions"><button type="button" class="btn btn-outline btn-sm" id="ad-refresh">Refresh</button><button type="button" class="btn btn-outline btn-sm" id="ad-out">Lock</button></div></div>
+        <div class="pd-top"><div><p class="label label-pink">Admin</p><h1 class="pd-h1">Clients and <span class="accent">partners.</span></h1></div><div class="pd-actions"><button type="button" class="btn btn-outline btn-sm" id="ad-refresh">Refresh</button><button type="button" class="btn btn-outline btn-sm" id="ad-out">Lock</button></div></div>
 
         <div class="pd-stats">
           <div class="card pd-stat"><span>Partners</span><b id="a-partners">0</b><em id="a-clicks"></em></div>
@@ -197,6 +216,12 @@
           <div class="card pd-stat"><span>Pending</span><b id="a-pending">£0</b><em>In 14-day hold</em></div>
           <div class="card pd-stat pd-hot"><span>Owed now</span><b id="a-ready">£0</b><em>Pay this month</em></div>
           <div class="card pd-stat"><span>Paid out</span><b id="a-paid">£0</b><em>All time</em></div>
+        </div>
+
+        <div class="card pd-table">
+          <div class="pd-th pd-th-row"><div><h3>Clients</h3><p class="pd-muted" id="ad-cl-sum">Paid clients appear here when they send their questionnaire.</p></div><label class="sr-only" for="ad-cl-f">Show</label><select id="ad-cl-f" class="pd-select"><option value="open">In progress</option><option value="all">All clients</option></select></div>
+          <div class="pd-scroll"><table class="ad-cl"><thead><tr><th>Started</th><th>Client</th><th>Plan</th><th>Status</th><th>Next step</th><th></th></tr></thead><tbody id="ad-cl"></tbody></table></div>
+          <p class="pd-empty" id="ad-cl-empty" hidden>No clients in progress.</p>
         </div>
 
         <div class="card pd-table" id="ad-pend-card" hidden>
@@ -351,10 +376,84 @@
           cell(tr, st); tb.appendChild(tr);
         });
         $('ad-partners-empty').hidden = d.partners.length > 0;
+        clients = d.clients || []; renderClients();
       })
       .catch(function () { $('ad-err').textContent = 'We could not reach the server.'; $('ad-err').hidden = false; });
   }
 
+
+  /* ---------- clients ---------- */
+  var clients = [], openId = null;
+  var CL = { building: 'Building', review: 'With client', approved: 'Awaiting balance', ready: 'Go live', live: 'Live', closed: 'Closed' };
+  function clAction(id, body) {
+    return fetch(API + '/partners/admin/client', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key() }, body: JSON.stringify(Object.assign({ id: id }, body)) }).then(function (r) { return r.json(); });
+  }
+  function input(label, val, ph, hint) {
+    var l = document.createElement('label'); l.textContent = label; var i = document.createElement('input'); i.type = 'url'; i.value = val || ''; i.placeholder = ph; l.appendChild(i);
+    if (hint) { var h = document.createElement('span'); h.className = 'hint'; h.textContent = hint; l.appendChild(h); }
+    return { l: l, i: i };
+  }
+  function nextStep(c) {
+    var days = c.sent ? Math.floor((Date.now() - c.sent) / 864e5) : 0;
+    if (c.status === 'building') return 'Build it, then send for approval';
+    if (c.status === 'review') return 'Sent ' + fmt(c.sent) + ' (day ' + days + ')' + (c.changes ? ' · ' + c.changes + ' change request' + (c.changes > 1 ? 's' : '') : '') + (c.reminded ? ' · ' + c.reminded + ' reminder' + (c.reminded > 1 ? 's' : '') : '');
+    if (c.status === 'approved') return 'Approved ' + fmt(c.approved) + ', balance not paid yet';
+    if (c.status === 'ready') return 'Paid. Put the site live, then mark live';
+    if (c.status === 'live') return 'Live since ' + fmt(c.liveAt);
+    return 'Closed';
+  }
+  function renderClients() {
+    var tb = $('ad-cl'); tb.textContent = '';
+    var f = $('ad-cl-f').value, list = clients.filter(function (c) { return f === 'all' || (c.status !== 'live' && c.status !== 'closed'); });
+    list.forEach(function (c) {
+      var tr = document.createElement('tr');
+      cell(tr, fmt(c.created));
+      var who = document.createElement('span'); who.textContent = c.business; var sm = document.createElement('small'); sm.textContent = c.name + ' · ' + c.email + (c.phone ? ' · ' + c.phone : '') + ' · ref ' + c.ref; who.appendChild(sm); cell(tr, who);
+      var pl = document.createElement('span'); pl.textContent = c.planName; if (c.partner) { var ps = document.createElement('small'); ps.textContent = 'via ' + ((partnersBy[c.partner] || {}).org || c.partner); pl.appendChild(ps); } cell(tr, pl);
+      var pill2 = document.createElement('span'); pill2.className = 'pd-pill cl-' + c.status; pill2.textContent = CL[c.status] || c.status; cell(tr, pill2);
+      var ns = document.createElement('span'); ns.textContent = nextStep(c); if (c.overdue) { var o = document.createElement('small'); o.className = 'cl-late'; o.textContent = 'Over 30 days. You can close it under your terms.'; ns.appendChild(o); } cell(tr, ns);
+      cell(tr, btn(openId === c.id ? 'Hide' : 'Open', c.status === 'building' || c.status === 'ready' ? 'btn-primary' : 'btn-outline', function () { openId = openId === c.id ? null : c.id; renderClients(); }));
+      tb.appendChild(tr);
+      if (openId === c.id) tb.appendChild(panel(c));
+    });
+    $('ad-cl-empty').hidden = list.length > 0;
+    var todo = clients.filter(function (c) { return c.status === 'building' || c.status === 'ready'; }).length;
+    $('ad-cl-sum').textContent = todo ? todo + ' need' + (todo === 1 ? 's' : '') + ' you: build and send for approval, or put live. Everything else runs on its own.' : 'Nothing waiting on you. Approval, balance payment, reminders and partner fees run on their own.';
+  }
+  function panel(c) {
+    var tr = document.createElement('tr'); tr.className = 'cl-panel'; var td = document.createElement('td'); td.colSpan = 6; tr.appendChild(td);
+    var box = document.createElement('div'); box.className = 'cl-form'; td.appendChild(box);
+    var msg = document.createElement('p'); msg.className = 'cl-msg'; msg.setAttribute('role', 'status');
+    var run = function (b, body, done) { b.disabled = true; msg.textContent = ''; clAction(c.id, body).then(function (d) { b.disabled = false; if (!d.ok) { msg.textContent = d.error || 'That did not work.'; return; } if (done) done(d); load(); }).catch(function () { b.disabled = false; msg.textContent = 'We could not reach the server.'; }); };
+    if (c.lastChange) { var q = document.createElement('p'); q.className = 'cl-quote'; q.textContent = 'Latest change request (' + fmt(c.lastChangeAt) + '):\n' + c.lastChange; box.appendChild(q); }
+    if (c.status === 'building' || c.status === 'review') {
+      var pv = input('Preview link', c.preview, 'https://…-aafiyahdigital.invoice-7d6.workers.dev', 'The page the client will review. Sending again after changes gives them a fresh 14 days.');
+      box.appendChild(pv.l);
+      var bl = null;
+      if (c.deposit) { bl = input('Balance payment link', c.balanceLink, 'https://buy.stripe.com/…', c.balanceLink ? 'Stripe Payment Link for the other 50%. Change it for clients 6–10.' : 'No balance link set yet. Paste the Stripe Payment Link, or the client is asked to message you for it.'); box.appendChild(bl.l); }
+      var row = document.createElement('div'); row.className = 'pd-actions';
+      var sendB = btn(c.status === 'review' ? 'Send again' : 'Send for approval', 'btn-primary', function () { run(sendB, { action: 'send', preview: pv.i.value, balanceLink: bl ? bl.i.value : '' }); });
+      row.appendChild(sendB); box.appendChild(row);
+    }
+    if (c.link) {
+      var lk = document.createElement('div'); lk.className = 'cl-link'; var code = document.createElement('code'); code.textContent = c.link; lk.appendChild(code);
+      var cp = btn('Copy client link', 'btn-outline', function () { (navigator.clipboard ? navigator.clipboard.writeText(c.link) : Promise.reject()).then(function () { cp.textContent = 'Copied'; setTimeout(function () { cp.textContent = 'Copy client link'; }, 1600); }, function () { msg.textContent = 'Copy failed. Select the link and copy it.'; }); });
+      lk.appendChild(cp); box.appendChild(lk);
+    }
+    var more = document.createElement('div'); more.className = 'pd-actions';
+    if (c.status === 'ready') {
+      var lv = input('Live website address', c.live || '', 'https://www.theirdomain.co.uk', 'Emails the client their live link.'); box.appendChild(lv.l);
+      var liveB = btn('Mark live', 'btn-primary', function () { run(liveB, { action: 'live', live: lv.i.value }); }); more.appendChild(liveB);
+    }
+    if (c.deposit && (c.status === 'review' || c.status === 'approved')) { var pb = btn('Balance paid another way', 'btn-outline', function () { run(pb, { action: 'paid' }); }); more.appendChild(pb); }
+    if (c.link && c.status !== 'live' && c.status !== 'closed') { var nl = btn('Cancel this link', 'btn-outline', function () { run(nl, { action: 'newlink' }, function () { msg.textContent = 'Old link cancelled. Send again to email a new one.'; }); }); more.appendChild(nl); }
+    if (c.status === 'closed') { var ro = btn('Reopen', 'btn-outline', function () { run(ro, { action: 'reopen' }); }); more.appendChild(ro); }
+    else if (c.status !== 'live') { var cl = btn('Close project', 'btn-outline', function () { if (cl.dataset.armed) run(cl, { action: 'close' }); else { cl.dataset.armed = '1'; cl.textContent = 'Yes, close it'; } }); more.appendChild(cl); }
+    if (more.childNodes.length) box.appendChild(more);
+    box.appendChild(msg);
+    return tr;
+  }
+  $('ad-cl-f').addEventListener('change', renderClients);
   $('ad-form').addEventListener('submit', function (e) { e.preventDefault(); try { sessionStorage.setItem(KEY, $('ad-key').value.trim()); } catch (err) {} $('ad-key').value = ''; load(); });
   $('ad-refresh').addEventListener('click', load);
   $('ad-f-partner').addEventListener('change', renderRefs);

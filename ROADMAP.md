@@ -200,3 +200,11 @@ Steps 3, 4 and 5 can run side by side in separate chats.
 - Don't edit `aafiyah-backend/aafiyah-meta-webhook/handler.js` without an explicit OK.
 - `/privacy`, `/terms`, `/data-deletion` URLs never move. They are the URLs given to Meta.
 - Health notes are UK GDPR special category data. Bank details are never collected or stored.
+
+## Client approval flow (built 2026-11-24)
+- Paid questionnaire creates a client in /partner-admin (Clients). Build, paste preview link, Send for approval.
+- Client reviews at /approve (private link): request changes, or approve (+ pay 50% balance via Stripe Payment Link, client_reference_id=bal-<id>).
+- Webhook marks paid, unlocks partner fee, emails "Go live". Mark live in admin emails the client their live link.
+- Cron 09:00 UTC: reminders day 7 and day 13; admin flags 30+ days (close under terms).
+- TODO: balance Payment Links (Growth £112, Full System £187; later £149.50/£249.50), redirect to https://aafiyahdigital.com/approve?paid=1, then add to BALANCE_LINKS in api/src/clients.js.
+- Approval links are signed with ADMIN_TOKEN: rotating it cancels all open links (use Send again).

@@ -11,6 +11,8 @@
 // GET  /partners/admin      Authorization: Bearer <ADMIN_TOKEN>
 // POST /partners/admin/update  json: { id, status: "paid" | "void" | "pending" | "balance" }  ("balance" = client paid the other 50%)
 
+import { balancePaid, adminClients, adminClientAction } from "./clients.js";
+
 const SITE = "https://aafiyahdigital.com";
 const DAY = 86400000;
 const LOGIN_TTL = 30 * 60 * 1000; // login link: 30 minutes
@@ -43,6 +45,7 @@ export async function handlePartners(request, env, url, cors) {
   if (m === "GET" && p === "/partners/admin") return admin(request, env, cors);
   if (m === "POST" && p === "/partners/admin/update") return adminUpdate(request, env, cors);
   if (m === "POST" && p === "/partners/admin/partner") return adminPartner(request, env, cors);
+  if (m === "POST" && p === "/partners/admin/client") return isAdmin(request, env) ? adminClientAction(request, env, cors) : json({ ok: false, error: "Not allowed." }, 401, cors);
   return null;
 }
 
@@ -227,6 +230,9 @@ async function stripeWebhook(request, env) {
   const s = evt.data && evt.data.object;
   // Partner fees are only for one-off website plans. Hosting and care-plan subscriptions never earn a fee.
   if (!s || s.mode !== "payment") return new Response("ok");
+  // Balance payment from the client approval page (not a partner sale).
+  const cref = String(s.client_reference_id || "");
+  if (/^bal-[a-f0-9]{32}$/.test(cref)) return balancePaid(env, cref.slice(4), s);
   const slug = String((s && s.client_reference_id) || "").toLowerCase();
   if (!/^[a-z0-9-]{1,40}$/.test(slug)) return new Response("ok");
   const p = await env.DB.prepare("SELECT * FROM partners WHERE slug = ? AND status IN ('active', 'paused')").bind(slug).first();
@@ -278,7 +284,8 @@ async function admin(request, env, cors) {
   if (!isAdmin(request, env)) return json({ ok: false, error: "Not allowed." }, 401, cors);
   const partners = (await env.DB.prepare("SELECT p.slug, p.name, p.org, p.email, p.type, p.students, p.site, p.option, p.kind, p.audience, p.payout, p.payout_contact, p.status, p.created_at, (SELECT COALESCE(SUM(count),0) FROM clicks c WHERE c.slug = p.slug) AS clicks FROM partners p ORDER BY p.created_at DESC").all()).results || [];
   const refs = ((await env.DB.prepare("SELECT * FROM referrals ORDER BY created_at DESC LIMIT 500").all()).results || []).map((r) => ({ ...r, status: liveStatus(r), planName: PLAN_NAMES[r.plan] || r.plan }));
-  return json({ ok: true, partners, referrals: refs }, 200, { ...cors, "cache-control": "no-store" });
+  const clients = await adminClients(env);
+  return json({ ok: true, partners, referrals: refs, clients }, 200, { ...cors, "cache-control": "no-store" });
 }
 
 async function adminUpdate(request, env, cors) {
@@ -331,15 +338,15 @@ function studentMessage(link) {
   return `Assalamu alaikum! If you're running or starting a Hijama practice, Aafiyah Digital builds websites with Sunnah-day booking, WhatsApp booking and Google set-up, made for Hijama therapists.\n\nUse my link to see demos and prices:\n${link}\n\n(I earn a small fee if you sign up through my link.)`;
 }
 function gbp(p) { return "£" + (p / 100).toFixed(p % 100 ? 2 : 0); }
-async function readJson(request) { try { return await request.json(); } catch { return {}; } }
+export async function readJson(request) { try { return await request.json(); } catch { return {}; } }
 async function sha256(s) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join(""); }
-function safeEqual(a, b) { if (a.length !== b.length) return false; let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0; }
-function json(obj, status, headers) { return new Response(JSON.stringify(obj), { status, headers: { ...headers, "content-type": "application/json", "x-content-type-options": "nosniff", "strict-transport-security": "max-age=31536000" } }); }
-function clean(v, max) { return String(v == null ? "" : v).replace(/\r\n/g, "\n").trim().slice(0, max); }
-function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
-function randomId() { const b = new Uint8Array(16); crypto.getRandomValues(b); return [...b].map((x) => x.toString(16).padStart(2, "0")).join(""); }
+export function safeEqual(a, b) { if (a.length !== b.length) return false; let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0; }
+export function json(obj, status, headers) { return new Response(JSON.stringify(obj), { status, headers: { ...headers, "content-type": "application/json", "x-content-type-options": "nosniff", "strict-transport-security": "max-age=31536000" } }); }
+export function clean(v, max) { return String(v == null ? "" : v).replace(/\r\n/g, "\n").trim().slice(0, max); }
+export function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+export function randomId() { const b = new Uint8Array(16); crypto.getRandomValues(b); return [...b].map((x) => x.toString(16).padStart(2, "0")).join(""); }
 
-function shell(title, intro, inner = "") {
+export function shell(title, intro, inner = "") {
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"><style>:root{color-scheme:dark;supported-color-schemes:dark}a.ad-btn,a.ad-btn span{color:#ffffff!important;-webkit-text-fill-color:#ffffff!important}</style></head><body style="margin:0;padding:0;background:#0b0a0c" bgcolor="#0b0a0c"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#0b0a0c" style="background:#0b0a0c"><tr><td align="center" style="padding:32px 16px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#120d11" style="max-width:620px;background:#120d11;border-top:3px solid #ff1493"><tr><td style="padding:28px 24px;background:#120d11" bgcolor="#120d11">
 <p style="margin:0 0 6px;font:700 20px Arial,sans-serif;color:#fff"><span style="color:#ff1493">Aafiyah</span> Digital</p>
 <h1 style="margin:18px 0 8px;font:700 24px/1.25 Arial,sans-serif;color:#fff">${esc(title)}</h1>
@@ -347,5 +354,5 @@ function shell(title, intro, inner = "") {
 <p style="margin:28px 0 0;color:#71717a;font:12px Arial,sans-serif">Aafiyah Digital · hello@aafiyahdigital.com</p></td></tr></table></td></tr></table></body></html>`;
 }
 function box(label, html) { return `<div style="margin:0 0 14px;padding:14px 16px;background:#0d0a0c;border-left:2px solid #ff1493"><p style="margin:0 0 6px;color:#ff6ab8;font:700 11px Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase">${esc(label)}</p><div style="color:#f4f4f5;font:14px/1.6 Arial,sans-serif">${html}</div></div>`; }
-function button(href, text) { return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 0"><tr><td bgcolor="#ff1493" style="background:#ff1493"><a class="ad-btn" href="${esc(href)}" style="display:inline-block;padding:14px 22px;font:700 15px Arial,sans-serif;color:#ffffff;text-decoration:none"><span style="color:#ffffff">${esc(text)}</span></a></td></tr></table>`; }
-function rows(o) { return `<table role="presentation" style="width:100%;border-collapse:collapse;background:#0d0a0c">${Object.entries(o).filter(([, v]) => v).map(([k, v]) => `<tr><td style="padding:10px 12px;border-bottom:1px solid #2a1f26;color:#ff6ab8;font:600 12px/1.4 Arial,sans-serif;text-transform:uppercase;letter-spacing:.08em;vertical-align:top;width:34%">${esc(k)}</td><td style="padding:10px 12px;border-bottom:1px solid #2a1f26;color:#f4f4f5;font:14px/1.6 Arial,sans-serif">${esc(v)}</td></tr>`).join("")}</table>`; }
+export function button(href, text) { return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 0"><tr><td bgcolor="#ff1493" style="background:#ff1493"><a class="ad-btn" href="${esc(href)}" style="display:inline-block;padding:14px 22px;font:700 15px Arial,sans-serif;color:#ffffff;text-decoration:none"><span style="color:#ffffff">${esc(text)}</span></a></td></tr></table>`; }
+export function rows(o) { return `<table role="presentation" style="width:100%;border-collapse:collapse;background:#0d0a0c">${Object.entries(o).filter(([, v]) => v).map(([k, v]) => `<tr><td style="padding:10px 12px;border-bottom:1px solid #2a1f26;color:#ff6ab8;font:600 12px/1.4 Arial,sans-serif;text-transform:uppercase;letter-spacing:.08em;vertical-align:top;width:34%">${esc(k)}</td><td style="padding:10px 12px;border-bottom:1px solid #2a1f26;color:#f4f4f5;font:14px/1.6 Arial,sans-serif">${esc(v)}</td></tr>`).join("")}</table>`; }

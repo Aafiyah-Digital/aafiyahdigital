@@ -4,6 +4,7 @@
 // /partners/* and /stripe/webhook -> partner programme (see partners.js).
 
 import { handlePartners } from "./partners.js";
+import { handleClients, recordClient, runReminders } from "./clients.js";
 
 const MAX_FILES = 12;
 const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10 MB each
@@ -19,7 +20,7 @@ const FIELDS = [
   ["google", "Google Business Profile"], ["payments", "How clients can pay"], ["notes", "Anything else"],
 ];
 
-const STRICT_ROUTES = new Set(["/start", "/waitlist", "/partners/signup", "/partners/login", "/partners/session", "/partners/payout"]);
+const STRICT_ROUTES = new Set(["/start", "/waitlist", "/partners/signup", "/partners/login", "/partners/session", "/partners/payout", "/clients/changes", "/clients/approve"]);
 
 async function isLimited(limiter, key) {
   if (!limiter) return false; // binding missing (local dev): don't block
@@ -34,7 +35,7 @@ export default {
 
     // Rate limits per visitor IP (Workers Rate Limiting bindings in wrangler.jsonc).
     // Strict: anything that sends email, stores files or creates accounts. Loose: everything else except Stripe.
-    if (request.method === "POST" || url.pathname.startsWith("/partners/")) {
+    if (request.method === "POST" || url.pathname.startsWith("/partners/") || url.pathname.startsWith("/clients/")) {
       const ip = request.headers.get("cf-connecting-ip") || "unknown";
       const strict = STRICT_ROUTES.has(url.pathname);
       const skip = url.pathname === "/stripe/webhook"; // Stripe retries and signs its own requests
@@ -86,8 +87,23 @@ export default {
       }
     }
 
+    if (url.pathname.startsWith("/clients/")) {
+      try {
+        const res = await handleClients(request, { ...env, SEND: sendEmail }, url, cors);
+        if (res) return res;
+      } catch (err) {
+        console.error("clients failed", err && err.stack ? err.stack : err);
+        return json({ ok: false, error: "Something went wrong. Please try again or message us on WhatsApp." }, 500, cors);
+      }
+    }
+
     if (url.pathname === "/health") return json({ ok: true }, 200, cors);
     return new Response("Not found", { status: 404 });
+  },
+
+  // Daily 09:00 UTC: approval reminders on day 7 and day 13 (wrangler.jsonc triggers).
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(runReminders({ ...env, SEND: sendEmail }).catch((e) => console.error("reminders failed", e && e.stack ? e.stack : e)));
   },
 };
 
@@ -140,6 +156,9 @@ async function handleStart(request, env, cors) {
     data, uploaded, `https://wa.me/${env.WHATSAPP}?text=${encodeURIComponent(`Assalamu alaikum, it's ${data.name} from ${data.business} (ref ${id.slice(0, 8)}). I have a question:`)}`
   );
 
+  if (started) {
+    try { await recordClient(env, id, data); } catch (e) { console.error("client record failed", e && e.message); }
+  }
   await sendEmail(env, { to: env.TO_EMAIL, reply_to: data.email, subject: `New questionnaire: ${data.business} (${data.plan || "plan not set"})`, html: ownerHtml });
   try {
     await sendEmail(env, { to: data.email, reply_to: env.TO_EMAIL, subject: started ? `Your build has started (ref ${id.slice(0, 8)})` : "Your Aafiyah Digital questionnaire", html: clientHtml });

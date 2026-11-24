@@ -32,6 +32,7 @@
     "WHATSAPP": "447581047296",
     "PUBLIC_BASE": "https://api.aafiyahdigital.com"
   },
+  "triggers": { "crons": ["0 9 * * *"] },
   "observability": {
     "enabled": true
   }

@@ -44,3 +44,19 @@ CREATE TABLE IF NOT EXISTS tokens (
   expires_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS tokens_partner ON tokens (partner_id, kind, created_at);
+
+-- Client approval flow (api/src/clients.js creates this automatically on first use).
+CREATE TABLE IF NOT EXISTS clients (
+  id TEXT PRIMARY KEY,               -- questionnaire id (also the R2 folder)
+  ref TEXT, name TEXT, business TEXT, email TEXT, phone TEXT,
+  plan TEXT,                         -- 'starter' | 'growth' | 'full-system'
+  partner TEXT,                      -- partner slug from ?ref=, if any
+  status TEXT NOT NULL DEFAULT 'building', -- building | review | approved | ready | live | closed
+  preview_url TEXT, live_url TEXT,
+  balance_link TEXT,                 -- Stripe Payment Link for the 50% balance
+  nonce TEXT,                        -- approval link = HMAC(id + nonce); a new nonce revokes old links
+  sent_at INTEGER, reminded INTEGER NOT NULL DEFAULT 0,
+  approved_at INTEGER, paid_at INTEGER, paid_amount INTEGER, live_at INTEGER,
+  changes INTEGER NOT NULL DEFAULT 0, last_change TEXT, last_change_at INTEGER,
+  created_at INTEGER NOT NULL
+);
