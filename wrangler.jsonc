@@ -1,6 +1,9 @@
 {
   "name": "aafiyahdigital",
   "compatibility_date": "2026-11-01",
+  // Live site is aafiyahdigital.com only. workers.dev copy off (duplicate content); version preview links stay on.
+  "workers_dev": false,
+  "preview_urls": true,
   "assets": {
     "directory": "./",
     "html_handling": "auto-trailing-slash",
