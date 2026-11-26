@@ -144,6 +144,7 @@
   var menuBtn = document.getElementById('menu-btn');
   var mobileNav = document.getElementById('mobile-nav');
 
+  var lastFull;
   function route() {
     var __h = location.hash.replace(/^#\/?/, '').split('?')[0]; var full = window.__PAGE ? (window.__DEMO && __h ? window.__PAGE + '/' + __h : window.__PAGE) : (__h || 'home');
     var parts = full.split('/'); var name = parts[0] || 'home'; var sub = parts[1] || 'home';
@@ -170,7 +171,9 @@
     }
     if (mobileNav) mobileNav.hidden = true;
     if (menuBtn) menuBtn.setAttribute('aria-expanded', 'false');
-    window.scrollTo(0, 0);
+    // Only jump to the top when the page changes, not when a button just switches an option on the same page.
+    if (full !== lastFull) window.scrollTo(0, 0);
+    lastFull = full;
   }
 
   if (menuBtn) menuBtn.addEventListener('click', function () {
@@ -511,7 +514,7 @@
         name: name, treat: treatById(val('treat')), day: days[+val('day')], time: val('time'), source: 'website',
         flag: bkp.querySelectorAll('input[name="health"]:checked').length > 0, postcode: $('#bkp-post').value.trim().toUpperCase()
       });
-      bkp.hidden = true; $('#bkp-done').hidden = false; window.scrollTo(0, 0);
+      bkp.hidden = true; $('#bkp-done').hidden = false; $('#bkp-done').scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
     $('#bkp-again').addEventListener('click', function () { bkp.reset(); bkp.hidden = false; $('#bkp-done').hidden = true; sync(); });
   }
@@ -627,7 +630,7 @@
         var hm = st.time.split(':'), s0 = new Date(st.date.getFullYear(), st.date.getMonth(), st.date.getDate(), +hm[0], +hm[1]), s1 = new Date(s0.getTime() + 60 * 60000);
         var f = function (x) { return x.getFullYear() + pad(x.getMonth() + 1) + pad(x.getDate()) + 'T' + pad(x.getHours()) + pad(x.getMinutes()) + '00'; };
         $('#fx-gcal').href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(t.name + ' · Umm Aishah Hijama') + '&dates=' + f(s0) + '/' + f(s1) + '&details=' + encodeURIComponent('Mobile Hijama appointment. Eat a light meal 2–3 hours before and drink plenty of water.');
-        fx.hidden = true; $('#fx-stepper').hidden = true; $('#fx-done').hidden = false; window.scrollTo(0, 0);
+        fx.hidden = true; $('#fx-stepper').hidden = true; $('#fx-done').hidden = false; $('#fx-done').scrollIntoView({ behavior: 'smooth', block: 'center' });
       }, pay === 'now' ? 1100 : 500);
     });
     $('#fx-again').addEventListener('click', function () {
@@ -1447,6 +1450,7 @@
   $('#nt-pay').addEventListener('click', function () { $('#nt-done').hidden = false; $('#nt-done-t').textContent = $('#nt-s-svc').textContent + ', ' + $('#nt-s-when').textContent + ' (' + tz + ')'; this.textContent = 'Paid ✓'; });
   drawTimes(); drawShop(); drawCart();
   // sub routing
+  var lastN;
   function nroute() {
     var h = location.hash.replace(/^#\/?/, ''), on = h.indexOf('demo-nutri') === 0;
     document.body.classList.toggle('is-nutri', on);
@@ -1456,7 +1460,8 @@
     $$('[data-ntsub]').forEach(function (x) { x.hidden = x.getAttribute('data-ntsub') !== sub; });
     $$('[data-ntnav]').forEach(function (a) { if (a.getAttribute('data-ntnav') === sub) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     var m = q.match(/s=([a-z]+)/); if (m && sub === 'book') { var r = root.querySelector('input[name=ntsvc][value=' + m[1] + ']'); if (r) { r.checked = true; sum(); } }
-    window.scrollTo(0, 0);
+    if (parts[0] !== lastN) window.scrollTo(0, 0);
+    lastN = parts[0];
   }
   window.addEventListener('hashchange', nroute); nroute();
 })();

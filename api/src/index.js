@@ -16,7 +16,8 @@ const FIELDS = [
   ["business", "Business name"], ["type", "Mobile or clinic"], ["area", "Areas you cover"],
   ["treatments", "Treatments and prices"], ["hours", "Days and hours"], ["sunnah", "Sunnah-day booking"],
   ["colour_codes", "Colour codes"], ["colours", "Brand colours"], ["fonts", "Fonts / style"], ["vibe", "Look and feel"],
-  ["inspo", "Style and inspiration"], ["domain", "Domain"], ["socials", "Social links"],
+  ["inspo", "Style and inspiration"], ["domain_status", "Has a domain?"], ["domain", "Domain"], ["registrar", "Domain bought from"],
+  ["email_option", "Business email"], ["socials", "Social links"],
   ["google", "Google Business Profile"], ["payments", "How clients can pay"], ["notes", "Anything else"],
 ];
 
@@ -223,7 +224,7 @@ function waText(d, files, id) {
     `Assalamu alaikum, I've just paid and sent my questionnaire (ref ${id.slice(0, 8)}).`,
     `Plan: ${d.plan || "-"}`, `Name: ${d.name}`, `Business: ${d.business}`, `Email: ${d.email}`,
   ];
-  for (const [k, label] of [["phone", "Phone"], ["type", "Type"], ["area", "Areas"], ["payments", "Payments"], ["domain", "Domain"], ["ref", "Referred by"]]) if (d[k]) lines.push(`${label}: ${d[k]}`);
+  for (const [k, label] of [["phone", "Phone"], ["type", "Type"], ["area", "Areas"], ["payments", "Payments"], ["domain_status", "Has domain"], ["domain", "Domain"], ["registrar", "Bought from"], ["email_option", "Email"], ["ref", "Referred by"]]) if (d[k]) lines.push(`${label}: ${d[k]}`);
   if (d.colour_codes) lines.push(`Colour codes: ${d.colour_codes}`);
   if (d.colours) lines.push(`Colours: ${d.colours}`);
   if (files.length) lines.push("", "My files:", ...files.map((f) => f.url));
