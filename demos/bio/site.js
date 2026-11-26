@@ -34,7 +34,7 @@
 (function () {
   var m = document.getElementById('ask-modal'), f = document.getElementById('ask-form'); if (!m || !f) return;
   var last = null;
-  function val(n) { var x = f.querySelector('input[name="' + n + '"]:checked'); return x ? x.value : ''; }
+  function val(n) { var x = f.querySelector('input[name="' + n + '"]:checked') || f.querySelector('select[name="' + n + '"]'); return x ? x.value : ''; }
   function health() { return Array.prototype.map.call(f.querySelectorAll('input[name="ask-health"]:checked'), function (x) { return x.value; }); }
   function suggest() {
     var need = val('ask-need'), first = val('ask-before') === 'No, first time', h = health(), t;
@@ -55,7 +55,7 @@
     dbox.innerHTML = ''; tbox.innerHTML = '';
     if (!D.length) { dbox.innerHTML = '<p class="as-empty">This month’s Sunnah days have passed. Next month opens after the moon sighting.</p>'; return; }
     D.forEach(function (x, i) { var d = x.hijri.split(' ')[0]; dbox.insertAdjacentHTML('beforeend', '<label><input type="radio" name="ask-day" value="' + i + '"' + (i === 0 ? ' checked' : '') + '><span><b>' + d + '<sup>' + (d === '21' ? 'st' : 'th') + '</sup></b><em>' + x.greg + '</em><small>' + (x.inDays ? 'in ' + x.inDays + ' days' : 'today') + '</small></span></label>'); });
-    T.forEach(function (t, i) { tbox.insertAdjacentHTML('beforeend', '<label><input type="radio" name="ask-time" value="' + t + '"' + (i === 1 ? ' checked' : '') + '><span>' + t + '</span></label>'); });
+    if (window.timeSelect) tbox.innerHTML = window.timeSelect('ask-time', T[2] || T[0]);
   }
   function toggleSunnah() { document.getElementById('ask-sunnah').hidden = val('ask-when') !== 'A Sunnah day'; }
   function open(b) { last = b; f.reset(); fillSunnah(); toggleSunnah(); document.getElementById('ask-form-view').hidden = false; document.getElementById('ask-done').hidden = true; suggest(); m.hidden = false; document.body.style.overflow = 'hidden'; setTimeout(function () { var x = f.querySelector('input'); if (x) x.focus(); }, 30); }
@@ -232,8 +232,11 @@
       photo: 'Cups on the lower back, practitioner’s gloved hand' }
   ];
   var FOLLOW_UP = { name: 'Follow-up (within 4 weeks)', price: 50 };
-  var TIMES = ['09:00', '11:00', '13:00', '15:00', '18:30'];
+  // 30-minute slots from 09:00 to 20:00, shown as one dropdown everywhere (tidier than rows of buttons).
+  var TIMES = []; for (var ti = 18; ti <= 40; ti++) TIMES.push((ti < 20 ? '0' : '') + Math.floor(ti / 2) + (ti % 2 ? ':30' : ':00'));
   var TAKEN = '11:00';
+  function timeSelect(name, value, label, blank) { return '<select class="time-select" name="' + name + '" aria-label="' + (label || 'Time') + '">' + (blank ? '<option value="">Choose a time</option>' : '') + TIMES.map(function (t) { return '<option value="' + t + '"' + (t === value ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select>'; }
+  window.timeSelect = timeSelect;
   function treatById(id) { for (var i = 0; i < TREATS.length; i++) if (TREATS[i].id === id) return TREATS[i]; return TREATS[0]; }
 
   // ---------- Hijri: Sunnah days in the CURRENT Hijri month only ----------
@@ -437,7 +440,7 @@
     var db = $('#bk-days'), tb = $('#bk-times'); db.innerHTML = ''; tb.innerHTML = '';
     if (!days.length) { db.innerHTML = '<p class="as-empty">This month’s Sunnah days have passed. Next month opens after the moon sighting.</p>'; }
     days.forEach(function (x, i) { var d = x.hijri.split(' ')[0]; db.insertAdjacentHTML('beforeend', '<label><input type="radio" name="bk-dayr" value="' + i + '"' + (selD.value === String(i) ? ' checked' : '') + '><span><b>' + d + '<sup>' + (d === '21' ? 'st' : 'th') + '</sup></b><em>' + x.greg + '</em><small>' + (x.inDays ? 'in ' + x.inDays + ' days' : 'today') + '</small></span></label>'); });
-    TIMES.forEach(function (t) { tb.insertAdjacentHTML('beforeend', '<label><input type="radio" name="bk-timer" value="' + t + '"' + (selTime.value === t ? ' checked' : '') + '><span>' + t + '</span></label>'); });
+    tb.innerHTML = timeSelect('bk-timer', selTime.value);
   }
   form.addEventListener('change', function (e) { if (e.target.name === 'bk-dayr') selD.value = e.target.value; if (e.target.name === 'bk-timer') selTime.value = e.target.value; });
 
@@ -485,15 +488,17 @@
     TREATS.forEach(function (t, i) { $('#bkp-treats').appendChild(radio('treat', t.id, t.name, t.mins, '£' + t.price, i === 0)); });
     if (days.length) days.forEach(function (x, i) { $('#bkp-days').appendChild(radio('day', String(i), x.hijri, x.greg)); });
     else $('#bkp-days').appendChild(el('div', 'empty-days', 'No Sunnah days left this month. Book any day instead with the flexible booking.'));
-    TIMES.forEach(function (t) { $('#bkp-times').appendChild(radio('time', t, t)); });
+    $('#bkp-times').innerHTML = timeSelect('time', '', 'Time', true);
 
-    var val = function (name) { var c = bkp.querySelector('input[name="' + name + '"]:checked'); return c ? c.value : null; };
+    var val = function (name) { var c = bkp.querySelector('input[name="' + name + '"]:checked') || bkp.querySelector('select[name="' + name + '"]'); return c && c.value ? c.value : null; };
     var sync = function () {
       var dayI = val('day');
-      $$('#bkp-times input').forEach(function (inp) {
-        var taken = dayI === '0' && inp.value === TAKEN;
-        inp.disabled = taken; if (taken && inp.checked) inp.checked = false;
-        inp.setAttribute('aria-label', inp.value + (taken ? ', booked' : ''));
+      var tsel = $('#bkp-times select');
+      [].forEach.call(tsel.options, function (o) {
+        if (!o.value) return;
+        var taken = dayI === '0' && o.value === TAKEN;
+        o.disabled = taken; o.textContent = o.value + (taken ? ' (booked)' : '');
+        if (taken && o.selected) tsel.value = '';
       });
       var t = treatById(val('treat'));
       $('#sum-treat').textContent = t.name;
@@ -561,19 +566,15 @@
     var renderTimes = function () {
       var box = $('#fx-times'); box.textContent = '';
       $('#fx-date-label').textContent = st.date ? fmtDate(st.date) : 'Pick a date first';
-      SLOTS.forEach(function (g, gi) {
-        var w = el('div', 'tg'); w.appendChild(el('p', 'label', g.p)); var row = el('div', 'slots-row');
-        g.s.forEach(function (s, si) {
-          var full = !s[1] || (st.date && (st.date.getDate() + gi + si) % 5 === 0);
-          var b = el('button', 'ts'); b.type = 'button';
-          b.innerHTML = '<svg class="ico"><use href="#i-clock"/></svg>'; b.appendChild(document.createTextNode(s[0]));
-          b.disabled = !!full; b.setAttribute('aria-pressed', st.time === s[0] ? 'true' : 'false');
-          if (full) b.setAttribute('aria-label', s[0] + ', full');
-          b.addEventListener('click', function () { st.time = s[0]; renderTimes(); update(); });
-          row.appendChild(b);
-        });
-        w.appendChild(row); box.appendChild(w);
+      box.innerHTML = timeSelect('fxtime', st.time || '', 'Time', true);
+      var sel = box.querySelector('select');
+      [].forEach.call(sel.options, function (o, oi) {
+        if (!o.value) return;
+        var full = st.date && (st.date.getDate() + oi) % 6 === 0;
+        o.disabled = !!full; if (full) o.textContent = o.value + ' (full)';
       });
+      sel.disabled = !st.date;
+      sel.addEventListener('change', function () { st.time = sel.value || null; update(); });
     };
     var update = function () {
       st.svc = fxVal('fxsvc');
