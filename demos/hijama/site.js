@@ -54,7 +54,7 @@
     var D = window.SUNNAH_DAYS || [], T = window.SUNNAH_TIMES || [], dbox = document.getElementById('ask-days'), tbox = document.getElementById('ask-times');
     dbox.innerHTML = ''; tbox.innerHTML = '';
     if (!D.length) { dbox.innerHTML = '<p class="as-empty">This month’s Sunnah days have passed. Next month opens after the moon sighting.</p>'; return; }
-    D.forEach(function (x, i) { var d = x.hijri.split(' ')[0]; dbox.insertAdjacentHTML('beforeend', '<label><input type="radio" name="ask-day" value="' + i + '"' + (i === 0 ? ' checked' : '') + '><span><b>' + d + '<sup>' + (d === '21' ? 'st' : 'th') + '</sup></b><em>' + x.greg + '</em><small>' + (x.inDays ? 'in ' + x.inDays + ' days' : 'today') + '</small></span></label>'); });
+    D.forEach(function (x, i) { var d = x.hijri.split(' ')[0]; dbox.insertAdjacentHTML('beforeend', '<label><input type="radio" name="ask-day" value="' + i + '"' + (i === 0 ? ' checked' : '') + '><span><b>' + d + '<sup>' + (d === '21' ? 'st' : 'th') + '</sup></b><em>' + x.greg + '</em><small>' + (x.inDays ? 'in ' + x.inDays + (x.inDays === 1 ? ' day' : ' days') : 'today') + '</small></span></label>'); });
     if (window.timeSelect) tbox.innerHTML = window.timeSelect('ask-time', T[2] || T[0]);
   }
   function toggleSunnah() { document.getElementById('ask-sunnah').hidden = val('ask-when') !== 'A Sunnah day'; }
@@ -235,7 +235,7 @@
   // 30-minute slots from 09:00 to 20:00, shown as one dropdown everywhere (tidier than rows of buttons).
   var TIMES = []; for (var ti = 18; ti <= 40; ti++) TIMES.push((ti < 20 ? '0' : '') + Math.floor(ti / 2) + (ti % 2 ? ':30' : ':00'));
   var TAKEN = '11:00';
-  function timeSelect(name, value, label, blank) { return '<select class="time-select" name="' + name + '" aria-label="' + (label || 'Time') + '">' + (blank ? '<option value="">Choose a time</option>' : '') + TIMES.map(function (t) { return '<option value="' + t + '"' + (t === value ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select>'; }
+  function timeSelect(name, value, label, blank) { return '<select class="time-select" name="' + name + '" aria-label="' + (label || 'Time') + '">' + (blank ? '<option value="">Choose a time</option>' : '') + [['Morning', 0, 12], ['Afternoon', 12, 17], ['Evening', 17, 24]].map(function (g) { var o = TIMES.filter(function (t) { var h = +t.slice(0, 2); return h >= g[1] && h < g[2]; }); return '<optgroup label="' + g[0] + '">' + o.map(function (t) { return '<option value="' + t + '"' + (t === value ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</optgroup>'; }).join('') + '</select>'; }
   window.timeSelect = timeSelect;
   function treatById(id) { for (var i = 0; i < TREATS.length; i++) if (TREATS[i].id === id) return TREATS[i]; return TREATS[0]; }
 
@@ -439,7 +439,7 @@
   function drawPickers() {
     var db = $('#bk-days'), tb = $('#bk-times'); db.innerHTML = ''; tb.innerHTML = '';
     if (!days.length) { db.innerHTML = '<p class="as-empty">This month’s Sunnah days have passed. Next month opens after the moon sighting.</p>'; }
-    days.forEach(function (x, i) { var d = x.hijri.split(' ')[0]; db.insertAdjacentHTML('beforeend', '<label><input type="radio" name="bk-dayr" value="' + i + '"' + (selD.value === String(i) ? ' checked' : '') + '><span><b>' + d + '<sup>' + (d === '21' ? 'st' : 'th') + '</sup></b><em>' + x.greg + '</em><small>' + (x.inDays ? 'in ' + x.inDays + ' days' : 'today') + '</small></span></label>'); });
+    days.forEach(function (x, i) { var d = x.hijri.split(' ')[0]; db.insertAdjacentHTML('beforeend', '<label><input type="radio" name="bk-dayr" value="' + i + '"' + (selD.value === String(i) ? ' checked' : '') + '><span><b>' + d + '<sup>' + (d === '21' ? 'st' : 'th') + '</sup></b><em>' + x.greg + '</em><small>' + (x.inDays ? 'in ' + x.inDays + (x.inDays === 1 ? ' day' : ' days') : 'today') + '</small></span></label>'); });
     tb.innerHTML = timeSelect('bk-timer', selTime.value);
   }
   form.addEventListener('change', function (e) { if (e.target.name === 'bk-dayr') selD.value = e.target.value; if (e.target.name === 'bk-timer') selTime.value = e.target.value; });
@@ -1367,7 +1367,7 @@
       if (!D.length) { it.innerHTML = '<b>Next month</b><span>Opens after the moon sighting</span><em></em>'; return; }
       var x = D[i % D.length], d = x.hijri.split(' ')[0];
       it.classList.remove('in'); void it.offsetWidth;
-      it.innerHTML = '<b>' + d + '<sup>' + (d === '21' ? 'st' : 'th') + '</sup> ' + x.hijri.split(' ').slice(1).join(' ') + '</b><span>' + x.greg + '</span><em>' + (x.inDays ? 'in ' + x.inDays + ' days' : 'today') + '</em>';
+      it.innerHTML = '<b>' + d + '<sup>' + (d === '21' ? 'st' : 'th') + '</sup> ' + x.hijri.split(' ').slice(1).join(' ') + '</b><span>' + x.greg + '</span><em>' + (x.inDays ? 'in ' + x.inDays + (x.inDays === 1 ? ' day' : ' days') : 'today') + '</em>';
       it.classList.add('in');
       btn.setAttribute('data-book-day', String(i % D.length));
       tk.querySelector('.pk-cd').textContent = x.date.getDate(); tk.querySelector('.pk-cm').textContent = x.date.toLocaleDateString('en-GB', { month: 'short' });

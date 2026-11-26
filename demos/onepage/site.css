@@ -4306,3 +4306,24 @@ body:has([data-page="work"]:not([hidden])) footer.site .foot-cta { display: none
 .time-select:disabled { opacity: .5; cursor: not-allowed; }
 .time-select option { background: #111; color: #fff; }
 .ask-opts.ask-times { display: block; }
+
+/* Time picker, styled: clock on the left, arrow on the right, soft pink glow. Beats the generic modal form select styles. */
+select.time-select, .modal-form select.time-select, .ask-panel .modal-form select.time-select { height: auto; min-height: 3.25rem; width: 100%; max-width: 100%; padding: .85rem 2.9rem .85rem 3rem; border: 1px solid rgba(255,20,147,.55); border-radius: 14px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff6ab8' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E") no-repeat left 1.05rem center / 1.2rem, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23ffffff' stroke-opacity='.7' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M5 8l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 1.05rem center / 1rem, linear-gradient(180deg, rgba(255,20,147,.16), rgba(255,20,147,.04)), #0c0a0d; box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 12px 30px -16px rgba(255,20,147,.8); color: #fff; font-size: 1.1rem; font-weight: 600; letter-spacing: .03em; -webkit-appearance: none; appearance: none; transition: border-color 150ms, box-shadow 150ms; }
+select.time-select:hover { border-color: rgba(255,106,184,.9); }
+select.time-select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(255,20,147,.25), 0 12px 30px -16px rgba(255,20,147,.8); }
+select.time-select optgroup { background: #111; color: #ff6ab8; font-style: normal; font-weight: 700; }
+
+/* Question answers: tidy cards with a round (one choice) or square (tick any) marker. */
+.ask-panel .ask-opts:not(.ask-times) { gap: .5rem; }
+.ask-panel .ask-opts:not(.ask-times) span { padding: .8rem .9rem; border: 1px solid rgba(255,255,255,.1); border-radius: 12px; background: rgba(255,255,255,.025); line-height: 1.35; transition: border-color 150ms, background-color 150ms, color 150ms; }
+.ask-panel .ask-opts:not(.ask-times) span::before { -webkit-mask: none; mask: none; width: 1.1rem; height: 1.1rem; border: 1.5px solid rgba(255,255,255,.3); border-radius: 4px; background: transparent; box-sizing: border-box; }
+.ask-panel .ask-opts:not(.ask-times) input[type=radio] + span::before { border-radius: 50%; }
+.ask-panel .ask-opts:not(.ask-times) label:hover span { border-color: rgba(255,20,147,.5); }
+.ask-panel .ask-opts:not(.ask-times) input:checked + span { border-color: var(--primary); background: linear-gradient(180deg, rgba(255,20,147,.18), rgba(255,20,147,.06)); box-shadow: 0 10px 26px -16px rgba(255,20,147,.9); border-bottom-color: var(--primary); }
+.ask-panel .ask-opts:not(.ask-times) input:checked + span::before { border-color: var(--primary); background: var(--primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 10.5l3.5 3.5 7.5-8'/%3E%3C/svg%3E") no-repeat center / 78%; filter: none; }
+.ask-panel .ask-opts:not(.ask-times) input[type=radio]:checked + span::before { background: var(--primary); box-shadow: inset 0 0 0 3px #1a0f15; }
+/* Sunnah-day page health check: same card style. */
+.checks label { display: flex; align-items: center; gap: .7rem; padding: .8rem .9rem; border: 1px solid rgba(255,255,255,.1); border-radius: 12px; background: rgba(255,255,255,.025); cursor: pointer; transition: border-color 150ms, background-color 150ms; }
+.checks label:hover { border-color: rgba(255,20,147,.5); }
+.checks label:has(input:checked) { border-color: var(--primary); background: rgba(255,20,147,.1); }
+.checks input[type=checkbox] { flex: none; width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--primary); }
