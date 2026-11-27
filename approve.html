@@ -241,10 +241,16 @@
   var show = function (id) { ['ap-loading', 'ap-bad', 'ap-paid', 'ap-app'].forEach(function (v) { $(v).hidden = v !== id; }); };
   var fmt = function (t) { return new Date(t).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }); };
   if (/[?&]paid=1/.test(location.search)) { show('ap-paid'); return; }
+  // /approve#demo shows a sample client so the page can be previewed. Nothing is sent.
+  var demo = location.hash === '#demo';
   var m = /[#&]t=([a-f0-9]{32}\.[a-f0-9]{40})/.exec(location.hash);
-  if (!m) { show('ap-bad'); return; }
-  var token = m[1], C = null;
-  var call = function (path, body) {
+  if (!m && !demo) { show('ap-bad'); return; }
+  var token = m ? m[1] : '', C = null;
+  var call = demo ? function (path) {
+    if (path === '/clients/view') return Promise.resolve({ ok: true, client: { name: 'Maryam Rahman', business: 'Shifa Cupping Clinic (demo)', plan: 'Growth', deposit: true, status: 'review', preview: 'https://hijama.aafiyahdigital.com', live: '', due: Date.now() + 12 * 864e5, changes: 0, lastChange: '', lastChangeAt: null, ref: 'demo0001', canPay: false } });
+    if (path === '/clients/approve') return Promise.resolve({ ok: true, status: 'approved', pay: '' });
+    return Promise.resolve({ ok: true });
+  } : function (path, body) {
     return fetch(API + path, { method: body ? 'POST' : 'GET', headers: body ? { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token } : { Authorization: 'Bearer ' + token }, body: body ? JSON.stringify(body) : undefined })
       .then(function (r) { return r.json(); });
   };
