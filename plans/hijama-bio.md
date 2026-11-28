@@ -16,7 +16,7 @@ Written 21 November 2026. This is the plan for getting the hijama.bio app throug
 |---|---|---|
 | Login and sign-up (Supabase auth, one clinic per user) | `app/login`, `app/signup` | Working |
 | Bookings dashboard: table of name, phone, service, date, time, status, with Complete and Delete | `app/dashboard/page.tsx` | Working, very basic |
-| Settings: Connect Facebook/Instagram, which saves the page token to `clinic_meta_connections` | `app/dashboard/settings`, `app/api/meta/*`, `app/lib/meta.ts` | Built but **not committed to git** |
+| Settings: Connect Facebook/Instagram, which saves the page token to `clinic_meta_connections` | `app/dashboard/settings`, `app/api/meta/*`, `app/lib/meta.ts` | Built. Committed on branch `meta-connect` (pushed to Forgejo, not merged to `main`) |
 | Demo clinic booking site | `app/green-hijama/*` (hard-coded) | Working |
 | Booking emails: confirmation, cancel link, add to calendar (.ics) | `app/api/bookings/*`, `app/lib/send-email.ts` (AWS SES) | Working |
 | Supabase keep-alive Worker | `keepalive-worker/` | On branch `supabase-keepalive-worker` (pushed, not merged to `main`) |
@@ -27,7 +27,8 @@ Supabase tables in use: `clinics`, `bookings`, `services`, `clinic_meta_connecti
 
 ## Step 0: Back up what isn't saved
 
-- [ ] Create a branch, for example `meta-connect`, and commit the untracked Meta connect work (`app/api/meta/`, `app/dashboard/settings/`, `app/lib/meta.ts`, `keepalive-worker/`) and the change to `app/dashboard/page.tsx`. Check that no `.env*` file or `.wrangler/` folder is staged.
+- [x] Create a branch, for example `meta-connect`, and commit the untracked Meta connect work (`app/api/meta/`, `app/dashboard/settings/`, `app/lib/meta.ts`, `keepalive-worker/`) and the change to `app/dashboard/page.tsx`. Check that no `.env*` file or `.wrangler/` folder is staged. *Done 21 Nov 2026: commit `aa3a516` on `meta-connect`, pushed to Forgejo. `keepalive-worker/` was already on its own branch; its `node_modules` and `.wrangler` are now in `.gitignore`. Branches `backup-current-broken`, `fix/fb-open-in-browser`, `ui/premium-biolink` and `stable-calendar` also pushed.*
+- [ ] `aafiyah-backend`: `aafiyah-meta-webhook/serverless.yml` has an uncommitted change. Review it with the owner, then commit it on a branch and push it to Forgejo.
 - [ ] Export the Supabase schema (tables, RLS policies, functions) into `supabase/schema.sql` so it is version-controlled. Schema only, no data.
 
 ## Step 1: Check the connections (no code changes)

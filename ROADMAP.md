@@ -24,7 +24,7 @@ Each system has one job and owns its own data. Nothing shares a database.
 | Selling plans (Stripe Payment Links) | **Aafiyah's own Stripe account** | Clients' Stripe |
 | Client deposits | **Each clinic's own Stripe account** | Aafiyah's Stripe |
 
-**One Meta app** (the existing hijama.bio app) is used for everything Meta-related, with permissions added in stages. Never create a second Meta app.
+**One Meta app** (the existing app, named "Aafiyah Digital", used by hijama.bio) is used for everything Meta-related, with permissions added in stages. Never create a second Meta app.
 
 **The link between them:** comment-to-DM sends a booking link. The booking always lands in the clinic dashboard (`POST /api/book/{clinic-slug}`), whichever site it came from (client website, biolink, hijama.bio).
 
@@ -193,6 +193,16 @@ This is sold as "WhatsApp quick replies & away messages set up". Do it for Aafiy
 | 10 | Version 2: Stripe Connect, WhatsApp test number, then WhatsApp review | `aafiyah-clinic-dashboard` + Meta | Both |
 
 Steps 3, 4 and 5 can run side by side in separate chats.
+
+## 9. Future: book-now.bio (white-label, not now)
+
+Added 28 November 2026. **Right now there is only hijama.bio, and the goal is to launch it.** Nothing below is to be built yet.
+
+- The long-term idea: the hijama.bio app becomes **book-now.bio**, a platform for service businesses. **hijama.bio is the first white-label brand on it.** Later brands could be, for example, `dentists.bio` or `oxford.bio`.
+- The Meta app is named **Aafiyah Digital**, which is brand-neutral, so it can serve future brands without a rename.
+- It's fine if white-label takes extra work later. Don't slow down the hijama.bio launch or Meta App Review for it.
+- Cheap habit for new code: where it costs nothing extra, avoid hard-coding "hijama" into new tables, routes and text.
+- Still to decide later: who runs each brand (Aafiyah only, or partners), and whether the clinic dashboard becomes the book-now.bio back office.
 
 ## Rules that apply everywhere
 
