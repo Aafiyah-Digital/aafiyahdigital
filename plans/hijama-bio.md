@@ -28,7 +28,7 @@ Supabase tables in use: `clinics`, `bookings`, `services`, `clinic_meta_connecti
 ## Step 0: Back up what isn't saved
 
 - [x] Create a branch, for example `meta-connect`, and commit the untracked Meta connect work (`app/api/meta/`, `app/dashboard/settings/`, `app/lib/meta.ts`, `keepalive-worker/`) and the change to `app/dashboard/page.tsx`. Check that no `.env*` file or `.wrangler/` folder is staged. *Done 21 Nov 2026: commit `aa3a516` on `meta-connect`, pushed to Forgejo. `keepalive-worker/` was already on its own branch; its `node_modules` and `.wrangler` are now in `.gitignore`. Branches `backup-current-broken`, `fix/fb-open-in-browser`, `ui/premium-biolink` and `stable-calendar` also pushed.*
-- [ ] `aafiyah-backend`: `aafiyah-meta-webhook/serverless.yml` has an uncommitted change. Review it with the owner, then commit it on a branch and push it to Forgejo.
+- [x] `aafiyah-backend`: `aafiyah-meta-webhook/serverless.yml` has an uncommitted change. Review it with the owner, then commit it on a branch and push it to Forgejo. *Done 28 Nov 2026: the change was the Lambda runtime `nodejs20.x` → `nodejs22.x` (AWS is retiring Node 20). Commit `ee97d2a` on branch `node22-runtime`, pushed. **Not deployed**: check in Step 1 which runtime the live Lambda uses.*
 - [ ] Export the Supabase schema (tables, RLS policies, functions) into `supabase/schema.sql` so it is version-controlled. Schema only, no data.
 
 ## Step 1: Check the connections (no code changes)
