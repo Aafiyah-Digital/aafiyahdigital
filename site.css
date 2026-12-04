@@ -4593,7 +4593,6 @@ body:not(.is-demo) footer.site .fc-act .btn-primary:hover .ico { transform: tran
 .fl-pv-tags i { font-style: normal; font-size: .7rem; font-weight: 600; padding: .15rem .5rem; border: 1px solid rgba(216,180,106,.45); color: #ecd59c; }
 .fl-pv-btns { display: grid; gap: .35rem; }
 .fl-pv-btns em { font-style: normal; font-size: .72rem; font-weight: 700; padding: .35rem .7rem; text-align: center; background: rgba(255,20,147,.16); border: 1px solid rgba(255,20,147,.5); color: #fff; }
-@media (max-width: 960px) { .fl-preview { display: none; } }
 
 /* the card: gold-foil frame */
 .fl-card { position: relative; padding: 2px; background: linear-gradient(135deg, #a8823e, #f3dfa8 25%, #8a6a30 50%, #f3dfa8 75%, #a8823e); box-shadow: 0 40px 90px -40px rgba(255,20,147,.55), 0 0 0 1px rgba(0,0,0,.4); scroll-margin-top: 6rem; }
@@ -4676,3 +4675,31 @@ body:not(.is-demo) footer.site .fc-act .btn-primary:hover .ico { transform: tran
 @keyframes fl-foil { 0%, 100% { background-position: 0% 0; } 50% { background-position: 100% 0; } }
 @keyframes fl-sheen { 0% { background-position: -40% 0; } 60%, 100% { background-position: 140% 0; } }
 @media (prefers-reduced-motion: reduce) { .fl-card, .fl-tag, .fl-foil, .fl-card-in::before { animation: none; } }
+
+/* Free listing: preview on mobile sits between the perks and the form */
+@media (max-width: 960px) { .fl-preview { margin-top: 1.75rem; } }
+@media (max-width: 480px) { .fl-pv-card { grid-template-columns: auto 1fr; } .fl-pv-btns { grid-column: 1 / -1; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); } }
+
+/* Thank-you page: Featured upsell */
+.fl-up { padding-block: 1rem 4rem; }
+.fl-up-grid { display: grid; grid-template-columns: 1fr minmax(0, 30rem); gap: 3.5rem; align-items: center; padding: 2.75rem; border: 1px solid rgba(216,180,106,.35); background: radial-gradient(120% 90% at 100% 0%, rgba(216,180,106,.12), transparent 60%), radial-gradient(90% 90% at 0% 100%, rgba(255,20,147,.12), transparent 60%), #0c0a0d; }
+.fl-up h2 { margin-top: .5rem; }
+.fl-up-p { color: var(--muted); margin-top: .8rem; max-width: 34rem; }
+.fl-up .fl-perks { margin-top: 1.4rem; }
+.fl-up-buy { margin-top: 1.75rem; display: grid; gap: .9rem; max-width: 26rem; }
+.fl-up-price { display: flex; align-items: center; gap: .8rem; }
+.fl-up-price b { font-family: var(--head); font-size: 2.6rem; line-height: 1; background: linear-gradient(100deg, #a8823e, #f3dfa8 45%, #a8823e); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.fl-up-price span { color: #fff; font-weight: 600; display: grid; gap: .2rem; }
+.fl-up-price small { color: var(--muted); font-weight: 400; font-size: .78rem; line-height: 1.4; }
+.fl-up-buy .fl-submit { text-decoration: none; }
+.fl-up-art { display: grid; gap: .9rem; }
+.fl-pv-card.is-feat { position: relative; border: 1px solid #d8b46a; background: linear-gradient(180deg, rgba(216,180,106,.12), rgba(216,180,106,.03)); box-shadow: 0 0 0 1px rgba(216,180,106,.15), 0 30px 70px -30px rgba(216,180,106,.45); padding-top: 1.6rem; }
+.fl-pv-star { position: absolute; top: -.7rem; left: 1rem; font-size: .68rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: .2rem .6rem; color: #1a1205; background: linear-gradient(100deg, #a8823e, #f3dfa8 50%, #a8823e); }
+.fl-pv-card.is-feat .fl-pv-av { background: linear-gradient(135deg, #f3dfa8, #a8823e); color: #1a1205; }
+.fl-pv-btns em.bk { background: linear-gradient(100deg, #a8823e, #f3dfa8 50%, #a8823e); border-color: transparent; color: #1a1205; }
+.fl-pv-card.is-basic { opacity: .45; transform: scale(.96); }
+@media (max-width: 960px) { .fl-up-grid { grid-template-columns: 1fr; gap: 2rem; padding: 1.5rem; } .fl-up-art { order: -1; } }
+.fl-up .fl-pv-card { grid-template-columns: auto minmax(0, 1fr) max-content; }
+.fl-up .fl-pv-btns { width: max-content; }
+.fl-up .fl-pv-btns em { display: block; white-space: nowrap; }
+@media (max-width: 480px) { .fl-up .fl-pv-card { grid-template-columns: auto minmax(0, 1fr); } .fl-up .fl-pv-btns { width: auto; grid-template-columns: repeat(3, minmax(0, 1fr)); } }

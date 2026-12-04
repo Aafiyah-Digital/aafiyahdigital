@@ -65,7 +65,9 @@ Order (changed 3 Dec): **FREE listing funnel first.** The lead magnet is **shelv
 - Make sure every page says Basic is free (older `/directory/get-listed` showed £5/mo, £40/yr, £75 lifetime).
 - Remove promises of Instagram shoutouts.
 
+**4 Dec:** live. No required ticks (pressing Reserve is the listing agreement; tips tick optional). Listing preview shows on mobile, above the form. `/free-listing/next` upsells Featured (£49 founding / £79 later, live SunnaHealing Stripe link, email pre-filled) under "Finish my free listing", then the website plans ("Or get Featured free").
+**Featured pre-fill after payment:** SunnaHealing commit "Featured from the Aafiyah funnel" adds `?go=featured` (keeps their details in the browser, then goes to Stripe) and pre-fills the Featured form from them. Once that is deployed on sunnahealinguk.com, set `VIA_DIRECTORY = true` in `free-listing/next.html`.
+
 ## Copy fixes on aafiyahdigital
-- Home and Offers directory panels say Featured is "Worth £69", but the directory now sells Featured at £49 founding / £79 later. Pick one.
-- Home and Offers directory panels say the directory is "posted all month across SunnaHealing UK's blog and socials". Remove "and socials" (or name the channels that still exist).
+- DONE 4 Dec: Home and Offers say Featured is £49 a year (£79 after the founding places), "blog" instead of "blog and socials", and the "Coming soon"/"Soon" labels on the Featured listing are gone.
 - Add Blog to the nav/footer once there are 2–3 posts.

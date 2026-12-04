@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Poppins:wght@600;700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" /><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Poppins:wght@600;700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" media="print" onload="this.media=\'all\'" /><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Poppins:wght@600;700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" /></noscript>
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Amiri&amp;text=%EF%B7%BA&amp;display=swap" /><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&amp;text=%EF%B7%BA&amp;display=swap" media="print" onload="this.media=\'all\'" /><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&amp;text=%EF%B7%BA&amp;display=swap" /></noscript>
-  <link rel="stylesheet" href="/site.css?v=2026-12-04d" />
+  <link rel="stylesheet" href="/site.css?v=2026-12-04f" />
   <script>
     window.AAFIYAH_TRACKING = {
       ga4MeasurementId: "G-G6K5R3SBF4",
@@ -557,7 +557,7 @@
 </div>
 
 
-<script src="/site.js?v=2026-12-04d"></script>
+<script src="/site.js?v=2026-12-04f"></script>
 
 <script>
 (function(){
@@ -588,7 +588,7 @@
     b.disabled = true; b.firstChild.textContent = 'Reserving…'; m.hidden = true;
     fetch('https://api.aafiyahdigital.com/listing', { method: 'POST', body: new FormData(f) }).then(function(r){ return r.json(); }).then(function(d){
       if (!d.ok) throw new Error(d.error || 'Something went wrong. Please try again.');
-      try { sessionStorage.setItem('ad_fl', JSON.stringify({ name: f.first_name.value.trim(), practice: f.practice.value.trim(), finish: d.finish })); } catch (x) {}
+      try { sessionStorage.setItem('ad_fl', JSON.stringify({ name: f.first_name.value.trim(), practice: f.practice.value.trim(), email: f.email.value.trim(), city: f.city.value.trim(), treats: (f.querySelector('[name=treats]:checked') || {}).value || '', finish: d.finish })); } catch (x) {}
       if (window.gtag) gtag('event', 'generate_lead', { lead_source: 'free-listing' });
       if (window.fbq) fbq('track', 'Lead');
       location.href = '/free-listing/next';
