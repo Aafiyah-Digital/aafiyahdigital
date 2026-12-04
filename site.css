@@ -4703,3 +4703,31 @@ body:not(.is-demo) footer.site .fc-act .btn-primary:hover .ico { transform: tran
 .fl-up .fl-pv-btns { width: max-content; }
 .fl-up .fl-pv-btns em { display: block; white-space: nowrap; }
 @media (max-width: 480px) { .fl-up .fl-pv-card { grid-template-columns: auto minmax(0, 1fr); } .fl-up .fl-pv-btns { width: auto; grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* Listing previews, matching the real directory cards: Basic = thumbnail, no buttons; Featured = big image + Call/WhatsApp */
+.fl-ls { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 1.25rem; padding: 1.1rem; background: #fbfaf7; border: 1px solid #e4e0d6; color: #14142b; }
+.fl-ls-th { aspect-ratio: 1; display: grid; place-items: center; background: linear-gradient(135deg, #f3e7ef, #e9d8c4); }
+.fl-ls-th b { font-family: var(--head); font-size: 2rem; color: #9a7a3a; }
+.fl-ls-b { display: grid; gap: .3rem; align-content: center; min-width: 0; }
+.fl-ls-k { margin: 0; font-size: .68rem; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; color: #8a6a2a; display: flex; gap: .55rem; align-items: center; }
+.fl-ls-k i { font-style: normal; color: #5f6b33; font-size: .6rem; }
+.fl-ls-n { font-family: var(--head); font-size: 1.2rem; line-height: 1.2; color: #14142b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fl-ls-loc { display: flex; align-items: center; gap: .35rem; color: #5d5d6b; font-size: .9rem; min-width: 0; }
+.fl-ls-loc svg { width: 1rem; height: 1rem; flex: none; fill: none; stroke: #b08a3e; stroke-width: 1.8; }
+.fl-ls-pr { color: #3a3a48; font-size: .9rem; }
+.fl-ls-pr b { color: #14142b; }
+.fl-ls-more, .fl-lf-more { display: inline-flex; align-items: center; gap: .5rem; font-weight: 700; font-size: .9rem; color: #14142b; margin-top: .2rem; }
+.fl-ls-more svg, .fl-lf-more svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 2; }
+.fl-ls.is-faded { opacity: .5; transform: scale(.96); }
+.fl-lf { background: #fff; border: 1px solid #d9cfae; outline: 1px solid #d9cfae; outline-offset: -7px; border-top: 5px solid #5f6b33; color: #14142b; box-shadow: 0 30px 70px -30px rgba(216,180,106,.5); }
+.fl-lf-img { margin: 7px 7px 0; aspect-ratio: 16 / 8; display: grid; align-content: center; gap: .45rem; padding: 1.25rem 1.5rem; background: radial-gradient(circle at 85% 30%, rgba(176,138,62,.18), transparent 55%), #f7f1e4; }
+.fl-lf-img b { font-family: Georgia, serif; font-size: 1.7rem; line-height: 1.1; color: #3d4720; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fl-lf-line { font-weight: 800; font-size: .85rem; letter-spacing: .06em; text-transform: uppercase; color: #3d4720; }
+.fl-lf-foot { margin-top: .4rem; padding-top: .55rem; border-top: 1px solid #3d4720; justify-self: start; font-size: .68rem; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; color: #3d4720; }
+.fl-lf-b { display: grid; gap: .45rem; padding: 1.1rem 1.4rem 1.4rem; }
+.fl-lf-tags { margin: 0; font-weight: 600; font-size: .9rem; color: #14142b; display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; }
+.fl-lf-tags i { font-style: normal; color: #b08a3e; }
+.fl-lf-btns { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-top: .4rem; }
+.fl-lf-btns em { font-style: normal; text-align: center; font-weight: 700; padding: .7rem; border: 1px solid #c9b27a; color: #14142b; }
+.fl-lf-more { justify-content: space-between; background: #5f6b33; color: #fff; padding: .85rem 1.1rem; margin-top: .2rem; font-style: normal; font-size: .75rem; letter-spacing: .2em; text-transform: uppercase; }
+@media (max-width: 480px) { .fl-ls { grid-template-columns: 5rem minmax(0, 1fr); gap: 1rem; } .fl-lf-img b { font-size: 1.35rem; } }

@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Poppins:wght@600;700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" /><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Poppins:wght@600;700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" media="print" onload="this.media=\'all\'" /><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Poppins:wght@600;700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" /></noscript>
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Amiri&amp;text=%EF%B7%BA&amp;display=swap" /><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&amp;text=%EF%B7%BA&amp;display=swap" media="print" onload="this.media=\'all\'" /><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&amp;text=%EF%B7%BA&amp;display=swap" /></noscript>
-  <link rel="stylesheet" href="/site.css?v=2026-12-04f" />
+  <link rel="stylesheet" href="/site.css?v=2026-12-04g" />
   <script>
     window.AAFIYAH_TRACKING = {
       ga4MeasurementId: "G-G6K5R3SBF4",
@@ -142,16 +142,17 @@
         </ul>
         <div class="fl-preview" aria-hidden="true">
           <p class="fl-preview-k">Your listing preview</p>
-          <div class="fl-pv-card">
-            <span class="fl-pv-av" data-pv="initial">S</span>
-            <div class="fl-pv-main">
-              <b data-pv="practice">Your practice name</b>
-              <span class="fl-pv-loc" data-pv="where">Your town, United Kingdom</span>
-              <span class="fl-pv-tags"><i data-pv="treats">Everyone</i><i data-pv="type">Practitioner</i></span>
+          <div class="fl-ls">
+            <span class="fl-ls-th"><b data-pv="initial">S</b></span>
+            <div class="fl-ls-b">
+              <p class="fl-ls-k" data-pv="type">Practitioner</p>
+              <b class="fl-ls-n" data-pv="practice">Your practice name</b>
+              <span class="fl-ls-loc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span data-pv="where">Your town, United Kingdom</span></span>
+              <span class="fl-ls-pr">Prices from <b>£—</b></span>
+              <span class="fl-ls-more">More details<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
             </div>
-            <span class="fl-pv-btns"><em>WhatsApp</em><em>Call</em></span>
           </div>
-        </div>
+                </div>
       </div>
       <div class="fl-card" id="reserve">
         <div class="fl-card-in">
@@ -557,7 +558,7 @@
 </div>
 
 
-<script src="/site.js?v=2026-12-04f"></script>
+<script src="/site.js?v=2026-12-04g"></script>
 
 <script>
 (function(){
@@ -588,7 +589,7 @@
     b.disabled = true; b.firstChild.textContent = 'Reserving…'; m.hidden = true;
     fetch('https://api.aafiyahdigital.com/listing', { method: 'POST', body: new FormData(f) }).then(function(r){ return r.json(); }).then(function(d){
       if (!d.ok) throw new Error(d.error || 'Something went wrong. Please try again.');
-      try { sessionStorage.setItem('ad_fl', JSON.stringify({ name: f.first_name.value.trim(), practice: f.practice.value.trim(), email: f.email.value.trim(), city: f.city.value.trim(), treats: (f.querySelector('[name=treats]:checked') || {}).value || '', finish: d.finish })); } catch (x) {}
+      try { sessionStorage.setItem('ad_fl', JSON.stringify({ name: f.first_name.value.trim(), practice: f.practice.value.trim(), email: f.email.value.trim(), city: f.city.value.trim(), country: f.country.value.trim(), type: (f.querySelector('[name=practice_type]:checked') || {}).value || '', treats: (f.querySelector('[name=treats]:checked') || {}).value || '', finish: d.finish })); } catch (x) {}
       if (window.gtag) gtag('event', 'generate_lead', { lead_source: 'free-listing' });
       if (window.fbq) fbq('track', 'Lead');
       location.href = '/free-listing/next';
