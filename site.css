@@ -4731,3 +4731,4 @@ body:not(.is-demo) footer.site .fc-act .btn-primary:hover .ico { transform: tran
 .fl-lf-btns em { font-style: normal; text-align: center; font-weight: 700; padding: .7rem; border: 1px solid #c9b27a; color: #14142b; }
 .fl-lf-more { justify-content: space-between; background: #5f6b33; color: #fff; padding: .85rem 1.1rem; margin-top: .2rem; font-style: normal; font-size: .75rem; letter-spacing: .2em; text-transform: uppercase; }
 @media (max-width: 480px) { .fl-ls { grid-template-columns: 5rem minmax(0, 1fr); gap: 1rem; } .fl-lf-img b { font-size: 1.35rem; } }
+.fl-tick span b { color: #fff; font-weight: 700; }

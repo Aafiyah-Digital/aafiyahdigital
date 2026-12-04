@@ -210,7 +210,7 @@ async function handleWaitlist(request, env, cors) {
 const GUIDES = {
   "meta-ban-checklist": { title: "Keep your Hijama account safe: the Meta ban checklist", pdf: "https://aafiyahdigital.com/guides/meta-ban-checklist.pdf", page: "https://aafiyahdigital.com/blog/meta-ban-checklist" },
 };
-const TIPS_CONSENT = "Send me tips and offers from Aafiyah Digital. I can unsubscribe any time. (v2026-12-03)";
+const TIPS_CONSENT = "Yes, send me Hijama booking tips: how to fill your Sunnah days and get in front of more patients, plus occasional offers from Aafiyah Digital. Unsubscribe any time. (v2026-12-04)";
 
 async function guideSig(env, id) {
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(String(env.ADMIN_TOKEN || "")), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
