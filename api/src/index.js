@@ -279,7 +279,7 @@ function guideEmail(title, intro, label, link) {
 //   - "listing reserved" email: listmonk transactional template LISTMONK_TX_RESERVED, else Resend.
 const LISTING_TREATS = ["Everyone", "Sisters only", "Brothers only"];
 const LISTING_TYPES = ["Practitioner", "Mobile practitioner", "Home clinic", "Clinic"];
-const LISTING_CONSENT = "Reserve my free listing. My details will be passed to the SunnaHealing UK Hijama Directory to set it up. (v2026-12-03)";
+const LISTING_CONSENT = "Pressed \"Reserve my free listing\" under: By reserving, your details go to the SunnaHealing UK Hijama Directory to set up your listing, and we'll email you about it. (v2026-12-04)";
 const SAFE_EMAIL = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/; // strict: the address is also used in a listmonk query
 
 async function handleListing(request, env, cors) {
