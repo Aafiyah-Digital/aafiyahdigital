@@ -21,3 +21,6 @@ consulting.html
 api
 brand
 templates
+# Shelved 2026-12-03 (Meta ban checklist): kept in the repo, not deployed. Remove these two lines to publish.
+blog
+guides

@@ -7,6 +7,7 @@ Written 21 November 2026. This is the one page that ties everything together: th
 | Main site, partner programme, sales Stripe links | `~/Repositories/aafiyahdigital` (this repo: site, and `api/` for api.aafiyahdigital.com) | This file, section 2 |
 | Clinic dashboard (Full System) | `~/Repositories/aafiyah-clinic-dashboard` | [plans/clinic-dashboard.md](plans/clinic-dashboard.md) |
 | hijama.bio: biolink, comment-to-DM, Meta App Review | `~/Repositories/aafiyah-platform/hijama-frontend` and `aafiyah-backend` | [plans/hijama-bio.md](plans/hijama-bio.md) |
+| Lead magnet (Meta ban checklist), blog, FREE directory listing page | `~/Repositories/aafiyahdigital` (+ small change in `client-sites/sunnahealing-uk-blog`) | [plans/lead-magnet-and-free-listing.md](plans/lead-magnet-and-free-listing.md) |
 | Client sites | `~/Repositories/aafiyah-clients` | [business/onboarding.md](business/onboarding.md), tracker [business/CLIENTS.md](business/CLIENTS.md) |
 
 ---

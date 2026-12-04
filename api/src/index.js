@@ -21,7 +21,7 @@ const FIELDS = [
   ["google", "Google Business Profile"], ["payments", "How clients can pay"], ["notes", "Anything else"],
 ];
 
-const STRICT_ROUTES = new Set(["/start", "/waitlist", "/partners/signup", "/partners/login", "/partners/session", "/partners/payout", "/clients/changes", "/clients/approve"]);
+const STRICT_ROUTES = new Set(["/start", "/waitlist", "/guide", "/listing", "/partners/signup", "/partners/login", "/partners/session", "/partners/payout", "/clients/changes", "/clients/approve"]);
 
 async function isLimited(limiter, key) {
   if (!limiter) return false; // binding missing (local dev): don't block
@@ -74,6 +74,24 @@ export default {
         return await handleWaitlist(request, env, cors);
       } catch (err) {
         console.error("waitlist failed", err && err.stack ? err.stack : err);
+        return json({ ok: false, error: "Something went wrong. Please try again." }, 500, cors);
+      }
+    }
+
+    if (request.method === "POST" && url.pathname === "/guide") {
+      try {
+        return await handleGuide(request, env, cors);
+      } catch (err) {
+        console.error("guide failed", err && err.stack ? err.stack : err);
+        return json({ ok: false, error: "Something went wrong. Please try again." }, 500, cors);
+      }
+    }
+    if (request.method === "GET" && url.pathname === "/guide/confirm") return handleGuideConfirm(url, env);
+    if (request.method === "POST" && url.pathname === "/listing") {
+      try {
+        return await handleListing(request, env, cors);
+      } catch (err) {
+        console.error("listing failed", err && err.stack ? err.stack : err);
         return json({ ok: false, error: "Something went wrong. Please try again." }, 500, cors);
       }
     }
@@ -184,6 +202,187 @@ async function handleWaitlist(request, env, cors) {
     await sendEmail(env, { to: d.email, reply_to: env.TO_EMAIL, subject: `You're on the ${d.feature} waitlist`, html: emailHtml("You're on the list", `JazakAllah khair${d.name ? " " + esc(d.name.split(" ")[0]) : ""}. We'll email you as soon as ${esc(d.feature)} automation opens, and launch-pricing clients get it switched on first.`, {}, [], `https://wa.me/${env.WHATSAPP}?text=${encodeURIComponent("Assalamu alaikum, I joined the comment-to-DM waitlist and have a question:")}`) });
   } catch (e) { console.error("waitlist copy failed", e && e.message); }
   return json({ ok: true }, 200, cors);
+}
+
+// Lead magnets. POST /guide saves the sign-up to R2 and emails a signed download link; opening that link
+// (GET /guide/confirm) confirms the email address (double opt-in) and sends them to the PDF.
+// Marketing consent is a separate, optional tick ("tips"): the guide is sent either way.
+const GUIDES = {
+  "meta-ban-checklist": { title: "Keep your Hijama account safe: the Meta ban checklist", pdf: "https://aafiyahdigital.com/guides/meta-ban-checklist.pdf", page: "https://aafiyahdigital.com/blog/meta-ban-checklist" },
+};
+const TIPS_CONSENT = "Send me tips and offers from Aafiyah Digital. I can unsubscribe any time. (v2026-12-03)";
+
+async function guideSig(env, id) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(String(env.ADMIN_TOKEN || "")), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`guide:${id}`));
+  return [...new Uint8Array(mac)].slice(0, 16).map((x) => x.toString(16).padStart(2, "0")).join("");
+}
+
+async function handleGuide(request, env, cors) {
+  const form = await request.formData();
+  if (String(form.get("sq_trap") || "").trim()) return json({ ok: true }, 200, cors);
+  if (!(await humanCheck(request, env, form.get("cf-turnstile-response")))) return json({ ok: false, error: BOT_MSG }, 400, cors);
+  const slug = clean(form.get("guide"), 60);
+  const guide = GUIDES[slug];
+  if (!guide) return json({ ok: false, error: "That guide isn't available." }, 400, cors);
+  const name = clean(form.get("name"), 120);
+  const email = clean(form.get("email"), 200).toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ ok: false, error: "Please add a valid email." }, 400, cors);
+  const tips = form.get("tips") === "yes";
+  const id = randomId();
+  const at = new Date().toISOString();
+  await env.UPLOADS.put(`guide-leads/${id}.json`, JSON.stringify({ id, guide: slug, name, email, tips, consent: tips ? TIPS_CONSENT : null, at, confirmed: false }), { httpMetadata: { contentType: "application/json" } });
+
+  const link = `${new URL(request.url).origin}/guide/confirm?id=${id}&s=${await guideSig(env, id)}`;
+  const first = name ? " " + esc(name.split(" ")[0]) : "";
+  const intro = `JazakAllah khair${first}. Here's your free checklist. Tap the button to download it.${tips ? " Tapping it also confirms you'd like our tips and offers. Changed your mind? Just reply \"unsubscribe\"." : ""}`;
+  try {
+    await sendEmail(env, { to: email, reply_to: env.TO_EMAIL, subject: "Your checklist: keep your Hijama account safe", html: guideEmail("Your checklist is ready", intro, "Download the checklist", link) });
+  } catch (e) {
+    console.error("guide email failed", e && e.message);
+    return json({ ok: false, error: "We couldn't send the email. Please check the address and try again." }, 502, cors);
+  }
+  try {
+    await sendEmail(env, { to: env.TO_EMAIL, reply_to: email, subject: `Guide sign-up: ${slug}${tips ? " (+tips)" : ""} · ${email}`, html: emailHtml("New guide sign-up", `${esc(name || email)} asked for “${esc(guide.title)}”. Tips and offers: <b>${tips ? "yes (confirms when they open the link)" : "no"}</b>.`, { name, email, notes: `Guide: ${slug}` }, [], null) });
+  } catch (e) { console.error("guide owner email failed", e && e.message); }
+  return json({ ok: true }, 200, cors);
+}
+
+async function handleGuideConfirm(url, env) {
+  const id = url.searchParams.get("id") || "";
+  const fallback = GUIDES["meta-ban-checklist"].page;
+  if (!/^[a-f0-9]{32}$/.test(id) || (url.searchParams.get("s") || "") !== (await guideSig(env, id))) return Response.redirect(fallback, 302);
+  const key = `guide-leads/${id}.json`;
+  const obj = await env.UPLOADS.get(key);
+  if (!obj) return Response.redirect(fallback, 302);
+  const rec = await obj.json();
+  if (!rec.confirmed) {
+    rec.confirmed = true;
+    rec.confirmed_at = new Date().toISOString();
+    await env.UPLOADS.put(key, JSON.stringify(rec), { httpMetadata: { contentType: "application/json" } });
+  }
+  return Response.redirect((GUIDES[rec.guide] || GUIDES["meta-ban-checklist"]).pdf, 302);
+}
+
+function guideEmail(title, intro, label, link) {
+  return emailHtml(title, intro, {}, [], null).replace(
+    '<table role="presentation" style="width:100%;border-collapse:collapse;background:#0d0a0c"></table>',
+    `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:4px 0 0"><tr><td bgcolor="#ff1493" style="background:#ff1493"><a class="ad-btn" href="${esc(link)}" style="display:inline-block;padding:14px 22px;font:700 15px Arial,sans-serif;color:#ffffff;text-decoration:none"><span style="color:#ffffff">${esc(label)}</span></a></td></tr></table><p style="margin:22px 0 0;color:#c4c4cc;font:14px/1.6 Arial,sans-serif">Want a website Meta can't switch off? Sunnah-day booking, WhatsApp and deposits, built by a Hijama therapist: <a href="https://aafiyahdigital.com/offers" style="color:#ff6ab8">see the plans</a>.</p>`
+  );
+}
+
+// FREE directory listing funnel (aafiyahdigital.com/free-listing). Step 1 of 2: reserve the listing here,
+// then finish it on the SunnaHealing UK form (pre-filled). Every sign-up is kept in R2 (listing-leads/) as the
+// backup copy, emailed to the owner, and pushed to listmonk when LISTMONK_URL is set:
+//   - everyone joins LISTMONK_LIST_LEADS (single opt-in: emails about their listing only)
+//   - only people who ticked "tips" join LISTMONK_LIST_TIPS (double opt-in list: listmonk sends the confirm email)
+//   - "listing reserved" email: listmonk transactional template LISTMONK_TX_RESERVED, else Resend.
+const LISTING_TREATS = ["Everyone", "Sisters only", "Brothers only"];
+const LISTING_TYPES = ["Practitioner", "Mobile practitioner", "Home clinic", "Clinic"];
+const LISTING_CONSENT = "Reserve my free listing. My details will be passed to the SunnaHealing UK Hijama Directory to set it up. (v2026-12-03)";
+const SAFE_EMAIL = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/; // strict: the address is also used in a listmonk query
+
+async function handleListing(request, env, cors) {
+  const form = await request.formData();
+  if (String(form.get("sq_trap") || "").trim()) return json({ ok: true }, 200, cors);
+  if (!(await humanCheck(request, env, form.get("cf-turnstile-response")))) return json({ ok: false, error: BOT_MSG }, 400, cors);
+  const pick = (v, list) => (list.includes(v) ? v : "");
+  const d = {
+    first_name: clean(form.get("first_name"), 80),
+    practice: clean(form.get("practice"), 120),
+    email: clean(form.get("email"), 200).toLowerCase(),
+    city: clean(form.get("city"), 80),
+    country: clean(form.get("country"), 80),
+    treats: pick(clean(form.get("treats"), 40), LISTING_TREATS),
+    practice_type: pick(clean(form.get("practice_type"), 40), LISTING_TYPES),
+    phone: clean(form.get("phone"), 40),
+    website: clean(form.get("website"), 200),
+    instagram: clean(form.get("instagram"), 120),
+    source: clean(form.get("source"), 60).toLowerCase().replace(/[^a-z0-9_-]/g, ""),
+    ref: clean(form.get("ref"), 40).toLowerCase().replace(/[^a-z0-9-]/g, ""),
+    tips: form.get("tips") === "yes",
+  };
+  if (!d.first_name || !d.practice || !d.city || !d.country || !d.phone) return json({ ok: false, error: "Please fill in your name, practice name, town or city, country and phone." }, 400, cors);
+  if (!SAFE_EMAIL.test(d.email)) return json({ ok: false, error: "Please check your email address." }, 400, cors);
+  if (form.get("consent_listing") !== "yes") return json({ ok: false, error: "Please tick the box to reserve your listing." }, 400, cors);
+
+  const id = randomId();
+  const at = new Date().toISOString();
+  const rec = { id, at, ...d, consent_listing: LISTING_CONSENT, consent_tips: d.tips ? TIPS_CONSENT : null, listmonk: null };
+
+  // listmonk first, so the backup records whether it worked
+  if (env.LISTMONK_URL) {
+    try { rec.listmonk = await listmonkAdd(env, d, at); } catch (e) { rec.listmonk = `failed: ${e && e.message}`; console.error("listmonk add failed", e && e.message); }
+  }
+  await env.UPLOADS.put(`listing-leads/${at.slice(0, 10)}-${id.slice(0, 8)}.json`, JSON.stringify(rec), { httpMetadata: { contentType: "application/json" } });
+
+  const intro = `JazakAllah khair ${esc(d.first_name.split(" ")[0])}. Your free listing for <b>${esc(d.practice)}</b> is reserved. One last step: finish it on the SunnaHealing UK Hijama Directory form (about 2 minutes). We check every listing before it goes live.`;
+  let sentByListmonk = false;
+  if (env.LISTMONK_URL && env.LISTMONK_TX_RESERVED) {
+    try { await listmonkTx(env, d.email, Number(env.LISTMONK_TX_RESERVED), { first_name: d.first_name, practice: d.practice, finish_url: finishUrl(d) }); sentByListmonk = true; } catch (e) { console.error("listmonk tx failed", e && e.message); }
+  }
+  if (!sentByListmonk) {
+    try {
+      await sendEmail(env, { to: d.email, reply_to: env.TO_EMAIL, subject: "Your free Hijama directory listing is reserved", html: guideEmail("Your free listing is reserved", intro, "Finish my free listing", finishUrl(d)) });
+    } catch (e) { console.error("listing email failed", e && e.message); }
+  }
+  try {
+    const rows = { name: d.first_name, email: d.email, business: d.practice, area: `${d.city}, ${d.country}`, type: [d.practice_type, d.treats].filter(Boolean).join(" · "), phone: d.phone, socials: [d.website, d.instagram].filter(Boolean).join("  "), ref: d.ref, notes: `Free listing · source: ${d.source || "direct"} · tips: ${d.tips ? "yes (pending confirm)" : "no"} · listmonk: ${rec.listmonk || "not set up"}` };
+    await sendEmail(env, { to: env.TO_EMAIL, reply_to: d.email, subject: `Free listing: ${d.practice} · ${d.city}${d.tips ? " (+tips)" : ""}`, html: emailHtml("New free listing sign-up", `${esc(d.first_name)} reserved a free listing. They still need to finish it on SunnaHealing.`, rows, [], null) });
+  } catch (e) { console.error("listing owner email failed", e && e.message); }
+
+  return json({ ok: true, finish: finishUrl(d) }, 200, cors);
+}
+
+function finishUrl(d) {
+  const q = new URLSearchParams();
+  // Field names match the SunnaHealing FreeListingDialog form (its "name" is the practice name)
+  for (const [k, v] of [["name", d.practice], ["email", d.email], ["city", d.city], ["country", d.country], ["treats", d.treats], ["practiceType", d.practice_type], ["phone", d.phone], ["website", d.website]]) if (v) q.set(k, v);
+  q.set("utm_source", "aafiyahdigital");
+  q.set("utm_medium", "free-listing");
+  return `https://sunnahealinguk.com/directory/early-access?${q}#list-free`;
+}
+
+async function listmonk(env, method, path, body) {
+  const res = await fetch(`${String(env.LISTMONK_URL).replace(/\/$/, "")}/api${path}`, {
+    method,
+    headers: { Authorization: "Basic " + btoa(`${env.LISTMONK_USER}:${env.LISTMONK_TOKEN}`), "Content-Type": "application/json" },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const text = await res.text();
+  if (!res.ok) { const err = new Error(`listmonk ${res.status}: ${text.slice(0, 200)}`); err.status = res.status; throw err; }
+  return text ? JSON.parse(text) : {};
+}
+
+async function listmonkAdd(env, d, at) {
+  const leads = Number(env.LISTMONK_LIST_LEADS), tips = Number(env.LISTMONK_LIST_TIPS);
+  const attribs = { practice: d.practice, city: d.city, country: d.country, treats: d.treats, practice_type: d.practice_type, phone: d.phone, website: d.website, instagram: d.instagram, source: d.source || "direct", ref: d.ref, funnel: "free-listing", signed_up: at, tips_consent: d.tips ? TIPS_CONSENT : null };
+  try {
+    await listmonk(env, "POST", "/subscribers", { email: d.email, name: d.first_name, status: "enabled", lists: [leads], attribs, preconfirm_subscriptions: true });
+    if (d.tips && tips) {
+      const found = await listmonk(env, "GET", `/subscribers?per_page=1&query=${encodeURIComponent(`subscribers.email='${d.email}'`)}`);
+      const sid = found && found.data && found.data.results && found.data.results[0] && found.data.results[0].id;
+      if (sid) await listmonk(env, "PUT", "/subscribers/lists", { ids: [sid], action: "add", target_list_ids: [tips], status: "unconfirmed" });
+      if (sid) await listmonk(env, "POST", `/subscribers/${sid}/optin`, {});
+    }
+    return "added";
+  } catch (e) {
+    if (e.status !== 409) throw e;
+    // Already on the list: add them to the lists and merge the new details
+    const found = await listmonk(env, "GET", `/subscribers?per_page=1&query=${encodeURIComponent(`subscribers.email='${d.email}'`)}`);
+    const sub = found && found.data && found.data.results && found.data.results[0];
+    if (!sub) throw e;
+    await listmonk(env, "PUT", `/subscribers/${sub.id}`, { email: sub.email, name: sub.name || d.first_name, status: sub.status, attribs: { ...(sub.attribs || {}), ...attribs }, lists: [...new Set([...(sub.lists || []).map((l) => l.id), leads])], preconfirm_subscriptions: true });
+    if (d.tips && tips && !(sub.lists || []).some((l) => l.id === tips)) {
+      await listmonk(env, "PUT", "/subscribers/lists", { ids: [sub.id], action: "add", target_list_ids: [tips], status: "unconfirmed" });
+      await listmonk(env, "POST", `/subscribers/${sub.id}/optin`, {});
+    }
+    return "updated";
+  }
+}
+
+async function listmonkTx(env, email, templateId, data) {
+  await listmonk(env, "POST", "/tx", { subscriber_email: email, template_id: templateId, data, content_type: "html" });
 }
 
 // Cloudflare Turnstile: every public form that sends email or stores data carries a token from the widget.
