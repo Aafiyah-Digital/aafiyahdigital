@@ -346,7 +346,11 @@ function finishUrl(d) {
 async function listmonk(env, method, path, body) {
   const res = await fetch(`${String(env.LISTMONK_URL).replace(/\/$/, "")}/api${path}`, {
     method,
-    headers: { Authorization: "Basic " + btoa(`${env.LISTMONK_USER}:${env.LISTMONK_TOKEN}`), "Content-Type": "application/json" },
+    headers: {
+      Authorization: "Basic " + btoa(`${env.LISTMONK_USER}:${env.LISTMONK_TOKEN}`), "Content-Type": "application/json",
+      // listmonk sits behind Cloudflare Access: this Worker gets through with a service token (secrets, optional)
+      ...(env.CF_ACCESS_CLIENT_ID ? { "CF-Access-Client-Id": env.CF_ACCESS_CLIENT_ID, "CF-Access-Client-Secret": env.CF_ACCESS_CLIENT_SECRET } : {}),
+    },
     body: body ? JSON.stringify(body) : undefined,
   });
   const text = await res.text();

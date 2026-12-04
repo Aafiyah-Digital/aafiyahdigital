@@ -1,4 +1,4 @@
-# listmonk on the Contabo server (Coolify + SES)
+# listmonk on the Contabo server (Coolify + Cloudflare Tunnel + SES)
 
 Written 3 December 2026. listmonk holds the email list (every free-listing sign-up, with all their details as attributes, exportable as CSV) and sends through **AWS SES** (account already in production, domain verified). **Resend stays for client emails only** (questionnaire, approvals, partners), so marketing can never use up its limits.
 
@@ -6,26 +6,38 @@ The site's API (`api/src/index.js`, route `POST /listing`) already pushes sign-u
 
 ---
 
-## 1. Install listmonk in Coolify
+## 1. Install listmonk in Coolify (same server as Forgejo)
 
-Coolify runs its own proxy (Traefik) on ports 80/443 and gets the HTTPS certificate itself, so **don't add Caddy or nginx** on a Coolify server. Forgejo isn't involved: listmonk is a ready-made app, not code from a repo.
+Same path as everything else on the VPS: **Cloudflare Tunnel → Coolify's proxy → listmonk**. No open ports, no Let's Encrypt, nothing new on the firewall. Forgejo isn't involved: listmonk is a ready-made image, not code from a repo.
 
-1. **DNS first** (Cloudflare): `lists.aafiyahdigital.com` → A record → the IP of the server Coolify deploys to. Set it to **DNS only (grey cloud)** for now, so Coolify can get its certificate.
-2. Coolify → your project → **+ New** → **Services** → search **listmonk** → choose the server → it adds listmonk + its own Postgres database.
-3. Before deploying:
-   - **Domains** (on the listmonk app inside the service): `https://lists.aafiyahdigital.com:9000` (the `:9000` tells Coolify which port inside the container to send traffic to; visitors still use plain https).
-   - **Environment variables**: Coolify fills in the database password itself. If there are admin user/password variables, set a strong password and save it in your password manager.
-   - **Pin the version**: Edit Compose File → change `listmonk/listmonk:latest` to a release tag from github.com/knadh/listmonk/releases, so an update never surprises you.
-4. **Deploy**. Watch the logs: the first run sets up the database.
-5. Open `https://lists.aafiyahdigital.com`, create the admin user if it asks, then Settings → General → Root URL `https://lists.aafiyahdigital.com`.
-6. Optional, once HTTPS works: switch the DNS record to **Proxied (orange cloud)** and set Cloudflare SSL/TLS to **Full (strict)**.
+1. Coolify → your project → **+ New** → **Services** → search **listmonk** → same server. It adds listmonk + its own Postgres.
+2. Before deploying:
+   - **Domain** on the listmonk app: copy the format your **Forgejo** service uses in Coolify (open Forgejo → its domain field). If Forgejo is `http://git.…` (TLS ends at Cloudflare), use `http://lists.aafiyahdigital.com:9000`; if it's `https://…`, use `https://lists.aafiyahdigital.com:9000`. The `:9000` is only the port inside the container.
+   - **Pin the version**: Edit Compose File → `listmonk/listmonk:latest` → a release tag from github.com/knadh/listmonk/releases.
+   - **No published ports**: if the compose file has `ports: - "9000:9000"`, delete it (Coolify's proxy reaches it on the internal network; a published port would bypass the tunnel).
+   - Secrets: Coolify generates the DB password. If you keep secrets in **Infisical**, store the listmonk admin password there too.
+3. **Deploy**, watch the logs (first run sets up the database).
+4. **Tunnel**: Cloudflare → Zero Trust → Networks → Tunnels → your tunnel → **Public hostname → Add**: `lists.aafiyahdigital.com` → **the same service URL your Forgejo hostname uses** (it points at Coolify's proxy, not at listmonk directly). Cloudflare creates the DNS record itself; don't add an A record.
+5. Open `https://lists.aafiyahdigital.com`, create the admin user, then Settings → General → Root URL `https://lists.aafiyahdigital.com`.
+6. Check from the server: `curl -I -H 'Host: lists.aafiyahdigital.com' http://127.0.0.1` should answer from listmonk (proves Coolify's routing, separately from the tunnel).
 
-**Not using Coolify on that server?** Then use plain Docker Compose: download `docker-compose.yml` from github.com/knadh/listmonk, pin the image, bind to `127.0.0.1:9000`, change the DB password, `docker compose up -d`, and point Forgejo's existing reverse proxy (Caddy/nginx) at `127.0.0.1:9000`.
+## 2. Lock it with Cloudflare Access
 
-## 2. Lock down the admin
+The admin should only open for you. Three paths need care: the API (the Worker calls it) and the SES webhook (Amazon calls it).
 
-- Strong admin password + listmonk's 2FA if your version has it.
-- Settings → Security: turn on the CAPTCHA for public subscription forms (or disable public forms: the API adds people, not a form on listmonk).
+1. Zero Trust → Access → **Service auth → Service tokens → Create** `aafiyah-api-listmonk`. Copy the Client ID + Secret, then:
+   ```bash
+   cd api
+   npx wrangler secret put CF_ACCESS_CLIENT_ID
+   npx wrangler secret put CF_ACCESS_CLIENT_SECRET
+   ```
+   (The API already sends these headers whenever they exist.)
+2. Access → **Applications → Add → Self-hosted**, domain `lists.aafiyahdigital.com`:
+   - Policy **Allow**: your email(s), with one-time PIN or Google login.
+   - Policy **Service Auth**: the `aafiyah-api-listmonk` token.
+3. Second application for `lists.aafiyahdigital.com/webhooks/service/ses` with a **Bypass** policy (Everyone). Amazon SNS can't log in; listmonk checks the SNS signature itself.
+4. Public subscribe/unsubscribe pages: unsubscribe links in emails go to `lists.aafiyahdigital.com/subscription/...` and the opt-in confirm link to `/subscription/optin/...`. Add a **Bypass** application for `lists.aafiyahdigital.com/subscription` and `/link` (click tracking) and `/campaign` (view in browser), or recipients can't unsubscribe (that is a legal requirement).
+5. Test: private window → `https://lists.aafiyahdigital.com/admin` asks you to log in; an unsubscribe link from a test email works without logging in.
 
 ## 3. SES sending
 
@@ -93,7 +105,11 @@ Subscribers → filter by list (or query, e.g. `subscribers.attribs->>'funnel' =
 
 ## 9. Backups
 
-Coolify → the listmonk service → the **Postgres** database → **Backups** → add a schedule (e.g. daily at 03:00). For off-server copies, first add an S3 destination in Coolify → **Storages**: Cloudflare R2 works (S3-compatible: endpoint `https://<account-id>.r2.cloudflarestorage.com`, an R2 API token's key + secret, a bucket like `aafiyah-backups`). Then tick "save to S3" on the backup schedule. Test one restore before you rely on it.
+Your Restic job already sends the server to R2 encrypted. Make sure it covers the listmonk Postgres: either its Docker volume is inside what Restic backs up, or (simpler to restore) add a nightly dump that Restic picks up:
+```bash
+docker exec <listmonk-postgres-container> pg_dump -U <db user> listmonk | gzip > /var/backups/listmonk/listmonk-$(date +\%F).sql.gz
+```
+Or use Coolify → the service's Postgres → **Backups** (scheduled, to an S3/R2 destination). Test one restore before relying on it.
 
 ## Later
 - Follow-up emails (day 2 / 4 / 7 / 10) for confirmed "Aafiyah tips" subscribers: the API's daily cron can pick who's due by `signed_up` and send each step through listmonk's transactional API. Not built yet.
