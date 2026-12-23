@@ -24,8 +24,8 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Poppins:wght@600;700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" /><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Poppins:wght@600;700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" media="print" onload="this.media=\'all\'" /><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Poppins:wght@600;700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" /></noscript>
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Amiri&amp;text=%EF%B7%BA&amp;display=swap" /><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&amp;text=%EF%B7%BA&amp;display=swap" media="print" onload="this.media=\'all\'" /><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&amp;text=%EF%B7%BA&amp;display=swap" /></noscript>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Poppins:wght@600;700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" /><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Poppins:wght@600;700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" media="print" onload="this.media='all'" /><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Poppins:wght@600;700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" /></noscript>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Amiri&amp;text=%EF%B7%BA&amp;display=swap" /><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&amp;text=%EF%B7%BA&amp;display=swap" media="print" onload="this.media='all'" /><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&amp;text=%EF%B7%BA&amp;display=swap" /></noscript>
   <link rel="stylesheet" href="/site.css?v=2026-12-04h" />
   <script>
     window.AAFIYAH_TRACKING = {
@@ -585,7 +585,6 @@
     var need = ['first_name','practice','email','city','country','phone'];
     for (var i = 0; i < need.length; i++) if (!f[need[i]].value.trim()) { f[need[i]].focus(); return err('Please fill in your name, practice name, email, town or city, country and phone.'); }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.value.trim())) { f.email.focus(); return err('Please check your email address.'); }
-    if (!f.consent_listing.checked) { f.consent_listing.focus(); return err('Please tick the box to reserve your listing.'); }
     b.disabled = true; b.firstChild.textContent = 'Reserving…'; m.hidden = true;
     fetch('https://api.aafiyahdigital.com/listing', { method: 'POST', body: new FormData(f) }).then(function(r){ return r.json(); }).then(function(d){
       if (!d.ok) throw new Error(d.error || 'Something went wrong. Please try again.');
