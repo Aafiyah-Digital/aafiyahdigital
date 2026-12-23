@@ -21,7 +21,7 @@ const FIELDS = [
   ["google", "Google Business Profile"], ["payments", "How clients can pay"], ["notes", "Anything else"],
 ];
 
-const STRICT_ROUTES = new Set(["/start", "/waitlist", "/guide", "/listing", "/partners/signup", "/partners/login", "/partners/session", "/partners/payout", "/clients/changes", "/clients/approve"]);
+const STRICT_ROUTES = new Set(["/start", "/waitlist", "/guide", "/listing", "/tools-signup", "/partners/signup", "/partners/login", "/partners/session", "/partners/payout", "/clients/changes", "/clients/approve"]);
 
 async function isLimited(limiter, key) {
   if (!limiter) return false; // binding missing (local dev): don't block
@@ -87,6 +87,14 @@ export default {
       }
     }
     if (request.method === "GET" && url.pathname === "/guide/confirm") return handleGuideConfirm(url, env);
+    if (request.method === "POST" && url.pathname === "/tools-signup") {
+      try {
+        return await handleToolsSignup(request, env, cors);
+      } catch (err) {
+        console.error("tools signup failed", err && err.stack ? err.stack : err);
+        return json({ ok: false, error: "Something went wrong. Please try again." }, 500, cors);
+      }
+    }
     if (request.method === "POST" && url.pathname === "/listing") {
       try {
         return await handleListing(request, env, cors);
@@ -334,6 +342,51 @@ async function handleListing(request, env, cors) {
   return json({ ok: true, finish: finishUrl(d) }, 200, cors);
 }
 
+// FREE tools (aafiyahdigital.com/tools/*). The email unlock: clean downloads + a monthly "Sunnah days" email.
+// Single opt-in list LISTMONK_LIST_TOOLS (they asked for the monthly email); "tips" also goes to LISTMONK_LIST_TIPS
+// (double opt-in). Kept in R2 (tools-leads/). The owner is only emailed if listmonk isn't set up or fails,
+// so sign-ups never use up the Resend allowance.
+const TOOLS = ["sunnah-days"];
+const TOOLS_CONSENT = "Pressed \"Unlock clean downloads\" under: By unlocking, you agree we can email you each month about the Sunnah days. (v2026-12-23)";
+
+async function handleToolsSignup(request, env, cors) {
+  const form = await request.formData();
+  if (String(form.get("sq_trap") || "").trim()) return json({ ok: true }, 200, cors);
+  if (!(await humanCheck(request, env, form.get("cf-turnstile-response")))) return json({ ok: false, error: BOT_MSG }, 400, cors);
+  const tool = clean(form.get("tool"), 40);
+  const d = {
+    first_name: clean(form.get("first_name"), 80),
+    email: clean(form.get("email"), 200).toLowerCase(),
+    practice: clean(form.get("practice"), 120),
+    city: clean(form.get("city"), 80),
+    source: clean(form.get("source"), 60).toLowerCase().replace(/[^a-z0-9_-]/g, ""),
+    ref: clean(form.get("ref"), 40).toLowerCase().replace(/[^a-z0-9-]/g, ""),
+    tips: form.get("tips") === "yes",
+  };
+  if (!TOOLS.includes(tool)) return json({ ok: false, error: "Something went wrong. Please refresh and try again." }, 400, cors);
+  if (!d.first_name) return json({ ok: false, error: "Please add your first name." }, 400, cors);
+  if (!SAFE_EMAIL.test(d.email)) return json({ ok: false, error: "Please check your email address." }, 400, cors);
+
+  const id = randomId();
+  const at = new Date().toISOString();
+  const rec = { id, at, tool, ...d, consent_tools: TOOLS_CONSENT, consent_tips: d.tips ? TIPS_CONSENT : null, listmonk: null };
+  if (env.LISTMONK_URL && env.LISTMONK_LIST_TOOLS) {
+    try {
+      // Own attribute names, so a therapist already on the listing list keeps their listing details when merged
+      const attribs = Object.fromEntries(Object.entries({ tool, tools_signed_up: at, tools_source: d.source || "direct", tools_consent: TOOLS_CONSENT, practice: d.practice, city: d.city, ref: d.ref, tips_consent: d.tips ? TIPS_CONSENT : "" }).filter(([, v]) => v));
+      rec.listmonk = await listmonkAdd(env, d, at, { list: Number(env.LISTMONK_LIST_TOOLS), attribs });
+    } catch (e) { rec.listmonk = `failed: ${e && e.message}`; console.error("listmonk add failed", e && e.message); }
+  }
+  await env.UPLOADS.put(`tools-leads/${at.slice(0, 10)}-${id.slice(0, 8)}.json`, JSON.stringify(rec), { httpMetadata: { contentType: "application/json" } });
+  if (!rec.listmonk || rec.listmonk.startsWith("failed")) {
+    try {
+      const rows = { name: d.first_name, email: d.email, business: d.practice, area: d.city, ref: d.ref, notes: `Tools: ${tool} · source: ${d.source || "direct"} · tips: ${d.tips ? "yes" : "no"} · listmonk: ${rec.listmonk || "not set up"}` };
+      await sendEmail(env, { to: env.TO_EMAIL, reply_to: d.email, subject: `Tools sign-up: ${tool} · ${d.practice || d.email}${d.tips ? " (+tips)" : ""}`, html: emailHtml("New free tools sign-up", `${esc(d.first_name)} unlocked clean downloads. Add them to the Tools users list in listmonk.`, rows, [], null) });
+    } catch (e) { console.error("tools owner email failed", e && e.message); }
+  }
+  return json({ ok: true }, 200, cors);
+}
+
 function finishUrl(d) {
   const q = new URLSearchParams();
   // Field names match the SunnaHealing FreeListingDialog form (its "name" is the practice name)
@@ -358,9 +411,10 @@ async function listmonk(env, method, path, body) {
   return text ? JSON.parse(text) : {};
 }
 
-async function listmonkAdd(env, d, at) {
-  const leads = Number(env.LISTMONK_LIST_LEADS), tips = Number(env.LISTMONK_LIST_TIPS);
-  const attribs = { practice: d.practice, city: d.city, country: d.country, treats: d.treats, practice_type: d.practice_type, phone: d.phone, website: d.website, instagram: d.instagram, source: d.source || "direct", ref: d.ref, funnel: "free-listing", signed_up: at, tips_consent: d.tips ? TIPS_CONSENT : null };
+// opts (free tools): list = main list instead of LISTMONK_LIST_LEADS; attribs = the full attribute set to store.
+async function listmonkAdd(env, d, at, opts = {}) {
+  const leads = opts.list || Number(env.LISTMONK_LIST_LEADS), tips = Number(env.LISTMONK_LIST_TIPS);
+  const attribs = opts.attribs || { practice: d.practice, city: d.city, country: d.country, treats: d.treats, practice_type: d.practice_type, phone: d.phone, website: d.website, instagram: d.instagram, source: d.source || "direct", ref: d.ref, funnel: "free-listing", signed_up: at, tips_consent: d.tips ? TIPS_CONSENT : null };
   try {
     await listmonk(env, "POST", "/subscribers", { email: d.email, name: d.first_name, status: "enabled", lists: [leads], attribs, preconfirm_subscriptions: true });
     if (d.tips && tips) {

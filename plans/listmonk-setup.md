@@ -61,6 +61,7 @@ The admin should only open for you. Three paths need care: the API (the Worker c
 |---|---|---|---|
 | Free listing leads | Private | **Single** | Everyone who reserves a listing. Only emails about their listing. |
 | Aafiyah tips | Public | **Double** | Only people who ticked the optional box. listmonk sends the confirm email. |
+| Tools users | Private | **Single** | Free tools sign-ups (clean Sunnah days graphic + monthly "your graphic is ready" email). See [free-tools.md](free-tools.md). |
 | SunnaHealing | Private | Single | Your existing few-hundred list (CSV import). SunnaHealing emails only, never Aafiyah offers. |
 
 Note each list's **ID** (shown in the Lists table).
